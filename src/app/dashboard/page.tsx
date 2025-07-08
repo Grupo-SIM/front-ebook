@@ -2,9 +2,11 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/dashboard/Header'
-import FiltersPopover from '@/components/dashboard/FiltersPopover'
 import BooksGrid from '@/components/dashboard/BooksGrid'
 import EmptyState from '@/components/dashboard/EmptyState'
+import type { CartItem } from '@/types/cart'
+import type { Notification } from '@/types/notifications'
+import FiltersPopover from '@/components/dashboard/FiltersPopover'
 
 const ebooks = [
   {
@@ -118,6 +120,33 @@ export default function Dashboard() {
   const [favoriteBooks, setFavoriteBooks] = useState<number[]>([])
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [sortBy, setSortBy] = useState<string>('default')
+  const [cartItems, setCartItems] = useState<CartItem[]>([])
+  const [notifications, setNotifications] = useState<Notification[]>([
+    {
+      id: '1',
+      title: 'Bem-vindo ao BookStore!',
+      message: 'Descubra milhares de ebooks incríveis em nossa plataforma.',
+      type: 'info',
+      read: false,
+      createdAt: new Date(Date.now() - 1000 * 60 * 30)
+    },
+    {
+      id: '2',
+      title: 'Livro favoritado disponível',
+      message: 'O livro "Clean Code" que você favoritou está com desconto!',
+      type: 'success',
+      read: false,
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2)
+    },
+    {
+      id: '3',
+      title: 'Carrinho salvo',
+      message: 'Seus itens no carrinho foram salvos automaticamente.',
+      type: 'info',
+      read: true,
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24)
+    }
+  ])
   const router = useRouter()
 
   const handleBookClick = (bookId: number) => {
@@ -131,6 +160,81 @@ export default function Dashboard() {
         ? prev.filter(id => id !== bookId)
         : [...prev, bookId]
     )
+  }
+
+  const addToCart = (bookId: number) => {
+    const book = ebooks.find(b => b.id === bookId)
+    if (!book) return
+
+    setCartItems(prev => {
+      const existingItem = prev.find(item => item.book.id === bookId)
+      if (existingItem) {
+        return prev.map(item =>
+          item.book.id === bookId
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        )
+      } else {
+        return [...prev, { book, quantity: 1, addedAt: new Date() }]
+      }
+    })
+
+    const newNotification: Notification = {
+      id: Date.now().toString(),
+      title: 'Item adicionado ao carrinho',
+      message: `"${book.title}" foi adicionado ao seu carrinho.`,
+      type: 'success',
+      read: false,
+      createdAt: new Date()
+    }
+    setNotifications(prev => [newNotification, ...prev])
+  }
+
+  const removeFromCart = (bookId: number) => {
+    setCartItems(prev => prev.filter(item => item.book.id !== bookId))
+  }
+
+  const updateCartQuantity = (bookId: number, quantity: number) => {
+    if (quantity <= 0) {
+      removeFromCart(bookId)
+      return
+    }
+    
+    setCartItems(prev =>
+      prev.map(item =>
+        item.book.id === bookId
+          ? { ...item, quantity }
+          : item
+      )
+    )
+  }
+
+  const clearCart = () => {
+    setCartItems([])
+  }
+
+  const removeFavorite = (bookId: number) => {
+    setFavoriteBooks(prev => prev.filter(id => id !== bookId))
+  }
+
+  const markNotificationAsRead = (notificationId: string) => {
+    setNotifications(prev =>
+      prev.map(notification =>
+        notification.id === notificationId
+          ? { ...notification, read: true }
+          : notification
+      )
+    )
+  }
+
+  const markAllNotificationsAsRead = () => {
+    setNotifications(prev =>
+      prev.map(notification => ({ ...notification, read: true }))
+    )
+  }
+
+  const clearAllNotifications = () => {
+    setNotifications([])
   }
 
   const categories = ['all', ...Array.from(new Set(ebooks.map(book => book.category)))]
@@ -173,6 +277,18 @@ export default function Dashboard() {
       <Header 
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
+        favoriteBooks={favoriteBooks}
+        cartItems={cartItems}
+        notifications={notifications}
+        books={ebooks}
+        onBookClick={handleBookClick}
+        onRemoveFavorite={removeFavorite}
+        onRemoveFromCart={removeFromCart}
+        onUpdateCartQuantity={updateCartQuantity}
+        onClearCart={clearCart}
+        onMarkNotificationAsRead={markNotificationAsRead}
+        onMarkAllNotificationsAsRead={markAllNotificationsAsRead}
+        onClearAllNotifications={clearAllNotifications}
       />
 
       <main className="container mx-auto px-6 py-8">
@@ -203,6 +319,7 @@ export default function Dashboard() {
             favoriteBooks={favoriteBooks}
             onBookClick={handleBookClick}
             onToggleFavorite={toggleFavorite}
+            onAddToCart={addToCart}
           />
         )}
       </main>

@@ -62,7 +62,7 @@ export default function FiltersPopover({
                 Refine sua busca usando os filtros abaixo
               </p>
             </div>
-            
+
             <div className="grid gap-2">
               <Label htmlFor="category">Categoria</Label>
               <Select value={selectedCategory} onValueChange={onCategoryChange}>

@@ -1,10 +1,20 @@
-import { Star, Heart } from 'lucide-react'
+import { Star, Heart, ShoppingCart } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { BookCardProps } from '@/types/dashboard'
 
-export default function BookCard({ book, isFavorite, onBookClick, onToggleFavorite }: BookCardProps) {
+interface ExtendedBookCardProps extends BookCardProps {
+  onAddToCart: (bookId: number) => void
+}
+
+export default function BookCard({ 
+  book, 
+  isFavorite, 
+  onBookClick, 
+  onToggleFavorite, 
+  onAddToCart 
+}: ExtendedBookCardProps) {
   const categoryStyle = getCategoryStyle(book.category)
 
   return (
@@ -28,22 +38,36 @@ export default function BookCard({ book, isFavorite, onBookClick, onToggleFavori
             </Badge>
           )}
           
-          <Button
-            variant="ghost"
-            size="icon"
-            className={`absolute top-3 right-3 cursor-pointer h-8 w-8 bg-white/80 hover:bg-white ${
-              isFavorite 
-                ? 'text-red-500 hover:text-red-600' 
-                : 'text-gray-600 hover:text-red-500'
-            }`}
-            onClick={(e) => onToggleFavorite(book.id, e)}
-          >
-            <Heart 
-              className={`h-4 w-4 ${
-                isFavorite ? 'fill-current' : ''
-              }`} 
-            />
-          </Button>
+          <div className="absolute top-3 right-3 flex flex-col gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`cursor-pointer h-8 w-8 bg-white/80 hover:bg-white ${
+                isFavorite 
+                  ? 'text-red-500 hover:text-red-600' 
+                  : 'text-gray-600 hover:text-red-500'
+              }`}
+              onClick={(e) => onToggleFavorite(book.id, e)}
+            >
+              <Heart 
+                className={`h-4 w-4 ${
+                  isFavorite ? 'fill-current' : ''
+                }`} 
+              />
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              className="cursor-pointer h-8 w-8 bg-white/80 hover:bg-white text-gray-600 hover:text-primary"
+              onClick={(e) => {
+                e.stopPropagation()
+                onAddToCart(book.id)
+              }}
+            >
+              <ShoppingCart className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       </div>
       
@@ -59,7 +83,7 @@ export default function BookCard({ book, isFavorite, onBookClick, onToggleFavori
         <p className="text-sm text-muted-foreground">
           {book.author}
         </p>
-        
+
         <div className="flex items-center space-x-1">
           <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
           <span className="text-xs font-medium">{book.rating}</span>

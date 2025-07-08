@@ -27,6 +27,7 @@ export interface BooksGridProps {
   favoriteBooks: number[]
   onBookClick: (bookId: number) => void
   onToggleFavorite: (bookId: number, event: React.MouseEvent) => void
+  onAddToCart: (bookId: number) => void 
 }
 
 export interface EmptyStateProps {
