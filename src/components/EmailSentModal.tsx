@@ -1,14 +1,7 @@
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/Dialog'
-
-
-interface EmailSentModalProps {
-  isOpen: boolean
-  onClose: () => void
-  email: string
-  onBackToLogin: () => void
-}
+import type { EmailSentModalProps } from '@/types/login/email.types'
 
 export default function EmailSentModal({ 
   isOpen, 
