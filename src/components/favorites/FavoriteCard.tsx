@@ -8,7 +8,7 @@ import type { FavoriteCardProps } from '@/types/favorites'
 const formatDate = (date: Date) => {
   const now = new Date()
   const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24))
-  
+
   if (diffInDays === 0) return 'Hoje'
   if (diffInDays === 1) return 'Ontem'
   if (diffInDays < 7) return `${diffInDays} dias atrás`
@@ -27,7 +27,7 @@ export default function FavoriteCard({
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden p-0 border-0">
       <div className="relative">
-        <div 
+        <div
           className="relative overflow-hidden cursor-pointer aspect-[3/4]"
           onClick={() => onBookClick(item.book.id)}
         >
@@ -36,9 +36,9 @@ export default function FavoriteCard({
             alt={item.book.title}
             className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
           />
-          
+
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
-          
+
           {item.book.originalPrice && (
             <Badge className="absolute top-3 left-3 bg-red-500 hover:bg-red-600 text-white border-0 z-10">
               -{Math.round(((item.book.originalPrice - item.book.price) / item.book.originalPrice) * 100)}% OFF
@@ -58,7 +58,7 @@ export default function FavoriteCard({
             >
               <Heart className="h-4 w-4 fill-current" />
             </Button>
-            
+
             <Button
               variant="ghost"
               size="icon"
@@ -73,11 +73,11 @@ export default function FavoriteCard({
             </Button>
           </div>
         </div>
-        
+
         <div className="p-4 space-y-3">
 
           <div className="flex items-center justify-between">
-            <div 
+            <div
               className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${categoryStyle.bgColor} ${categoryStyle.textColor} border-0`}
             >
               {item.book.category}
@@ -86,8 +86,8 @@ export default function FavoriteCard({
               {formatDate(item.addedAt)}
             </span>
           </div>
-          
-          <div 
+
+          <div
             className="cursor-pointer"
             onClick={() => onBookClick(item.book.id)}
           >
@@ -98,7 +98,7 @@ export default function FavoriteCard({
               {item.book.author}
             </p>
           </div>
-          
+
           <div className="flex items-center space-x-1">
             <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
             <span className="text-xs font-medium">{item.book.rating}</span>
@@ -118,7 +118,7 @@ export default function FavoriteCard({
                 </span>
               )}
             </div>
-            
+
             <div className="flex items-center gap-1 sm:hidden">
               <Button
                 variant="ghost"
@@ -128,7 +128,7 @@ export default function FavoriteCard({
               >
                 <Trash2 className="h-3 w-3" />
               </Button>
-              
+
               <Button
                 variant="ghost"
                 size="icon"

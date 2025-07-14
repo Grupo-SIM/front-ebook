@@ -118,8 +118,8 @@ export default function Header({
                                     </div>
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem className='cursor-pointer'>Minha Biblioteca</DropdownMenuItem>
-                                <DropdownMenuItem className='cursor-pointer'>Configurações</DropdownMenuItem>
+                                <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/library')}>Minha Biblioteca</DropdownMenuItem>
+                                <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/settings')}>Configurações</DropdownMenuItem>
                                 <DropdownMenuItem
                                     className='cursor-pointer'
                                     onClick={() => router.push('/favorites')}
