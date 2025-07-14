@@ -50,7 +50,7 @@ export default function ProfileImageUpload({
         <Button
           variant="outline"
           size="icon"
-          className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full"
+          className="absolute cursor-pointer -bottom-2 -right-2 h-8 w-8 rounded-full"
           onClick={handleButtonClick}
           disabled={isLoading}
         >
@@ -63,7 +63,7 @@ export default function ProfileImageUpload({
           variant="outline"
           onClick={handleButtonClick}
           disabled={isLoading}
-          className="mb-2"
+          className="mb-2 cursor-pointer"
         >
           {isLoading ? (
             <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2" />

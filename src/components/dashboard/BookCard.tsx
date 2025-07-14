@@ -43,7 +43,7 @@ export default function BookCard({
             <Button
               variant="ghost"
               size="icon"
-              className={`h-8 w-8 bg-white/90 hover:bg-white ${
+              className={`h-8 w-8 cursor-pointer bg-white/90 hover:bg-white ${
                 isFavorite
                   ? 'text-red-500 hover:text-red-600'
                   : 'text-gray-600 hover:text-red-500'
@@ -57,7 +57,7 @@ export default function BookCard({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
+              className="h-8 w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
               onClick={(e) => {
                 e.stopPropagation()
                 onAddToCart(book.id)
