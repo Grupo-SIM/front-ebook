@@ -19,7 +19,7 @@ export default function BookCard({
   const categoryStyle = getCategoryStyle(book.category)
 
   return (
-    <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden p-0 border-0 w-56">
+    <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden p-0 border-0 w-full">
       <div className="relative">
         <div
           className="relative overflow-hidden cursor-pointer aspect-[3/4]"
@@ -34,16 +34,16 @@ export default function BookCard({
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
 
           {book.originalPrice && (
-            <Badge className="absolute top-3 left-3 bg-red-500 hover:bg-red-600 text-white border-0 z-10">
+            <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-red-500 hover:bg-red-600 text-white border-0 z-10 text-xs">
               -{Math.round(((book.originalPrice - book.price) / book.originalPrice) * 100)}% OFF
             </Badge>
           )}
 
-          <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+          <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
             <Button
               variant="ghost"
               size="icon"
-              className={`h-8 w-8 cursor-pointer bg-white/90 hover:bg-white ${
+              className={`h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white ${
                 isFavorite
                   ? 'text-red-500 hover:text-red-600'
                   : 'text-gray-600 hover:text-red-500'
@@ -51,28 +51,28 @@ export default function BookCard({
               onClick={(e) => onToggleFavorite(book.id, e)}
               title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
             >
-              <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
+              <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isFavorite ? 'fill-current' : ''}`} />
             </Button>
 
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
+              className="h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
               onClick={(e) => {
                 e.stopPropagation()
                 onAddToCart(book.id)
               }}
               title="Adicionar ao carrinho"
             >
-              <ShoppingCart className="h-4 w-4" />
+              <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4" />
             </Button>
           </div>
         </div>
 
-        <div className="p-4 space-y-3">
+        <div className="p-2 sm:p-4 space-y-2 sm:space-y-3">
           <div className="flex items-center justify-between">
             <div
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${categoryStyle.bgColor} ${categoryStyle.textColor} border-0`}
+              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${categoryStyle.bgColor} ${categoryStyle.textColor} border-0`}
             >
               {book.category}
             </div>
@@ -82,10 +82,10 @@ export default function BookCard({
             className="cursor-pointer"
             onClick={() => onBookClick(book.id)}
           >
-            <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-primary transition-colors leading-tight mb-1">
+            <h3 className="font-semibold text-xs sm:text-sm line-clamp-2 group-hover:text-primary transition-colors leading-tight mb-1">
               {book.title}
             </h3>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs sm:text-sm text-muted-foreground line-clamp-1">
               {book.author}
             </p>
           </div>
@@ -98,13 +98,13 @@ export default function BookCard({
             </span>
           </div>
 
-          <div className="flex items-center justify-between pt-2">
-            <div className="flex items-center space-x-2">
-              <span className="text-lg font-bold">
+          <div className="flex items-center justify-between pt-1 sm:pt-2">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2">
+              <span className="text-sm sm:text-lg font-bold">
                 R$ {book.price.toFixed(2)}
               </span>
               {book.originalPrice && (
-                <span className="text-sm text-muted-foreground line-through">
+                <span className="text-xs sm:text-sm text-muted-foreground line-through">
                   R$ {book.originalPrice.toFixed(2)}
                 </span>
               )}
@@ -114,7 +114,7 @@ export default function BookCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className={`h-8 w-8 ${
+                className={`h-6 w-6 ${
                   isFavorite
                     ? 'text-red-500 hover:text-red-600'
                     : 'text-gray-600 hover:text-red-500'
@@ -130,7 +130,7 @@ export default function BookCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-gray-600 hover:text-primary"
+                className="h-6 w-6 text-gray-600 hover:text-primary"
                 onClick={(e) => {
                   e.stopPropagation()
                   onAddToCart(book.id)

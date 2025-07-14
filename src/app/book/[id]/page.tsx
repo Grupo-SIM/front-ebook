@@ -85,7 +85,7 @@ export default function BookPage({ params }: BookPageProps) {
             comment: 'Um clássico da programação! Deveria ser leitura obrigatória para todos os desenvolvedores.',
             createdAt: new Date(Date.now() - 259200000),
             helpfulCount: 22,
-            verifiedPurchase: false
+            verifiedPurchase: true
           }
         ]
 
