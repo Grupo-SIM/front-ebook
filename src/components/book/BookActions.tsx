@@ -1,5 +1,6 @@
 'use client'
-import { Heart, ShoppingCart, CreditCard } from 'lucide-react'
+import { useState } from 'react'
+import { Heart, ShoppingCart, CreditCard, Check, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -10,11 +11,83 @@ export default function BookActions({
   price,
   originalPrice,
   isFavorite,
+  isInCart = false,
   onToggleFavorite,
   onAddToCart,
+  onRemoveFromCart,
   onPurchase
 }: BookActionsProps) {
+  const [cartLoading, setCartLoading] = useState(false)
+  const [cartSuccess, setCartSuccess] = useState(false)
+  const [cartAction, setCartAction] = useState<'added' | 'removed'>('added')
+  
   const discount = originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0
+
+  const handleToggleCart = () => {
+    setCartLoading(true)
+    
+    setTimeout(() => {
+      if (isInCart) {
+        onRemoveFromCart?.(bookId)
+        setCartAction('removed')
+      } else {
+        onAddToCart(bookId)
+        setCartAction('added')
+      }
+      
+      setCartLoading(false)
+      setCartSuccess(true)
+      
+      setTimeout(() => {
+        setCartSuccess(false)
+      }, 2000)
+    }, 500)
+  }
+
+  const getCartButtonContent = () => {
+    if (cartLoading) {
+      return (
+        <>
+          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current mr-2" />
+          {isInCart ? 'Removendo...' : 'Adicionando...'}
+        </>
+      )
+    }
+    
+    if (cartSuccess) {
+      return (
+        <>
+          {cartAction === 'removed' ? (
+            <X className="h-5 w-5 mr-2" />
+          ) : (
+            <Check className="h-5 w-5 mr-2" />
+          )}
+          {cartAction === 'removed' ? 'Removido!' : 'Adicionado!'}
+        </>
+      )
+    }
+    
+    return (
+      <>
+        <ShoppingCart className="h-5 w-5 mr-2" />
+        {isInCart ? 'Remover do Carrinho' : 'Adicionar ao Carrinho'}
+      </>
+    )
+  }
+
+  const getCartButtonStyle = () => {
+    if (cartSuccess) {
+      return cartAction === 'removed'
+        ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-400'
+        : 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400'
+    }
+    
+    if (isInCart) {
+      return 'bg-primary/10 border-primary text-primary hover:bg-primary/20'
+    }
+    
+    return ''
+  }
 
   return (
     <Card className="sticky top-8">
@@ -33,7 +106,6 @@ export default function BookActions({
               </div>
             )}
           </div>
-          
           {originalPrice && (
             <p className="text-sm text-green-600 font-medium">
               Você economiza R$ {(originalPrice - price).toFixed(2)}
@@ -52,21 +124,21 @@ export default function BookActions({
           </Button>
 
           <Button
-            variant="outline"
-            onClick={() => onAddToCart(bookId)}
-            className="w-full h-12 cursor-pointer"
+            variant={isInCart && !cartLoading && !cartSuccess ? "default" : "outline"}
+            onClick={handleToggleCart}
+            disabled={cartLoading}
+            className={`w-full h-12 cursor-pointer transition-colors duration-200 ${getCartButtonStyle()}`}
             size="lg"
           >
-            <ShoppingCart className="h-5 w-5 mr-2" />
-            Adicionar ao Carrinho
+            {getCartButtonContent()}
           </Button>
 
           <Button
             variant="ghost"
             onClick={() => onToggleFavorite(bookId)}
             className={`w-full h-12 cursor-pointer ${
-              isFavorite 
-                ? 'text-red-500 hover:text-red-600' 
+              isFavorite
+                ? 'text-red-500 hover:text-red-600'
                 : 'text-muted-foreground hover:text-red-500'
             }`}
             size="lg"

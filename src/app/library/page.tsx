@@ -73,7 +73,7 @@ export default function LibraryPage() {
   }, [])
 
   const handleBookClick = (bookId: number) => {
-    router.push(`/book/${bookId}`)
+    router.push(`/reader/${bookId}`)
   }
 
   const handleDownload = (bookId: number) => {
@@ -107,8 +107,8 @@ export default function LibraryPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-6 py-8">
-        <div className="mb-8">
+      <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-8">
+        <div className="mb-4 sm:mb-8">
           <Button
             variant="ghost"
             size="sm"
@@ -128,25 +128,25 @@ export default function LibraryPage() {
           onFilterChange={setFilterStatus}
         />
 
-        <div className="mt-8">
+        <div className="mt-6 sm:mt-8">
           {filteredAndSortedBooks.length === 0 ? (
             <Card>
-              <CardContent className="py-16">
-                <div className="text-center max-w-md mx-auto">
-                  <BookX className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-                  <h2 className="text-xl font-semibold mb-2">
+              <CardContent className="py-12 sm:py-16">
+                <div className="text-center max-w-md mx-auto px-4">
+                  <BookX className="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-muted-foreground mb-4" />
+                  <h2 className="text-lg sm:text-xl font-semibold mb-2">
                     {books.length === 0 
                       ? "Sua biblioteca está vazia" 
                       : "Nenhum livro encontrado"
                     }
                   </h2>
-                  <p className="text-muted-foreground mb-6">
+                  <p className="text-sm sm:text-base text-muted-foreground mb-6">
                     {books.length === 0 
                       ? "Comece a comprar livros para vê-los aqui"
                       : "Tente ajustar os filtros para encontrar seus livros"
                     }
                   </p>
-                  <Button onClick={() => router.push('/dashboard')}>
+                  <Button onClick={() => router.push('/dashboard')} className="cursor-pointer">
                     Explorar Livros
                   </Button>
                 </div>

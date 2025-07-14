@@ -49,7 +49,7 @@ export default function FavoriteCard({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 bg-white/90 hover:bg-white text-red-500 hover:text-red-600"
+              className="h-8 w-8 cursor-pointer bg-white/90 hover:bg-white text-red-500 hover:text-red-600"
               onClick={(e) => {
                 e.stopPropagation()
                 onRemoveFavorite(item.book.id)
@@ -62,7 +62,7 @@ export default function FavoriteCard({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
+              className="h-8 w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
               onClick={(e) => {
                 e.stopPropagation()
                 onAddToCart(item.book.id)
@@ -117,26 +117,6 @@ export default function FavoriteCard({
                   R$ {item.book.originalPrice.toFixed(2)}
                 </span>
               )}
-            </div>
-
-            <div className="flex items-center gap-1 sm:hidden">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-red-500 hover:text-red-600"
-                onClick={() => onRemoveFavorite(item.book.id)}
-              >
-                <Trash2 className="h-3 w-3" />
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-gray-600 hover:text-primary"
-                onClick={() => onAddToCart(item.book.id)}
-              >
-                <ShoppingCart className="h-3 w-3" />
-              </Button>
             </div>
           </div>
         </div>

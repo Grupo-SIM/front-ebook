@@ -20,6 +20,7 @@ interface BookPageProps {
 export default function BookPage({ params }: BookPageProps) {
   const [book, setBook] = useState<BookDetail | null>(null)
   const [isFavorite, setIsFavorite] = useState(false)
+  const [isInCart, setIsInCart] = useState(false)
   const [comments, setComments] = useState<Comment[]>([])
   const [ratingDistribution, setRatingDistribution] = useState<RatingDistribution | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(true)
@@ -101,6 +102,7 @@ export default function BookPage({ params }: BookPageProps) {
         setComments(mockComments)
         setRatingDistribution(mockRatingDistribution)
         setIsFavorite(false)
+        setIsInCart(false)
       } catch (error) {
         console.error('Erro ao carregar dados do livro:', error)
       } finally {
@@ -117,7 +119,13 @@ export default function BookPage({ params }: BookPageProps) {
   }
 
   const handleAddToCart = (bookId: number) => {
+    setIsInCart(true)
     console.log('Add to cart:', bookId)
+  }
+
+  const handleRemoveFromCart = (bookId: number) => {
+    setIsInCart(false)
+    console.log('Remove from cart:', bookId)
   }
 
   const handlePurchase = (bookId: number) => {
@@ -128,9 +136,7 @@ export default function BookPage({ params }: BookPageProps) {
   const handleEditComment = async (commentId: string, newText: string, newRating: number) => {
     try {
       await new Promise(resolve => setTimeout(resolve, 1000))
-      
       console.log('Editando comentário:', commentId, newText, newRating)
-    
     } catch (error) {
       console.error('Erro ao editar comentário:', error)
       throw error
@@ -139,11 +145,8 @@ export default function BookPage({ params }: BookPageProps) {
 
   const handleDeleteComment = async (commentId: string) => {
     try {
-      
       await new Promise(resolve => setTimeout(resolve, 1000))
-      
       console.log('Excluindo comentário:', commentId)
-
     } catch (error) {
       console.error('Erro ao excluir comentário:', error)
       throw error
@@ -214,8 +217,10 @@ export default function BookPage({ params }: BookPageProps) {
               price={book.price}
               originalPrice={book.originalPrice}
               isFavorite={isFavorite}
+              isInCart={isInCart}
               onToggleFavorite={handleToggleFavorite}
               onAddToCart={handleAddToCart}
+              onRemoveFromCart={handleRemoveFromCart}
               onPurchase={handlePurchase}
             />
           </div>

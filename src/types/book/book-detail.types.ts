@@ -34,9 +34,11 @@ export interface RatingDistribution {
 export interface BookActionsProps {
   bookId: number
   price: number
-  originalPrice?: number | null
+  originalPrice: number | null
   isFavorite: boolean
+  isInCart?: boolean
   onToggleFavorite: (bookId: number) => void
   onAddToCart: (bookId: number) => void
+  onRemoveFromCart?: (bookId: number) => void
   onPurchase: (bookId: number) => void
 }
