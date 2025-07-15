@@ -1,4 +1,4 @@
-import { Star, Heart, ShoppingCart, Trash2 } from 'lucide-react'
+import { Star, Heart, ShoppingCart } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'

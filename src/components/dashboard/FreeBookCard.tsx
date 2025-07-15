@@ -1,0 +1,127 @@
+import { Star, Heart, Download, FileText } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
+import { Card } from '@/components/ui/Card'
+import { getCategoryStyle } from '@/types/dashboard/categories.types'
+import type { FreeBook } from '@/types/free-books/free-books.types'
+
+interface FreeBookCardProps {
+  book: FreeBook
+  isFavorite: boolean
+  onBookClick: (bookId: number) => void
+  onToggleFavorite: (bookId: number, event: React.MouseEvent) => void
+  onDownload: (bookId: number) => void
+}
+
+export default function FreeBookCard({
+  book,
+  isFavorite,
+  onBookClick,
+  onToggleFavorite,
+  onDownload
+}: FreeBookCardProps) {
+  const categoryStyle = getCategoryStyle(book.category)
+
+  return (
+    <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden p-0 border-0 w-full">
+      <div className="relative">
+        <div
+          className="relative overflow-hidden cursor-pointer aspect-[3/4]"
+          onClick={() => onBookClick(book.id)}
+        >
+          <img
+            src={book.cover}
+            alt={book.title}
+            className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+          />
+
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
+
+          <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-green-500 hover:bg-green-600 text-white border-0 z-10 text-xs">
+            GRÁTIS
+          </Badge>
+
+          <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white ${
+                isFavorite
+                  ? 'text-red-500 hover:text-red-600'
+                  : 'text-gray-600 hover:text-red-500'
+              }`}
+              onClick={(e) => onToggleFavorite(book.id, e)}
+              title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+            >
+              <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isFavorite ? 'fill-current' : ''}`} />
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-green-600"
+              onClick={(e) => {
+                e.stopPropagation()
+                onDownload(book.id)
+              }}
+              title="Download grátis"
+            >
+              <Download className="h-3 w-3 sm:h-4 sm:w-4" />
+            </Button>
+          </div>
+        </div>
+
+        <div className="p-2 sm:p-4 space-y-2 sm:space-y-3">
+          <div className="flex items-center justify-between">
+            <div
+              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${categoryStyle.bgColor} ${categoryStyle.textColor} border-0`}
+            >
+              {book.category}
+            </div>
+          </div>
+
+          <div
+            className="cursor-pointer"
+            onClick={() => onBookClick(book.id)}
+          >
+            <h3 className="font-semibold text-xs sm:text-sm line-clamp-2 group-hover:text-primary transition-colors leading-tight mb-1">
+              {book.title}
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-foreground line-clamp-1">
+              {book.author}
+            </p>
+          </div>
+
+          <div className="flex items-center space-x-1">
+            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+            <span className="text-xs font-medium">{book.rating}</span>
+            <span className="text-xs text-muted-foreground">
+              ({book.reviews.toLocaleString()})
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between pt-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onBookClick(book.id)}
+              className="flex-1 mr-2 cursor-pointer h-8"
+            >
+              <FileText className="h-3 w-3 mr-1" />
+              <span className="text-xs">Detalhes</span>
+            </Button>
+            
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => onDownload(book.id)}
+              className="cursor-pointer h-8 px-3 bg-green-600 hover:bg-green-700"
+            >
+              <Download className="h-3 w-3" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Card>
+  )
+}

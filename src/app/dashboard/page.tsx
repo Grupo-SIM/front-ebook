@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation'
 import Header from '@/components/dashboard/Header'
 import BooksGrid from '@/components/dashboard/BooksGrid'
 import EmptyState from '@/components/dashboard/EmptyState'
+import FreeBooksSection from '@/components/dashboard/FreeBooksSection'
 import type { CartItem } from '@/types/cart'
 import type { Notification } from '@/types/notifications'
 import FiltersPopover from '@/components/dashboard/FiltersPopover'
+import type { FreeBook } from '@/types/free-books/free-books.types'
 
 const ebooks = [
   {
@@ -109,9 +111,140 @@ const ebooks = [
     rating: 4.7,
     reviews: 2234,
     category: "Psicologia",
-    cover: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=300&h=450&fit=crop",
+    cover: "https://images.unsplash.com/photo-1516382799247-87df95d790b7?w=300&h=450&fit=crop",
     description: "Uma exploração dos dois sistemas que dirigem a maneira como pensamos.",
     sales: 2700
+  }
+]
+
+const freeBooks: FreeBook[] = [
+  {
+    id: 101,
+    title: "JavaScript: The Good Parts",
+    author: "Douglas Crockford",
+    price: 0,
+    originalPrice: null,
+    rating: 4.5,
+    reviews: 892,
+    category: "Programação",
+    cover: "https://images.unsplash.com/photo-1516382799247-87df95d790b7?w=300&h=450&fit=crop",
+    description: "Um guia prático sobre JavaScript focando nas melhores práticas.",
+    sales: 0,
+    isFree: true,
+    downloadCount: 15420,
+    fileSize: "2.5 MB",
+  },
+  {
+    id: 102,
+    title: "Git Pro",
+    author: "Scott Chacon",
+    price: 0,
+    originalPrice: null,
+    rating: 4.7,
+    reviews: 1234,
+    category: "Programação",
+    cover: "https://images.unsplash.com/photo-1556075798-4825dfaaf498?w=300&h=450&fit=crop",
+    description: "Tudo sobre Git, desde conceitos básicos até técnicas avançadas.",
+    sales: 0,
+    isFree: true,
+    downloadCount: 23560,
+    fileSize: "4.1 MB",
+  },
+  {
+    id: 103,
+    title: "Filosofia para Iniciantes",
+    author: "Richard Osborne",
+    price: 0,
+    originalPrice: null,
+    rating: 4.3,
+    reviews: 567,
+    category: "Filosofia",
+    cover: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&h=450&fit=crop",
+    description: "Uma introdução acessível aos grandes pensadores e conceitos filosóficos.",
+    sales: 0,
+    isFree: true,
+    downloadCount: 8930,
+    fileSize: "1.8 MB",
+  },
+  {
+    id: 104,
+    title: "História do Brasil",
+    author: "Boris Fausto",
+    price: 0,
+    originalPrice: null,
+    rating: 4.6,
+    reviews: 1876,
+    category: "História",
+    cover: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=450&fit=crop",
+    description: "Uma análise completa da história brasileira desde a colonização.",
+    sales: 0,
+    isFree: true,
+    downloadCount: 31250,
+    fileSize: "6.2 MB",
+  },
+  {
+    id: 105,
+    title: "Matemática Básica",
+    author: "Gelson Iezzi",
+    price: 0,
+    originalPrice: null,
+    rating: 4.2,
+    reviews: 743,
+    category: "Educação",
+    cover: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=300&h=450&fit=crop",
+    description: "Fundamentos da matemática explicados de forma clara e didática.",
+    sales: 0,
+    isFree: true,
+    downloadCount: 12780,
+    fileSize: "3.4 MB",
+  },
+  {
+    id: 106,
+    title: "Python para Todos",
+    author: "Charles Severance",
+    price: 0,
+    originalPrice: null,
+    rating: 4.8,
+    reviews: 2156,
+    category: "Programação",
+    cover: "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=300&h=450&fit=crop",
+    description: "Aprenda Python do zero com exemplos práticos e exercícios.",
+    sales: 0,
+    isFree: true,
+    downloadCount: 45320,
+    fileSize: "5.7 MB",
+  },
+  {
+    id: 107,
+    title: "Design Thinking",
+    author: "Tim Brown",
+    price: 0,
+    originalPrice: null,
+    rating: 4.4,
+    reviews: 892,
+    category: "Design",
+    cover: "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=300&h=450&fit=crop",
+    description: "Metodologia para resolver problemas complexos de forma criativa.",
+    sales: 0,
+    isFree: true,
+    downloadCount: 18760,
+    fileSize: "2.9 MB",
+  },
+  {
+    id: 108,
+    title: "Economia Básica",
+    author: "Thomas Sowell",
+    price: 0,
+    originalPrice: null,
+    rating: 4.5,
+    reviews: 1234,
+    category: "Economia",
+    cover: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=300&h=450&fit=crop",
+    description: "Princípios fundamentais da economia explicados de forma simples.",
+    sales: 0,
+    isFree: true,
+    downloadCount: 22140,
+    fileSize: "4.3 MB",
   }
 ]
 
@@ -151,6 +284,31 @@ export default function Dashboard() {
 
   const handleBookClick = (bookId: number) => {
     router.push(`/book/${bookId}`)
+  }
+
+  const handleFreeBookDownload = (bookId: number) => {
+    const book = freeBooks.find(b => b.id === bookId)
+    if (book) {
+      console.log('Baixando livro gratuito:', book.title)
+
+      const link = document.createElement('a')
+      link.href = '#'
+      link.click()
+
+      const newNotification: Notification = {
+        id: Date.now().toString(),
+        title: 'Download iniciado!',
+        message: `O download de "${book.title}" foi iniciado.`,
+        type: 'success',
+        read: false,
+        createdAt: new Date()
+      }
+      setNotifications(prev => [newNotification, ...prev])
+    }
+  }
+
+  const handleViewAllFreeBooks = () => {
+    router.push('/free-books')
   }
 
   const toggleFavorite = (bookId: number, event: React.MouseEvent) => {
@@ -264,6 +422,16 @@ export default function Dashboard() {
       }
     })
 
+  const filteredFreeBooks = freeBooks
+    .filter(book => {
+      const matchesSearch = book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        book.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        book.category.toLowerCase().includes(searchTerm.toLowerCase())
+      
+      return matchesSearch
+    })
+    .sort((a, b) => b.downloadCount - a.downloadCount)
+
   const clearFilters = () => {
     setSelectedCategory('all')
     setSortBy('default')
@@ -291,37 +459,48 @@ export default function Dashboard() {
         onClearAllNotifications={clearAllNotifications}
       />
 
-      <main className="container mx-auto px-6 py-8">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="text-3xl font-bold mb-2">Descubra novos livros</h2>
-            <p className="text-muted-foreground text-lg">
-              {filteredAndSortedBooks.length} livros disponíveis
-            </p>
-          </div>
-          
-          <FiltersPopover
-            selectedCategory={selectedCategory}
-            sortBy={sortBy}
-            categories={categories}
-            hasActiveFilters={hasActiveFilters}
-            onCategoryChange={setSelectedCategory}
-            onSortChange={setSortBy}
-            onClearFilters={clearFilters}
-          />
-        </div>
+      <main className="container mx-auto px-6 py-8 space-y-12">
+        <FreeBooksSection
+          books={filteredFreeBooks}
+          favoriteBooks={favoriteBooks}
+          onBookClick={handleBookClick}
+          onToggleFavorite={toggleFavorite}
+          onDownload={handleFreeBookDownload}
+          onViewAll={handleViewAllFreeBooks}
+        />
 
-        {filteredAndSortedBooks.length === 0 ? (
-          <EmptyState onClearFilters={clearFilters} />
-        ) : (
-          <BooksGrid
-            books={filteredAndSortedBooks}
-            favoriteBooks={favoriteBooks}
-            onBookClick={handleBookClick}
-            onToggleFavorite={toggleFavorite}
-            onAddToCart={addToCart}
-          />
-        )}
+        <section className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-3xl font-bold mb-2">Descubra novos livros</h2>
+              <p className="text-muted-foreground text-lg">
+                {filteredAndSortedBooks.length} livros disponíveis
+              </p>
+            </div>
+            
+            <FiltersPopover
+              selectedCategory={selectedCategory}
+              sortBy={sortBy}
+              categories={categories}
+              hasActiveFilters={hasActiveFilters}
+              onCategoryChange={setSelectedCategory}
+              onSortChange={setSortBy}
+              onClearFilters={clearFilters}
+            />
+          </div>
+
+          {filteredAndSortedBooks.length === 0 ? (
+            <EmptyState onClearFilters={clearFilters} />
+          ) : (
+            <BooksGrid
+              books={filteredAndSortedBooks}
+              favoriteBooks={favoriteBooks}
+              onBookClick={handleBookClick}
+              onToggleFavorite={toggleFavorite}
+              onAddToCart={addToCart}
+            />
+          )}
+        </section>
       </main>
     </div>
   )
