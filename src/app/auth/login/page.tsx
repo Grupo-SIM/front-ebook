@@ -1,6 +1,6 @@
 "use client"
 import { useForm, type SubmitHandler } from 'react-hook-form'
-import { Eye, EyeOff, Mail, Lock } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
@@ -8,10 +8,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/Input'
 import { Label } from '@/components/ui/Label'
 import type { LoginFormData } from '@/types/auth/auth.types'
+import { loginUser, type LoginInputDTO, type ApiError } from '@/api/auth/login'
 import Image from 'next/image'
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState<boolean>(false)
+  const [error, setError] = useState<string>('')
+  const [success, setSuccess] = useState<boolean>(false)
   const router = useRouter()
 
   const {
@@ -28,10 +31,54 @@ export default function Login() {
 
   const onSubmit: SubmitHandler<LoginFormData> = async (data: LoginFormData) => {
     try {
-      await new Promise<void>(resolve => setTimeout(resolve, 1000))
-      console.log('Login data:', data)
+      setError('')
+      setSuccess(false)
+
+      const loginData: LoginInputDTO = {
+        email: data.email,
+        password: data.password
+      }
+
+      const result = await loginUser(loginData)
+
+      localStorage.setItem('token', result.token)
+      localStorage.setItem('user', JSON.stringify(result.user))
+
+      setSuccess(true)
+
+      setTimeout(() => {
+        router.push('/')
+      }, 1500)
+
     } catch (error) {
-      console.error('Erro no login:', error)
+      console.error('Erro completo no login:', error)
+
+      let errorMessage = 'Erro ao fazer login. Tente novamente.'
+
+      if (error && typeof error === 'object' && 'message' in error) {
+        const apiError = error as ApiError
+
+        switch (apiError.message) {
+          case 'Invalid password':
+            errorMessage = 'Senha inválida'
+            break
+          case 'User not found':
+            errorMessage = 'Usuário não encontrado'
+            break
+          case 'User is not a USER':
+            errorMessage = 'Usuário não tem permissão para acessar'
+            break
+          case 'User is inactive.':
+            errorMessage = 'Usuário inativo'
+            break
+          default:
+            errorMessage = apiError.message || errorMessage
+        }
+      } else if (error instanceof TypeError) {
+        errorMessage = 'Erro de conexão com o servidor'
+      }
+
+      setError(errorMessage)
     }
   }
 
@@ -127,6 +174,20 @@ export default function Login() {
               )}
             </div>
 
+            {error && (
+              <div className="flex items-center space-x-2 p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
+                <AlertCircle className="h-4 w-4" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {success && (
+              <div className="flex items-center space-x-2 p-3 text-sm text-green-600 bg-green-50 border border-green-200 rounded-md dark:text-green-400 dark:bg-green-950 dark:border-green-800">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Login realizado com sucesso! Redirecionando...</span>
+              </div>
+            )}
+
             <div className="flex items-center justify-end pb-4">
               <Button
                 type="button"
@@ -143,9 +204,14 @@ export default function Login() {
             <Button
               type="submit"
               className="w-full cursor-pointer"
-              disabled={isSubmitting}
+              disabled={isSubmitting || success}
             >
-              {isSubmitting ? (
+              {success ? (
+                <div className="flex items-center space-x-2">
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Logado!</span>
+                </div>
+              ) : isSubmitting ? (
                 <div className="flex items-center space-x-2">
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
                   <span>Entrando...</span>

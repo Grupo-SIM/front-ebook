@@ -1,6 +1,6 @@
 "use client"
 import { useForm, type SubmitHandler } from 'react-hook-form'
-import { Mail, ArrowLeft } from 'lucide-react'
+import { Mail, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/Input'
 import { Label } from '@/components/ui/Label'
 import EmailSentModal from '@/components/EmailSentModal'
+import { requestPasswordRecovery, type ApiError } from '@/api/auth/recovery-password'
 
 interface ForgotPasswordFormData {
   email: string
@@ -16,8 +17,10 @@ interface ForgotPasswordFormData {
 export default function ForgotPassword() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
   const [submittedEmail, setSubmittedEmail] = useState<string>('')
+  const [error, setError] = useState<string>('')
+  const [success, setSuccess] = useState<boolean>(false)
   const router = useRouter()
-  
+
   const {
     register,
     handleSubmit,
@@ -31,18 +34,42 @@ export default function ForgotPassword() {
 
   const onSubmit: SubmitHandler<ForgotPasswordFormData> = async (data: ForgotPasswordFormData) => {
     try {
-      await new Promise<void>(resolve => setTimeout(resolve, 1500))
-      
+      setError('')
+      setSuccess(false)
+
+      const result = await requestPasswordRecovery(data.email)
+
       console.log('Email de recuperação enviado para:', data.email)
+      console.log('Resposta da API:', result)
 
       setSubmittedEmail(data.email)
-      
+      setSuccess(true)
       setIsModalOpen(true)
-      
       reset()
-      
+
     } catch (error) {
-      console.error('Erro ao enviar email de recuperação:', error)
+      console.error('Erro completo na recuperação:', error)
+
+      let errorMessage = 'Erro ao enviar email de recuperação. Tente novamente.'
+
+      if (error && typeof error === 'object' && 'message' in error) {
+        const apiError = error as ApiError
+
+        switch (apiError.message) {
+          case 'Usuário não encontrado':
+            errorMessage = 'Email não encontrado em nossa base de dados'
+            break
+          case 'Usuário inativo':
+            errorMessage = 'Sua conta está inativa. Entre em contato com o suporte'
+            break
+          default:
+            errorMessage = apiError.message || errorMessage
+        }
+      } else if (error instanceof TypeError) {
+        errorMessage = 'Erro de conexão com o servidor'
+      }
+
+      setError(errorMessage)
     }
   }
 
@@ -66,7 +93,7 @@ export default function ForgotPassword() {
               Digite seu email para receber as instruções de recuperação de senha
             </CardDescription>
           </CardHeader>
-          
+
           <form onSubmit={handleSubmit(onSubmit)}>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -92,21 +119,40 @@ export default function ForgotPassword() {
                 )}
               </div>
 
+              {error && (
+                <div className="flex items-center space-x-2 p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
+                  <AlertCircle className="h-4 w-4" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {success && (
+                <div className="flex items-center space-x-2 p-3 text-sm text-green-600 bg-green-50 border border-green-200 rounded-md dark:text-green-400 dark:bg-green-950 dark:border-green-800">
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Email de recuperação enviado com sucesso!</span>
+                </div>
+              )}
+
               <div className="bg-muted/50 p-4 rounded-md mb-4">
                 <p className="text-sm text-muted-foreground">
-                  Você receberá um email com instruções para criar uma nova senha. 
+                  Você receberá um email com instruções para criar uma nova senha.
                   Verifique também sua caixa de spam.
                 </p>
               </div>
             </CardContent>
-            
+
             <CardFooter className="flex flex-col space-y-4">
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 className="w-full cursor-pointer"
-                disabled={isSubmitting}
+                disabled={isSubmitting || success}
               >
-                {isSubmitting ? (
+                {success ? (
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Email Enviado!</span>
+                  </div>
+                ) : isSubmitting ? (
                   <div className="flex items-center space-x-2">
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
                     <span>Enviando...</span>
@@ -115,16 +161,16 @@ export default function ForgotPassword() {
                   'Enviar Instruções'
                 )}
               </Button>
-              
+
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
                 </div>
               </div>
-              
-              <Button 
+
+              <Button
                 type="button"
-                variant="outline" 
+                variant="outline"
                 onClick={handleBackToLogin}
                 className="w-full flex items-center gap-2 cursor-pointer"
               >

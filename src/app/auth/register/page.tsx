@@ -1,6 +1,6 @@
 "use client"
 import { useForm, type SubmitHandler } from 'react-hook-form'
-import { Eye, EyeOff, Mail, Lock, User, UserPlus } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, User, UserPlus, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
@@ -8,12 +8,15 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/Input'
 import { Label } from '@/components/ui/Label'
 import type { RegisterFormData } from '@/types/auth/auth.types'
+import { registerUser, type RegisterInputDTO, type ApiError } from '@/api/auth/register'
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState<boolean>(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false)
+  const [error, setError] = useState<string>('')
+  const [success, setSuccess] = useState<boolean>(false)
   const router = useRouter()
-  
+
   const {
     register,
     handleSubmit,
@@ -32,9 +35,31 @@ export default function Register() {
 
   const onSubmit: SubmitHandler<RegisterFormData> = async (data: RegisterFormData) => {
     try {
-      await new Promise<void>(resolve => setTimeout(resolve, 1500))
-      console.log('Register data:', data)
+      setError('')
+      setSuccess(false)
+
+      const registerData: RegisterInputDTO = {
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        confirmPassword: data.confirmPassword,
+        role: 'USER' 
+      }
+
+      const result = await registerUser(registerData)
+
+      localStorage.setItem('token', result.token)
+      localStorage.setItem('user', JSON.stringify(result.user))
+
+      setSuccess(true)
+
+      setTimeout(() => {
+        router.push('/auth/login')
+      }, 2000)
+
     } catch (error) {
+      const apiError = error as ApiError
+      setError(apiError.message || 'Erro ao criar conta. Tente novamente.')
       console.error('Erro no registro:', error)
     }
   }
@@ -63,7 +88,7 @@ export default function Register() {
             Preencha os dados abaixo para criar sua conta
           </CardDescription>
         </CardHeader>
-        
+
         <form onSubmit={handleSubmit(onSubmit)}>
           <CardContent className="space-y-4">
 
@@ -184,15 +209,34 @@ export default function Register() {
                 <p className="text-sm text-destructive">{errors.confirmPassword.message}</p>
               )}
             </div>
+
+            {error && (
+              <div className="flex items-center space-x-2 p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
+                <AlertCircle className="h-4 w-4" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {success && (
+              <div className="flex items-center space-x-2 p-3 text-sm text-green-600 bg-green-50 border border-green-200 rounded-md dark:text-green-400 dark:bg-green-950 dark:border-green-800 mb-10">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Conta criada com sucesso! Redirecionando...</span>
+              </div>
+            )}
           </CardContent>
-          
+
           <CardFooter className="flex flex-col space-y-4">
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="w-full cursor-pointer"
-              disabled={isSubmitting}
+              disabled={isSubmitting || success}
             >
-              {isSubmitting ? (
+              {success ? (
+                <div className="flex items-center space-x-2">
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Conta criada!</span>
+                </div>
+              ) : isSubmitting ? (
                 <div className="flex items-center space-x-2">
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
                   <span>Criando conta...</span>
@@ -201,18 +245,18 @@ export default function Register() {
                 'Criar Conta'
               )}
             </Button>
-            
+
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t" />
               </div>
             </div>
-            
+
             <p className="text-center text-sm text-muted-foreground">
               Já tem uma conta?{" "}
-              <Button 
+              <Button
                 type="button"
-                variant="link" 
+                variant="link"
                 onClick={handleLoginRedirect}
                 className="h-auto p-0 text-sm font-medium cursor-pointer"
               >
