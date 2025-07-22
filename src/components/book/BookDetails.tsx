@@ -15,7 +15,6 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
     })
   }
 
-  // Verificar se é realmente gratuito
   const isActuallyFree = isFreeBook || book.price === 0 || book.price === null || book.price === undefined
 
   return (
@@ -27,13 +26,11 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
             alt={book.title}
             className="w-80 h-auto object-cover rounded-lg shadow-lg"
           />
-          {/* Badge de desconto - só para livros pagos */}
           {!isActuallyFree && book.originalPrice && book.originalPrice > book.price && (
             <Badge className="absolute top-4 left-4 bg-red-500 hover:bg-red-600 text-white">
               -{Math.round(((book.originalPrice - book.price) / book.originalPrice) * 100)}% OFF
             </Badge>
           )}
-          {/* Badge de gratuito */}
           {isActuallyFree && (
             <Badge className="absolute top-4 left-4 bg-green-500 hover:bg-green-600 text-white">
               GRATUITO
@@ -50,7 +47,6 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
           <h1 className="text-3xl font-bold mb-2">{book.title}</h1>
           <p className="text-xl text-muted-foreground mb-4">por {book.author}</p>
 
-          {/* Seção de preço - só mostrar se não for gratuito */}
           {!isActuallyFree && (
             <div className="flex items-center space-x-4 mb-6">
               <div className="flex items-center space-x-2">
@@ -64,7 +60,6 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
             </div>
           )}
 
-          {/* Badge para livro gratuito na seção de texto */}
           {isActuallyFree && (
             <div className="mb-6">
               <div className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
@@ -114,7 +109,6 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
                 <span className="font-medium">Vendas:</span>
                 <p className="text-muted-foreground">{book.sales.toLocaleString()} cópias</p>
               </div>
-              {/* Informação extra para livros gratuitos */}
               {isActuallyFree && (
                 <div>
                   <span className="font-medium">Custo:</span>
