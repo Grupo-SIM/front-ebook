@@ -13,6 +13,7 @@ export interface CartItemDTO {
   quantity: number;
   totalPrice: number;
   selected: boolean;
+  checkoutUrl?: string;
 }
 
 export interface ApiError {

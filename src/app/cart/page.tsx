@@ -37,7 +37,8 @@ export default function CartPage() {
         quantity: item.quantity,
         totalPrice: item.totalPrice,
         addedAt: new Date(),
-        selected: item.selected ?? false
+        selected: false,
+        checkoutUrl: item.checkoutUrl
       }))
       setItems(mappedItems)
     } catch (err: unknown) {
@@ -49,18 +50,28 @@ export default function CartPage() {
   }
 
   const handleSelectItem = (itemId: number) => {
-    setItems(prev =>
-      prev.map(item => ({
-        ...item,
-        selected: item.bookId === itemId
-      }))
-    )
-    setSelectedItemId(itemId)
-  }
+    const isAlreadySelected = selectedItemId === itemId;
+
+    if (isAlreadySelected) {
+      setItems(prev => prev.map(item => ({ ...item, selected: false })));
+      setSelectedItemId(null);
+    } else {
+      setItems(prev =>
+        prev.map(item => ({
+          ...item,
+          selected: item.bookId === itemId
+        }))
+      );
+      setSelectedItemId(itemId);
+    }
+  };
 
   const handleRemoveItem = async (itemId: number) => {
     try {
-      await removeFromCart(itemId)
+      const itemToRemove = items.find(item => item.bookId === itemId);
+      if (!itemToRemove) return;
+
+      await removeFromCart(itemToRemove.id)
       setItems(prev => prev.filter(item => item.bookId !== itemId))
       if (selectedItemId === itemId) {
         setSelectedItemId(null)
@@ -72,8 +83,10 @@ export default function CartPage() {
 
   const handleProceedToPayment = () => {
     const selectedItem = items.find(item => item.selected)
-    if (selectedItem) {
-      router.push(`/checkout/payment?item=${selectedItem.bookId}&quantity=${selectedItem.quantity}`)
+    if (selectedItem && selectedItem.checkoutUrl) {
+      window.open(selectedItem.checkoutUrl, '_blank')
+    } else {
+      console.warn('Nenhum item selecionado ou checkoutUrl ausente')
     }
   }
 

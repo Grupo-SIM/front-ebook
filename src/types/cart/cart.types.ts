@@ -12,10 +12,12 @@ export interface CartItem {
   totalPrice: number
   selected: boolean
   addedAt?: Date
+  checkoutUrl?: string
 }
 
 export interface CheckoutItem extends CartItem {
-  selected: boolean 
+  selected: boolean
+  checkoutUrl?: string
 }
 export interface CartState {
   items: CheckoutItem[];

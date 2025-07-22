@@ -2,6 +2,7 @@ import { CartItem } from '@/types/cart'
 
 export interface CheckoutItem extends CartItem {
   selected: boolean
+  checkoutUrl?: string
 }
 
 export interface CheckoutState {

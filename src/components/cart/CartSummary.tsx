@@ -31,9 +31,9 @@ export default function CartSummary({
     )
   }
 
-  const subtotal = selectedItem.book.price * selectedItem.quantity
-  const originalTotal = selectedItem.book.originalPrice 
-    ? selectedItem.book.originalPrice * selectedItem.quantity 
+  const subtotal = selectedItem.bookPrice * selectedItem.quantity
+  const originalTotal = selectedItem.bookOriginalPrice
+    ? selectedItem.bookOriginalPrice * selectedItem.quantity
     : subtotal
   const discount = originalTotal - subtotal
   const total = subtotal
@@ -52,16 +52,16 @@ export default function CartSummary({
           <h4 className="font-medium mb-2">Item Selecionado:</h4>
           <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
             <img
-              src={selectedItem.book.cover}
-              alt={selectedItem.book.title}
+              src={selectedItem.bookCover}
+              alt={selectedItem.bookTitle}
               className="w-12 h-16 object-cover rounded"
             />
             <div className="flex-1 min-w-0">
               <p className="font-medium text-sm line-clamp-1">
-                {selectedItem.book.title}
+                {selectedItem.bookTitle}
               </p>
               <p className="text-xs text-muted-foreground">
-                {selectedItem.book.author}
+                {selectedItem.bookAuthor}
               </p>
               <p className="text-xs text-muted-foreground">
                 Quantidade: {selectedItem.quantity}
@@ -77,16 +77,16 @@ export default function CartSummary({
             <span>Subtotal ({selectedItem.quantity} item{selectedItem.quantity > 1 ? 's' : ''})</span>
             <span>R$ {subtotal.toFixed(2)}</span>
           </div>
-          
+
           {discount > 0 && (
             <div className="flex justify-between text-sm text-green-600">
               <span>Desconto</span>
               <span>-R$ {discount.toFixed(2)}</span>
             </div>
           )}
-          
+
           <Separator />
-          
+
           <div className="flex justify-between font-semibold">
             <span>Total</span>
             <span className="text-lg">R$ {total.toFixed(2)}</span>
@@ -104,16 +104,16 @@ export default function CartSummary({
         <Separator />
 
         <div className="space-y-2">
-          <Button 
-            className="w-full cursor-pointer" 
+          <Button
+            className="w-full cursor-pointer"
             size="lg"
             onClick={onProceed}
           >
             <CreditCard className="h-4 w-4 mr-2" />
             Finalizar Compra
           </Button>
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             className="w-full cursor-pointer"
             onClick={onCancel}
           >
