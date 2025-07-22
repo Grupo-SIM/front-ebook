@@ -14,8 +14,7 @@ import { downloadBook } from '@/api/books/books-details'
 
 export default function LibraryPage() {
   const [books, setBooks] = useState<LibraryItem[]>([])
-  const [sortBy, setSortBy] = useState('recent')
-  const [filterStatus, setFilterStatus] = useState('all')
+  // Filtros removidos
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [totalBooks, setTotalBooks] = useState(0)
@@ -23,39 +22,16 @@ export default function LibraryPage() {
 
   useEffect(() => {
     loadLibrary()
-  }, [sortBy])
+  }, [])
 
   const loadLibrary = async () => {
     setIsLoading(true)
     setError(null)
-
     try {
-      let sortByField: string | undefined
-      let sortOrder: 'asc' | 'desc' = 'desc'
-
-      switch (sortBy) {
-        case 'title':
-          sortByField = 'title'
-          sortOrder = 'asc'
-          break
-        case 'author':
-          sortByField = 'author'
-          sortOrder = 'asc'
-          break
-        case 'recent':
-        default:
-          sortByField = 'createdAt'
-          sortOrder = 'desc'
-          break
-      }
-
       const response = await getPurchasedBooks({
         page: 1,
-        limit: 50,
-        sortBy: sortByField,
-        sortOrder: sortOrder
+        limit: 50
       })
-
       const mappedBooks: LibraryItem[] = response.data.map(bookData => ({
         book: {
           id: bookData.id,
@@ -74,7 +50,6 @@ export default function LibraryPage() {
         },
         purchasedAt: new Date(bookData.createdAt)
       }))
-
       setBooks(mappedBooks)
       setTotalBooks(response.total)
     } catch (err: any) {
@@ -107,20 +82,6 @@ export default function LibraryPage() {
   }
 
   const filteredAndSortedBooks = books
-    .filter(item => {
-      return filterStatus === 'all' || true
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'title':
-          return a.book.title.localeCompare(b.book.title)
-        case 'author':
-          return a.book.author.localeCompare(b.book.author)
-        case 'recent':
-        default:
-          return b.purchasedAt.getTime() - a.purchasedAt.getTime()
-      }
-    })
 
   if (isLoading) {
     return (
@@ -168,13 +129,7 @@ export default function LibraryPage() {
           </Button>
         </div>
 
-        <LibraryHeader
-          totalBooks={totalBooks}
-          sortBy={sortBy}
-          filterStatus={filterStatus}
-          onSortChange={setSortBy}
-          onFilterChange={setFilterStatus}
-        />
+        {/* Filtros removidos */}
 
         <div className="mt-6 sm:mt-8">
           {filteredAndSortedBooks.length === 0 ? (

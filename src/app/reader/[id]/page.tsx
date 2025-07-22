@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 import { useState, useEffect, useCallback, use } from 'react'
 import { useRouter } from 'next/navigation'
@@ -43,7 +44,6 @@ export default function ReaderPage({ params }: ReaderPageProps) {
         setCurrentPage(pageNumber)
     }, [])
 
-    // Função para determinar o tipo de arquivo pela extensão ou MIME type
     const getFileType = (filename: string, mimeType?: string): 'epub' | 'pdf' => {
         if (mimeType) {
             if (mimeType.includes('pdf')) return 'pdf'
@@ -54,13 +54,10 @@ export default function ReaderPage({ params }: ReaderPageProps) {
         return extension === 'pdf' ? 'pdf' : 'epub'
     }
 
-    // Função para converter BookDetail para BookContent
     const mapBookDetailToBookContent = async (bookDetail: BookDetail): Promise<BookContent> => {
         console.log('Processando livro:', bookDetail)
         
         try {
-            // Tentar baixar o arquivo do livro
-            console.log('Tentando baixar o arquivo do livro...')
             const blob = await downloadBook(bookDetail.id)
             
             if (!blob || blob.size === 0) {
@@ -69,13 +66,6 @@ export default function ReaderPage({ params }: ReaderPageProps) {
 
             const fileUrl = URL.createObjectURL(blob)
             const fileType = getFileType(bookDetail.title, blob.type)
-            
-            console.log('Download realizado com sucesso:', {
-                fileUrl,
-                fileType,
-                size: blob.size,
-                type: blob.type
-            })
 
             return {
                 id: bookDetail.id,
@@ -91,7 +81,6 @@ export default function ReaderPage({ params }: ReaderPageProps) {
         } catch (error) {
             console.error('Erro ao baixar arquivo:', error)
             
-            // Verificar se há uma URL direta disponível no bookDetail
             const directUrl = (bookDetail as any).fileUrl || (bookDetail as any).downloadUrl || (bookDetail as any).url
             
             if (directUrl) {
@@ -138,7 +127,6 @@ export default function ReaderPage({ params }: ReaderPageProps) {
                 
                 setBook(bookContent)
                 
-                // Carregar progresso salvo se existir
                 const savedProgress = localStorage.getItem(`book-progress-${resolvedParams.id}`)
                 if (savedProgress) {
                     const progress = JSON.parse(savedProgress)
