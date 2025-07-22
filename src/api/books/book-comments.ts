@@ -12,7 +12,7 @@ export async function getBookComments(bookId: string): Promise<CommentsResponse 
   try {
     const token = localStorage.getItem('token');
     
-    const response = await fetch(`${API_BASE_URL}/books/${bookId}/comments`, {
+    const response = await fetch(`${API_BASE_URL}/books/${bookId}/reviews`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

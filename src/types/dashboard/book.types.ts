@@ -10,6 +10,8 @@ export interface Book {
   cover: string
   description: string
   sales: number
+  checkoutUrl?: string
+  isFree?: boolean
 }
 
 export interface BookFilters {

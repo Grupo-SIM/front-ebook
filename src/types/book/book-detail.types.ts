@@ -1,12 +1,30 @@
-import { Book } from '../dashboard/book.types'
 
-export interface BookDetail extends Book {
-  readingAge: string
-  printLength: number
-  language: string
-  publisher: string
-  publicationDate: string
-  isbn: string
+export interface BookDetail {
+  id: number
+  title: string
+  author: string
+  price: number
+  originalPrice: number | null
+  rating: number
+  reviewCount: number
+  reviews: number
+  categoryId: number
+  categoryName: string
+  cover: string
+  description: string
+  sales: number
+  createdAt: string
+  updatedAt: string
+  favoritesCount: number
+  cartCount: number
+  isFree?: boolean
+  checkoutUrl?: string
+  readingAge?: string
+  printLength?: number
+  language?: string
+  publisher?: string
+  publicationDate?: string
+  isbn?: string
 }
 
 export interface BookDetailsProps {

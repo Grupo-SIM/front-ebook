@@ -1,13 +1,16 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// src/app/hooks/useCart.ts
 import { useState, useEffect, useCallback } from 'react';
 import {CartState, AddToCartAction } from '@/types/cart';
 
+import { addToCart as addToCartAPI } from '@/api/books/cart-books';
 import { getCartItems } from '@/api/cart/get-cart';
 import { updateCartItem } from '@/api/cart/update-cart';
 import { removeFromCart as removeFromCartAPI } from '@/api/cart/remove-from-cart';
 import { clearCart as clearCartAPI } from '@/api/cart/clear-cart';
 import { selectCartItems as selectCartItemsAPI } from '@/api/cart/select-cart-items';
 import type { CheckoutItem } from '@/types/checkout/checkout.types';
-import { addToCart as addToCartAPI } from '@/api/books/cart-books'; 
+
 export function useCart() {
   const [cartState, setCartState] = useState<CartState>({
     items: [],
@@ -25,6 +28,18 @@ export function useCart() {
   }, []);
 
   const fetchCart = useCallback(async () => {
+    // Só buscar carrinho se houver token
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setCartState({
+        items: [],
+        totalItems: 0,
+        totalPrice: 0
+      });
+      setIsLoading(false);
+      return;
+    }
+
     try {
       setIsLoading(true);
       setError(null);
@@ -52,6 +67,12 @@ export function useCart() {
   }, [calculateTotals]);
 
   const addToCart = useCallback(async (action: AddToCartAction) => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setError('É necessário estar logado para adicionar ao carrinho');
+      return false;
+    }
+
     try {
       setError(null);
       await addToCartAPI({
@@ -68,6 +89,12 @@ export function useCart() {
   }, [fetchCart]);
 
   const updateCartQuantity = useCallback(async (cartItemId: number, quantity: number) => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setError('É necessário estar logado para atualizar carrinho');
+      return false;
+    }
+
     try {
       setError(null);
       const currentItem = cartState.items.find(item => item.id === cartItemId);
@@ -84,6 +111,12 @@ export function useCart() {
   }, [fetchCart, cartState.items]);
 
   const removeFromCart = useCallback(async (cartItemId: number) => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setError('É necessário estar logado para remover do carrinho');
+      return false;
+    }
+
     try {
       setError(null);
       await removeFromCartAPI(cartItemId);
@@ -97,6 +130,12 @@ export function useCart() {
   }, [fetchCart]);
 
   const clearCart = useCallback(async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setError('É necessário estar logado para limpar carrinho');
+      return false;
+    }
+
     try {
       setError(null);
       await clearCartAPI();
@@ -114,6 +153,12 @@ export function useCart() {
   }, []);
 
   const selectCartItems = useCallback(async (selectedIds: number[]) => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setError('É necessário estar logado para selecionar itens');
+      return false;
+    }
+
     try {
       setError(null);
       const cartItemsDTO = await selectCartItemsAPI({ selectedIds });

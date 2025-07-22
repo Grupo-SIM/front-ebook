@@ -34,27 +34,13 @@ export async function getBookDetail(bookId: string): Promise<BookDetail> {
     }
 
     const bookData = await response.json();
-    
-    // Mapear para o formato BookDetail
-    return {
-      id: bookData.id,
-      title: bookData.title,
-      author: bookData.author,
-      price: bookData.price,
-      originalPrice: bookData.originalPrice,
-      rating: bookData.rating,
+
+    const mappedBook: BookDetail = {
+      ...bookData,
       reviews: bookData.reviewCount,
-      category: bookData.categoryName,
-      cover: bookData.cover,
-      description: bookData.description,
-      sales: bookData.sales,
-      readingAge: '16+',
-      printLength: 300,
-      language: 'Português',
-      publisher: 'Editora',
-      publicationDate: new Date().toISOString(),
-      isbn: '978-0000000000'
-    };
+      isFree: bookData.isFree || bookData.price === 0,
+    }
+    return mappedBook;
   } catch (error) {
     console.error('Erro na API de detalhes do livro:', error);
     if (error && typeof error === 'object' && 'message' in error && 'status' in error) {

@@ -1,34 +1,44 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Settings } from 'lucide-react'
+import { ArrowLeft, Settings, AlertCircle, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { Card, CardContent } from '@/components/ui/Card'
 import SettingsProfile from '@/components/settings/SettingsProfile'
 import type { UserProfile } from '@/types/settings/settings.types'
+import { changePassword } from '@/api/settings/change-password'
+import { updateUserProfile } from '@/api/settings/update-profile'
+import { getUserProfile } from '@/api/settings/get-profile'
 
 export default function SettingsPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const router = useRouter()
 
   useEffect(() => {
     const loadProfile = async () => {
       setIsLoading(true)
-      
+      setError(null)
       try {
-        await new Promise(resolve => setTimeout(resolve, 1000))
-        
-        const mockProfile: UserProfile = {
-          id: 'user-1',
-          name: 'João Silva',
-          email: 'usuario@email.com',
-          avatar: '/avatar.png',
-          joinDate: new Date('2023-01-15')
+        const userProfile = await getUserProfile()
+
+        const mappedProfile: UserProfile = {
+          id: userProfile.id,
+          name: userProfile.name,
+          email: userProfile.email,
+          avatar: userProfile.avatarUrl || '/avatar.png',
+          role: userProfile.role,
+          joinDate: new Date(userProfile.createdAt),
+          createdAt: new Date(userProfile.createdAt),
+          updatedAt: new Date(userProfile.updatedAt)
         }
 
-        setProfile(mockProfile)
-      } catch (error) {
-        console.error('Erro ao carregar perfil:', error)
+        setProfile(mappedProfile)
+      } catch (err: any) {
+        setError(err.message || 'Erro ao carregar perfil')
+        console.error('Erro ao carregar perfil:', err)
       } finally {
         setIsLoading(false)
       }
@@ -37,30 +47,66 @@ export default function SettingsPage() {
     loadProfile()
   }, [])
 
-  const handleUpdateProfile = async (name: string, avatar: File | null) => {
+  const handleUpdateProfile = async (name: string, email: string, avatarUrl?: string) => {
     try {
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      
-      console.log('Atualizando perfil:', { name, avatar })
-      
+      const updatedUser = await updateUserProfile({ name, email, avatarUrl })
+
       if (profile) {
-        const updatedProfile = {
+        const updatedProfile: UserProfile = {
           ...profile,
-          name,
-          avatar: avatar ? URL.createObjectURL(avatar) : profile.avatar
+          name: updatedUser.name,
+          email: updatedUser.email,
+          avatar: updatedUser.avatar || avatarUrl || profile.avatar,
+          updatedAt: new Date(updatedUser.updatedAt)
         }
         setProfile(updatedProfile)
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao atualizar perfil:', error)
-      throw error
+      throw new Error(error.message || 'Erro ao atualizar perfil')
+    }
+  }
+
+  const handleChangePassword = async (currentPassword: string, newPassword: string, confirmNewPassword: string) => {
+    try {
+      await changePassword({
+        currentPassword,
+        newPassword,
+        confirmNewPassword
+      })
+    } catch (error: any) {
+      console.error('Erro ao alterar senha:', error)
+      throw new Error(error.message || 'Erro ao alterar senha')
     }
   }
 
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
+          <p className="text-muted-foreground">Carregando configurações...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <AlertCircle className="h-12 w-12 text-destructive mx-auto mb-4" />
+          <h1 className="text-2xl font-bold mb-2">Erro ao carregar perfil</h1>
+          <p className="text-muted-foreground mb-4">{error}</p>
+          <div className="space-x-2">
+            <Button onClick={() => window.location.reload()}>
+              Tentar Novamente
+            </Button>
+            <Button variant="outline" onClick={() => router.back()}>
+              Voltar
+            </Button>
+          </div>
+        </div>
       </div>
     )
   }
@@ -69,7 +115,7 @@ export default function SettingsPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold mb-2">Erro ao carregar perfil</h1>
+          <h1 className="text-2xl font-bold mb-2">Perfil não encontrado</h1>
           <p className="text-muted-foreground mb-4">Não foi possível carregar suas informações.</p>
           <Button onClick={() => router.back()}>
             Voltar
@@ -105,10 +151,15 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <SettingsProfile
-            profile={profile}
-            onUpdateProfile={handleUpdateProfile}
-          />
+          <Card>
+            <CardContent className="p-6">
+              <SettingsProfile
+                profile={profile}
+                onUpdateProfile={handleUpdateProfile}
+                onChangePassword={handleChangePassword}
+              />
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

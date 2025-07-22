@@ -8,6 +8,7 @@ import BookDetails from '@/components/book/BookDetails'
 import BookRating from '@/components/book/BookRating'
 import BookComments from '@/components/book/BookComments'
 import BookActions from '@/components/book/BookActions'
+import AuthRequiredModal from '@/components/auth/AuthRequiredModal'
 import type { BookDetail, RatingDistribution } from '@/types/book/book-detail.types'
 import type { Comment } from '@/types/book/comments.types'
 import { getBookComments } from '@/api/books/book-comments'
@@ -18,7 +19,7 @@ import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { getBookDetail } from '@/api/books/books-details'
 import { addToCart } from '@/api/books/cart-books'
-
+import { useAuth } from '@/app/contexts/AuthContext'
 
 interface BookPageProps {
   params: Promise<{ id: string }>
@@ -27,6 +28,7 @@ interface BookPageProps {
 export default function BookPage({ params }: BookPageProps) {
   const resolvedParams = use(params)
   const bookId = resolvedParams.id
+  const { isAuthenticated, isLoading: authLoading } = useAuth()
 
   const [book, setBook] = useState<BookDetail | null>(null)
   const [isFavorite, setIsFavorite] = useState(false)
@@ -36,33 +38,61 @@ export default function BookPage({ params }: BookPageProps) {
   const [ratingDistribution, setRatingDistribution] = useState<RatingDistribution | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(true)
   const [currentUserId, setCurrentUserId] = useState<string>('user-1')
+  
+  // Estados para o modal de autenticação
+  const [showAuthModal, setShowAuthModal] = useState(false)
+  const [authAction, setAuthAction] = useState<'favorite' | 'add-to-cart' | 'purchase'>('favorite')
+  
   const router = useRouter()
 
   // Verificar se é livro gratuito
-  const isFreeBook = book ? (book.price === 0 || book.price === null) : false
+  const isFreeBook = book ? (book.price === 0 || book.price === null || book.isFree) : false
 
   useEffect(() => {
     const loadBookData = async () => {
+      if (authLoading) return // Aguardar verificação de auth
+
       setIsLoading(true)
       try {
+        // Carregar dados do livro (sempre necessário)
         const bookData = await getBookDetail(bookId)
         setBook(bookData)
 
+        // Carregar comentários (público)
         const commentsData = await getBookComments(bookId)
         setComments(commentsData.comments)
         setRatingDistribution(commentsData.ratingDistribution)
 
-        const favoritesData = await getFavorites({})
-        setIsFavorite(favoritesData.items.some(fav => fav.bookId === bookData.id))
-
-        // Para livros gratuitos, não verificar o carrinho
-        if (bookData.price > 0) {
-          const cartItems = await getCartItems()
-          const cartItem = cartItems.find((item: { bookId: number }) => item.bookId === bookData.id)
-          setIsInCart(!!cartItem)
-          if (cartItem) {
-            setCartItemId(cartItem.id)
+        // Carregar favoritos APENAS se logado
+        if (isAuthenticated) {
+          try {
+            const favoritesData = await getFavorites({})
+            setIsFavorite(favoritesData.items.some(fav => fav.bookId === bookData.id))
+          } catch (error) {
+            console.error('Erro ao carregar favoritos:', error)
+            setIsFavorite(false)
           }
+
+          // Para livros pagos, verificar carrinho APENAS se logado
+          if (bookData.price > 0 && !bookData.isFree) {
+            try {
+              const cartItems = await getCartItems()
+              const cartItem = cartItems.find((item: { bookId: number }) => item.bookId === bookData.id)
+              setIsInCart(!!cartItem)
+              if (cartItem) {
+                setCartItemId(cartItem.id)
+              }
+            } catch (error) {
+              console.error('Erro ao carregar carrinho:', error)
+              setIsInCart(false)
+              setCartItemId(null)
+            }
+          }
+        } else {
+          // Se não logado, resetar estados
+          setIsFavorite(false)
+          setIsInCart(false)
+          setCartItemId(null)
         }
       } catch (error) {
         console.error('Erro ao carregar dados do livro:', error)
@@ -70,10 +100,17 @@ export default function BookPage({ params }: BookPageProps) {
         setIsLoading(false)
       }
     }
+    
     loadBookData()
-  }, [bookId])
+  }, [bookId, isAuthenticated, authLoading])
 
   const handleToggleFavorite = async (bookId: number) => {
+    if (!isAuthenticated) {
+      setAuthAction('favorite')
+      setShowAuthModal(true)
+      return
+    }
+
     try {
       if (isFavorite) {
         await removeFromFavorites({ bookId })
@@ -88,13 +125,19 @@ export default function BookPage({ params }: BookPageProps) {
   }
 
   const handleAddToCart = async (bookId: number) => {
+    if (isFreeBook) {
+      // Para livros gratuitos, não adicionar ao carrinho
+      console.log('Livro gratuito - não adicionar ao carrinho')
+      return
+    }
+
+    if (!isAuthenticated) {
+      setAuthAction('add-to-cart')
+      setShowAuthModal(true)
+      return
+    }
+    
     try {
-      if (isFreeBook) {
-        // Para livros gratuitos, não adicionar ao carrinho
-        console.log('Livro gratuito - não adicionar ao carrinho')
-        return
-      }
-      
       const cartItem = await addToCart({ bookId, quantity: 1 })
       setIsInCart(true)
       setCartItemId(cartItem.id)
@@ -104,6 +147,8 @@ export default function BookPage({ params }: BookPageProps) {
   }
 
   const handleRemoveFromCart = async (bookId: number) => {
+    if (!isAuthenticated) return
+
     try {
       if (cartItemId) {
         await removeFromCart(cartItemId)
@@ -115,16 +160,41 @@ export default function BookPage({ params }: BookPageProps) {
     }
   }
 
-  const handlePurchase = (bookId: number) => {
-    if (isFreeBook) {
-      // Para livros gratuitos, iniciar download
-      handleDownload(bookId)
-    } else {
-      // Para livros pagos, ir para checkout
-      console.log('Purchase:', bookId)
-      router.push(`/checkout/payment?item=${bookId}&quantity=1`)
-    }
+ const handlePurchase = (bookId: number) => {
+  console.log('🎯 BOOK PAGE HANDLE PURCHASE CHAMADO!', bookId)
+  console.log('🎯 book object:', book)
+  console.log('🎯 book.checkoutUrl:', book?.checkoutUrl)
+  console.log('🎯 typeof book.checkoutUrl:', typeof book?.checkoutUrl)
+  console.log('🎯 checkoutUrl length:', book?.checkoutUrl?.length)
+  
+  if (isFreeBook) {
+    console.log('📥 Iniciando download...')
+    handleDownload(bookId)
+    return
   }
+
+  if (!isAuthenticated) {
+    console.log('🔐 Mostrando modal de auth...')
+    setAuthAction('purchase')
+    setShowAuthModal(true)
+    return
+  }
+  
+  // Teste mais específico
+  const checkoutUrl = book?.checkoutUrl
+  console.log('🧪 checkoutUrl extraído:', checkoutUrl)
+  console.log('🧪 checkoutUrl truthy?:', !!checkoutUrl)
+  console.log('🧪 checkoutUrl empty?:', checkoutUrl === '')
+  
+  if (checkoutUrl && checkoutUrl.trim() !== '') {
+    console.log('🌐 Abrindo checkout externo:', checkoutUrl)
+    const opened = window.open(checkoutUrl, '_blank')
+    console.log('🌐 Window opened?:', !!opened)
+  } else {
+    console.log('🏠 Redirecionando para checkout interno - checkoutUrl não encontrado ou vazio')
+    router.push(`/checkout/payment?item=${bookId}&quantity=1`)
+  }
+}
 
   const handleDownload = (bookId: number) => {
     console.log('Baixando livro gratuito:', bookId)
@@ -155,7 +225,7 @@ export default function BookPage({ params }: BookPageProps) {
     }
   }
 
-  if (isLoading) {
+  if (authLoading || isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -225,10 +295,19 @@ export default function BookPage({ params }: BookPageProps) {
               onAddToCart={handleAddToCart}
               onRemoveFromCart={handleRemoveFromCart}
               onPurchase={handlePurchase}
+              bookTitle={book.title}
             />
           </div>
         </div>
       </div>
+
+      {/* Modal de autenticação */}
+      <AuthRequiredModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        action={authAction}
+        bookTitle={book.title}
+      />
     </div>
   )
 }

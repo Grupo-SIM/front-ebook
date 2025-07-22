@@ -27,20 +27,15 @@ export default function CartPage() {
       setLoading(true)
       const response = await getCartItems()
       const mappedItems: CheckoutItem[] = response.map(item => ({
-        book: {
-          id: item.bookId,
-          title: item.bookTitle,
-          author: item.bookAuthor,
-          price: item.bookPrice,
-          originalPrice: item.bookOriginalPrice,
-          category: '',
-          cover: item.bookCover,
-          description: '',
-          rating: 0,
-          reviews: 0,
-          sales: 0
-        },
+        id: item.id,
+        bookId: item.bookId,
+        bookTitle: item.bookTitle,
+        bookAuthor: item.bookAuthor,
+        bookPrice: item.bookPrice,
+        bookOriginalPrice: item.bookOriginalPrice,
+        bookCover: item.bookCover,
         quantity: item.quantity,
+        totalPrice: item.totalPrice,
         addedAt: new Date(),
         selected: item.selected ?? false
       }))
@@ -57,7 +52,7 @@ export default function CartPage() {
     setItems(prev =>
       prev.map(item => ({
         ...item,
-        selected: item.book.id === itemId
+        selected: item.bookId === itemId
       }))
     )
     setSelectedItemId(itemId)
@@ -66,7 +61,7 @@ export default function CartPage() {
   const handleRemoveItem = async (itemId: number) => {
     try {
       await removeFromCart(itemId)
-      setItems(prev => prev.filter(item => item.book.id !== itemId))
+      setItems(prev => prev.filter(item => item.bookId !== itemId))
       if (selectedItemId === itemId) {
         setSelectedItemId(null)
       }
@@ -78,7 +73,7 @@ export default function CartPage() {
   const handleProceedToPayment = () => {
     const selectedItem = items.find(item => item.selected)
     if (selectedItem) {
-      router.push(`/checkout/payment?item=${selectedItem.book.id}&quantity=${selectedItem.quantity}`)
+      router.push(`/checkout/payment?item=${selectedItem.bookId}&quantity=${selectedItem.quantity}`)
     }
   }
 
@@ -177,7 +172,7 @@ export default function CartPage() {
 
             {items.map((item) => (
               <CartItemCard
-                key={item.book.id}
+                key={item.bookId}
                 item={item}
                 onSelect={handleSelectItem}
                 onRemove={handleRemoveItem}

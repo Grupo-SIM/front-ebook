@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from 'react'
 import { Heart, X, Loader2, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -13,13 +14,15 @@ import { Separator } from '@/components/ui/Separator'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import { getFavorites, type FavoriteQueryDTO } from '@/api/favorites/get-favorites'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
+import { useAuth } from '@/app/contexts/AuthContext'
 import type { FavoriteItemDTO } from '@/api/favorites/get-favorites'
 
 interface FavoritesPopoverProps {
-  favoriteBooks: number[] // IDs dos favoritos (para sincronizar com estado do pai)
+  favoriteBooks: number[]
   onBookClick: (bookId: number) => void
   onRemoveFavorite: (bookId: number) => void
-  onFavoritesUpdate?: (favoriteIds: number[]) => void // Callback para atualizar estado do pai
+  onFavoritesUpdate?: (favoriteIds: number[]) => void
+  onAuthRequired?: () => void // <- Nova prop
 }
 
 interface FavoriteBook {
@@ -33,25 +36,48 @@ interface FavoriteBook {
 }
 
 export default function FavoritesPopover({
+  favoriteBooks,
   onBookClick,
   onRemoveFavorite,
-  onFavoritesUpdate
+  onFavoritesUpdate,
+  onAuthRequired
 }: FavoritesPopoverProps) {
   const router = useRouter()
+  const { isAuthenticated } = useAuth()
   const [favorites, setFavorites] = useState<FavoriteBook[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [removingIds, setRemovingIds] = useState<Set<number>>(new Set())
 
-  // Carregar favoritos quando o popover abrir
+  // Carregar favoritos quando o popover abrir E o usuário estiver logado
   useEffect(() => {
-    if (isOpen && favorites.length === 0) {
+    if (isOpen) {
+      if (!isAuthenticated) {
+        // Se não logado e tentar abrir, chamar callback para mostrar modal
+        if (onAuthRequired) {
+          setIsOpen(false)
+          onAuthRequired()
+        }
+        return
+      }
+      
+      if (favorites.length === 0) {
+        loadFavorites()
+      }
+    }
+  }, [isOpen, isAuthenticated])
+
+  // Detectar mudanças na lista de favoritos e recarregar se necessário
+  useEffect(() => {
+    if (isAuthenticated && isOpen && favoriteBooks.length !== favorites.length) {
       loadFavorites()
     }
-  }, [isOpen])
+  }, [favoriteBooks.length, isAuthenticated, isOpen])
 
   const loadFavorites = async () => {
+    if (!isAuthenticated) return
+
     try {
       setLoading(true)
       setError(null)
@@ -71,9 +97,11 @@ export default function FavoritesPopover({
 
       setFavorites(mappedFavorites)
       
-      // Atualizar IDs dos favoritos no componente pai
+      // Atualizar IDs dos favoritos no componente pai se necessário
       const favoriteIds = mappedFavorites.map(fav => fav.id)
-      onFavoritesUpdate?.(favoriteIds)
+      if (JSON.stringify(favoriteIds.sort()) !== JSON.stringify(favoriteBooks.sort())) {
+        onFavoritesUpdate?.(favoriteIds)
+      }
       
     } catch (err: any) {
       setError(err.message || 'Erro ao carregar favoritos')
@@ -84,19 +112,28 @@ export default function FavoritesPopover({
   }
 
   const handleRemoveFavorite = async (bookId: number) => {
+    if (!isAuthenticated) {
+      if (onAuthRequired) {
+        setIsOpen(false)
+        onAuthRequired()
+      }
+      return
+    }
+
     try {
       setRemovingIds(prev => new Set([...prev, bookId]))
       
       await removeFromFavorites({ bookId })
       
       // Atualizar lista local
-      setFavorites(prev => prev.filter(fav => fav.id !== bookId))
+      const updatedFavorites = favorites.filter(fav => fav.id !== bookId)
+      setFavorites(updatedFavorites)
       
       // Atualizar estado do pai
       onRemoveFavorite(bookId)
       
       // Atualizar lista de IDs no pai
-      const updatedIds = favorites.filter(fav => fav.id !== bookId).map(fav => fav.id)
+      const updatedIds = updatedFavorites.map(fav => fav.id)
       onFavoritesUpdate?.(updatedIds)
       
     } catch (err: any) {
@@ -118,10 +155,16 @@ export default function FavoritesPopover({
 
   const handleViewAllFavorites = () => {
     setIsOpen(false)
+    if (!isAuthenticated) {
+      if (onAuthRequired) {
+        onAuthRequired()
+      }
+      return
+    }
     router.push('/favorites')
   }
 
-  const totalFavorites = favorites.length
+  const totalFavorites = favoriteBooks.length
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -145,7 +188,23 @@ export default function FavoritesPopover({
             <Badge variant="secondary">{totalFavorites}</Badge>
           </div>
           
-          {loading ? (
+          {!isAuthenticated ? (
+            <div className="text-center py-6">
+              <Heart className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+              <p className="text-sm text-muted-foreground mb-4">
+                Faça login para ver seus favoritos
+              </p>
+              <Button 
+                onClick={() => {
+                  setIsOpen(false)
+                  if (onAuthRequired) onAuthRequired()
+                }}
+                className="cursor-pointer"
+              >
+                Fazer Login
+              </Button>
+            </div>
+          ) : loading ? (
             <div className="text-center py-6">
               <Loader2 className="h-6 w-6 mx-auto animate-spin text-primary mb-2" />
               <p className="text-sm text-muted-foreground">
@@ -209,7 +268,6 @@ export default function FavoritesPopover({
                           <p className="text-xs text-muted-foreground mb-1">
                             {book.author}
                           </p>
-                          {/* Preço - só mostrar se não for gratuito */}
                           {!isFreeBook ? (
                             <div className="flex items-center gap-1">
                               <p className="text-sm font-semibold">

@@ -5,8 +5,6 @@ import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { BookCardProps } from '@/types/dashboard'
-import { addToFavorites } from '@/api/favorites/add-favorite'
-import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 
 interface ExtendedBookCardProps extends BookCardProps {
   onAddToCart: (bookId: number) => void
@@ -21,7 +19,6 @@ export default function BookCard({
 }: ExtendedBookCardProps) {
   const categoryStyle = getCategoryStyle(book.category)
   const [favoriteLoading, setFavoriteLoading] = useState(false)
-  const [localIsFavorite, setLocalIsFavorite] = useState(isFavorite)
 
   // Verificar se é livro gratuito
   const isFreeBook = book.price === 0 || book.price === null || book.price === undefined
@@ -31,14 +28,8 @@ export default function BookCard({
     setFavoriteLoading(true)
     
     try {
-      if (localIsFavorite) {
-        await removeFromFavorites({ bookId: book.id })
-        setLocalIsFavorite(false)
-      } else {
-        await addToFavorites({ bookId: book.id })
-        setLocalIsFavorite(true)
-      }
-      onToggleFavorite(book.id, e) // Callback para atualizar estado do pai
+      // Usar a função do pai que já tem toda a lógica de auth
+      await onToggleFavorite(book.id, e)
     } catch (error) {
       console.error('Erro ao atualizar favorito:', error)
     } finally {
@@ -49,7 +40,7 @@ export default function BookCard({
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation()
     if (!isFreeBook) {
-      onAddToCart(book.id)
+      onAddToCart(book.id) // Função do pai já tem verificação de auth
     }
   }
 
@@ -86,18 +77,18 @@ export default function BookCard({
               variant="ghost"
               size="icon"
               className={`h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white ${
-                localIsFavorite
+                isFavorite
                   ? 'text-red-500 hover:text-red-600'
                   : 'text-gray-600 hover:text-red-500'
               }`}
               onClick={handleToggleFavorite}
               disabled={favoriteLoading}
-              title={localIsFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
             >
               {favoriteLoading ? (
                 <div className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-b-2 border-current" />
               ) : (
-                <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${localIsFavorite ? 'fill-current' : ''}`} />
+                <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isFavorite ? 'fill-current' : ''}`} />
               )}
             </Button>
 
@@ -171,7 +162,7 @@ export default function BookCard({
                 variant="ghost"
                 size="icon"
                 className={`h-6 w-6 ${
-                  localIsFavorite
+                  isFavorite
                     ? 'text-red-500 hover:text-red-600'
                     : 'text-gray-600 hover:text-red-500'
                 }`}
@@ -181,7 +172,7 @@ export default function BookCard({
                 {favoriteLoading ? (
                   <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current" />
                 ) : (
-                  <Heart className={`h-3 w-3 ${localIsFavorite ? 'fill-current' : ''}`} />
+                  <Heart className={`h-3 w-3 ${isFavorite ? 'fill-current' : ''}`} />
                 )}
               </Button>
 

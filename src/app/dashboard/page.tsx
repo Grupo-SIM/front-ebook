@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -6,14 +7,20 @@ import BooksGrid from '@/components/dashboard/BooksGrid'
 import EmptyState from '@/components/dashboard/EmptyState'
 import FreeBooksSection from '@/components/dashboard/FreeBooksSection'
 import FiltersPopover from '@/components/dashboard/FiltersPopover'
+import AuthRequiredModal from '@/components/auth/AuthRequiredModal'
 import { Book } from '@/types/dashboard/book.types'
 import { FreeBook } from '@/types/free-books/free-books.types'
 import type { Notification } from '@/types/notifications'
 import { getFreeBooks } from '@/api/books/free-books'
 import { getPaidBooks } from '@/api/books/paid-books'
+import { getFavorites } from '@/api/favorites/get-favorites'
+import { addToFavorites } from '@/api/favorites/add-favorite'
+import { removeFromFavorites } from '@/api/favorites/remove-favorite'
+import { useAuth } from '@/app/contexts/AuthContext'
 import { useCart } from '../hooks/useCart'
 
 export default function Dashboard() {
+  const { isAuthenticated, isLoading: authLoading } = useAuth()
   const [searchTerm, setSearchTerm] = useState('')
   const [favoriteBooks, setFavoriteBooks] = useState<number[]>([])
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
@@ -23,8 +30,36 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true)
   const [notifications, setNotifications] = useState<Notification[]>([])
   
+  // Estados para o modal de autenticação
+  const [showAuthModal, setShowAuthModal] = useState(false)
+  const [authAction, setAuthAction] = useState<'favorite' | 'add-to-cart' | 'purchase'>('favorite')
+  const [selectedBookTitle, setSelectedBookTitle] = useState<string>('')
+  
   const router = useRouter()
   const { cartState, addToCart, updateCartQuantity, removeFromCart, clearCart } = useCart()
+
+  // Carregar favoritos APENAS SE LOGADO
+  useEffect(() => {
+    async function loadFavorites() {
+      if (!isAuthenticated) {
+        setFavoriteBooks([])
+        return
+      }
+
+      try {
+        const favoritesResponse = await getFavorites({ page: 1, limit: 100 })
+        const favoriteIds = favoritesResponse.items.map(fav => fav.bookId)
+        setFavoriteBooks(favoriteIds)
+      } catch (error) {
+        console.error('Erro ao carregar favoritos:', error)
+        setFavoriteBooks([])
+      }
+    }
+    
+    if (!authLoading) {
+      loadFavorites()
+    }
+  }, [isAuthenticated, authLoading])
 
   useEffect(() => {
     async function fetchBooks() {
@@ -78,8 +113,10 @@ export default function Dashboard() {
       }
     }
     
-    fetchBooks()
-  }, [selectedCategory, sortBy])
+    if (!authLoading) {
+      fetchBooks()
+    }
+  }, [selectedCategory, sortBy, authLoading])
 
   const handleBookClick = (bookId: number) => {
     router.push(`/book/${bookId}`)
@@ -96,16 +133,42 @@ export default function Dashboard() {
     router.push('/free-books')
   }
 
-  const toggleFavorite = (bookId: number, event: React.MouseEvent) => {
+  // Função para favoritos com verificação de auth
+  const toggleFavorite = async (bookId: number, event: React.MouseEvent) => {
     event.stopPropagation()
-    setFavoriteBooks(prev => 
-      prev.includes(bookId) 
-        ? prev.filter(id => id !== bookId)
-        : [...prev, bookId]
-    )
+    
+    if (!isAuthenticated) {
+      const book = [...books, ...freeBooks].find(b => b.id === bookId)
+      setSelectedBookTitle(book?.title || '')
+      setAuthAction('favorite')
+      setShowAuthModal(true)
+      return
+    }
+    
+    try {
+      const isFavorite = favoriteBooks.includes(bookId)
+      
+      if (isFavorite) {
+        await removeFromFavorites({ bookId })
+        setFavoriteBooks(prev => prev.filter(id => id !== bookId))
+      } else {
+        await addToFavorites({ bookId })
+        setFavoriteBooks(prev => [...prev, bookId])
+      }
+    } catch (error) {
+      console.error('Erro ao atualizar favorito:', error)
+    }
   }
 
   const handleAddToCart = async (bookId: number) => {
+    if (!isAuthenticated) {
+      const book = books.find(b => b.id === bookId)
+      setSelectedBookTitle(book?.title || '')
+      setAuthAction('add-to-cart')
+      setShowAuthModal(true)
+      return
+    }
+
     const success = await addToCart({ bookId, quantity: 1 })
     if (success) {
       const book = books.find(b => b.id === bookId)
@@ -123,8 +186,15 @@ export default function Dashboard() {
     }
   }
 
-  const removeFavorite = (bookId: number) => {
-    setFavoriteBooks(prev => prev.filter(id => id !== bookId))
+  const removeFavorite = async (bookId: number) => {
+    if (!isAuthenticated) return
+
+    try {
+      await removeFromFavorites({ bookId })
+      setFavoriteBooks(prev => prev.filter(id => id !== bookId))
+    } catch (error) {
+      console.error('Erro ao remover favorito:', error)
+    }
   }
 
   const markNotificationAsRead = (notificationId: string) => {
@@ -145,6 +215,17 @@ export default function Dashboard() {
 
   const clearAllNotifications = () => {
     setNotifications([])
+  }
+
+  const handleFavoritesUpdate = (favoriteIds: number[]) => {
+    setFavoriteBooks(favoriteIds)
+  }
+
+  // Função para quando usuário tentar acessar favoritos sem estar logado
+  const handleFavoritesAuthRequired = () => {
+    setAuthAction('favorite')
+    setSelectedBookTitle('')
+    setShowAuthModal(true)
   }
 
   const categories = ['all', ...Array.from(new Set(books.map(book => book.category)))]
@@ -177,7 +258,7 @@ export default function Dashboard() {
 
   const hasActiveFilters = selectedCategory !== 'all' || sortBy !== 'default'
 
-  if (isLoading) {
+  if (authLoading || isLoading) {
     return <div className="min-h-screen bg-background flex items-center justify-center">
       <div className="text-center">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
@@ -185,9 +266,7 @@ export default function Dashboard() {
       </div>
     </div>
   }
-const handleFavoritesUpdate = (favoriteIds: number[]) => {
-    setFavoriteBooks(favoriteIds)
-  }
+
   return (
     <div className="min-h-screen bg-background">
       <Header 
@@ -216,6 +295,7 @@ const handleFavoritesUpdate = (favoriteIds: number[]) => {
         onMarkAllNotificationsAsRead={markAllNotificationsAsRead}
         onClearAllNotifications={clearAllNotifications}
         onFavoritesUpdate={handleFavoritesUpdate}
+        onFavoritesAuthRequired={handleFavoritesAuthRequired} // <- Nova prop
       />
 
       <main className="container mx-auto px-6 py-8 space-y-12">
@@ -261,6 +341,14 @@ const handleFavoritesUpdate = (favoriteIds: number[]) => {
           )}
         </section>
       </main>
+
+      {/* Modal de autenticação */}
+      <AuthRequiredModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        action={authAction}
+        bookTitle={selectedBookTitle}
+      />
     </div>
   )
 }

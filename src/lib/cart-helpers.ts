@@ -10,7 +10,7 @@ export function convertToLegacyFormat(item: CheckoutItem): CartItemLegacy {
       author: item.bookAuthor,
       price: item.bookPrice,
       originalPrice: item.bookOriginalPrice,
-      rating: 0, // Buscar de outra API se necessário
+      rating: 0,
       reviews: 0,
       category: '',
       cover: item.bookCover,
@@ -18,6 +18,6 @@ export function convertToLegacyFormat(item: CheckoutItem): CartItemLegacy {
       sales: 0
     } as Book,
     quantity: item.quantity,
-    addedAt: item.addedAt
+    addedAt: item.addedAt ?? new Date()
   };
 }

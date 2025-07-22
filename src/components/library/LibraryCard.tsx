@@ -87,9 +87,7 @@ export default function LibraryCard({
                         <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => {
-                                window.location.href = `/reader/${item.book.id}`
-                            }}
+                            onClick={() => onBookClick(item.book.id)}
                             className="flex-1 mr-2 cursor-pointer"
                         >
                             <BookOpen className="h-4 w-4 mr-2" />
@@ -101,6 +99,7 @@ export default function LibraryCard({
                             size="sm"
                             onClick={() => onDownload(item.book.id)}
                             className='cursor-pointer'
+                            title="Baixar livro"
                         >
                             <Download className="h-4 w-4" />
                         </Button>

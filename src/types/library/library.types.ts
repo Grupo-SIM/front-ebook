@@ -2,7 +2,7 @@ import { Book } from '../dashboard/book.types'
 
 export interface PurchasedBook extends Book {
   purchaseDate: Date
-  downloadUrl: string
+  downloadUrl?: string
 }
 
 export interface LibraryItem {

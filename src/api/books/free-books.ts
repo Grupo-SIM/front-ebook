@@ -52,7 +52,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 export async function getFreeBooks(query: BookQueryDTO = {}): Promise<PaginatedBookResponseDTO> {
   try {
     const params = new URLSearchParams();
-    
     if (query.page) params.append('page', query.page.toString());
     if (query.limit) params.append('limit', query.limit.toString());
     if (query.categoryId) params.append('categoryId', query.categoryId.toString());
@@ -65,24 +64,30 @@ export async function getFreeBooks(query: BookQueryDTO = {}): Promise<PaginatedB
     if (query.sortOrder) params.append('sortOrder', query.sortOrder);
 
     const token = localStorage.getItem('token');
+    
+    // Criar headers base
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    
+    // Só adicionar Authorization se houver token
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const response = await fetch(`${API_BASE_URL}/books/free?${params.toString()}`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token && { 'Authorization': `Bearer ${token}` }),
-      },
+      headers,
     });
 
     if (!response.ok) {
       let errorMessage = 'Erro ao buscar livros gratuitos';
-      
       try {
         const errorData = await response.json();
         errorMessage = errorData.message || errorMessage;
       } catch {
         errorMessage = `Erro HTTP ${response.status}`;
       }
-      
       throw {
         message: errorMessage,
         status: response.status,
@@ -91,21 +96,17 @@ export async function getFreeBooks(query: BookQueryDTO = {}): Promise<PaginatedB
 
     const responseData = await response.json();
     return responseData;
-    
   } catch (error) {
     console.error('Erro na API de livros gratuitos:', error);
-    
     if (error && typeof error === 'object' && 'message' in error && 'status' in error) {
       throw error;
     }
-    
     if (error instanceof TypeError) {
       throw {
         message: 'Erro de conexão com o servidor',
         status: 500,
       } as ApiError;
     }
-    
     throw {
       message: 'Erro inesperado ao buscar livros gratuitos',
       status: 500,

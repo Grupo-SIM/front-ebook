@@ -1,19 +1,22 @@
-import type { CheckoutItem } from "../checkout/checkout.types";
 import type { Book } from "../dashboard/book.types";
 
 export interface CartItem {
-  id: number;
-  bookId: number;
-  bookTitle: string;
-  bookAuthor: string;
-  bookPrice: number;
-  bookOriginalPrice: number | null;
-  bookCover: string;
-  quantity: number;
-  totalPrice: number;
-  addedAt: Date;
+  id: number
+  bookId: number
+  bookTitle: string
+  bookAuthor: string
+  bookPrice: number
+  bookOriginalPrice: number | null
+  bookCover: string
+  quantity: number
+  totalPrice: number
+  selected: boolean
+  addedAt?: Date
 }
 
+export interface CheckoutItem extends CartItem {
+  selected: boolean 
+}
 export interface CartState {
   items: CheckoutItem[];
   totalItems: number;

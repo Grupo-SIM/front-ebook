@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/Input'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/Avatar'
@@ -18,6 +20,9 @@ import type { Book } from '@/types/dashboard/book.types'
 import type { CartItem } from '@/types/cart'
 import type { Notification } from '@/types/notifications'
 import { useRouter } from 'next/navigation'
+import { useAuth } from '@/app/contexts/AuthContext'
+import { useEffect, useState } from 'react'
+import { getUserProfile } from '@/api/settings/get-profile'
 
 interface ExtendedHeaderProps extends HeaderProps {
     favoriteBooks: number[]
@@ -32,7 +37,8 @@ interface ExtendedHeaderProps extends HeaderProps {
     onMarkNotificationAsRead: (notificationId: string) => void
     onMarkAllNotificationsAsRead: () => void
     onClearAllNotifications: () => void
-    onFavoritesUpdate?: (favoriteIds: number[]) => void // <- Nova prop opcional
+    onFavoritesUpdate?: (favoriteIds: number[]) => void
+    onFavoritesAuthRequired?: () => void
 }
 
 export default function Header({
@@ -41,7 +47,6 @@ export default function Header({
     favoriteBooks,
     cartItems,
     notifications,
-    books,
     onBookClick,
     onRemoveFavorite,
     onRemoveFromCart,
@@ -49,10 +54,37 @@ export default function Header({
     onMarkNotificationAsRead,
     onMarkAllNotificationsAsRead,
     onClearAllNotifications,
-    onFavoritesUpdate // <- Nova prop
+    onFavoritesUpdate,
+    onFavoritesAuthRequired
 }: ExtendedHeaderProps) {
-
     const router = useRouter()
+
+    const { isAuthenticated, user: authUser, logout } = useAuth()
+    const [user, setUser] = useState<any>(authUser)
+
+    useEffect(() => {
+        async function fetchProfile() {
+            if (isAuthenticated) {
+                try {
+                    const profile = await getUserProfile()
+                    setUser({
+                        ...profile,
+                        avatarUrl: profile.avatarUrl || profile.avatarUrl || '/avatar.png',
+                    })
+                } catch (err) {
+                    setUser(authUser)
+                }
+            } else {
+                setUser(authUser)
+            }
+        }
+        fetchProfile()
+    }, [isAuthenticated, authUser])
+
+    const handleLogout = () => {
+        logout()
+        router.push('/auth/login')
+    }
 
     return (
         <header className="border-b bg-card/50 backdrop-blur supports-[backdrop-filter]:bg-card/50">
@@ -82,64 +114,78 @@ export default function Header({
                     </div>
 
                     <div className="flex items-center space-x-2">
-                        <NotificationsPopover
-                            notifications={notifications}
-                            onMarkAsRead={onMarkNotificationAsRead}
-                            onMarkAllAsRead={onMarkAllNotificationsAsRead}
-                            onClearAll={onClearAllNotifications}
-                        />
+                        {isAuthenticated && (
+                            <NotificationsPopover
+                                notifications={notifications}
+                                onMarkAsRead={onMarkNotificationAsRead}
+                                onMarkAllAsRead={onMarkAllNotificationsAsRead}
+                                onClearAll={onClearAllNotifications}
+                            />
+                        )}
 
                         <FavoritesPopover
                             favoriteBooks={favoriteBooks}
                             onBookClick={onBookClick}
                             onRemoveFavorite={onRemoveFavorite}
-                            onFavoritesUpdate={onFavoritesUpdate} // <- Passar callback do pai
+                            onFavoritesUpdate={onFavoritesUpdate}
+                            onAuthRequired={onFavoritesAuthRequired}
                         />
 
-                        <CartPopover
-                            cartItems={cartItems}
-                            onBookClick={onBookClick}
-                            onRemoveItem={onRemoveFromCart}
-                            onClearCart={onClearCart}
-                        />
+                        {isAuthenticated && (
+                            <CartPopover
+                                cartItems={cartItems}
+                                onBookClick={onBookClick}
+                                onRemoveItem={onRemoveFromCart}
+                                onClearCart={onClearCart}
+                            />
+                        )}
 
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="relative h-8 w-8 rounded-full cursor-pointer">
-                                    <Avatar className="h-8 w-8">
-                                        <AvatarImage src="/avatar.png" alt="User" />
-                                        <AvatarFallback>U</AvatarFallback>
-                                    </Avatar>
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="w-56" align="end" forceMount>
-                                <DropdownMenuLabel className="font-normal">
-                                    <div className="flex flex-col space-y-1">
-                                        <p className="text-sm font-medium leading-none">usuário</p>
-                                        <p className="text-xs leading-none text-muted-foreground">
-                                            usuario@email.com
-                                        </p>
-                                    </div>
-                                </DropdownMenuLabel>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/library')}>
-                                    Minha Biblioteca
-                                </DropdownMenuItem>
-                                <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/settings')}>
-                                    Configurações
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                    className='cursor-pointer'
-                                    onClick={() => router.push('/favorites')}
-                                >
-                                    Meus Favoritos
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem className='cursor-pointer'>
-                                    Sair
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        {isAuthenticated ? (
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" className="relative h-8 w-8 rounded-full cursor-pointer">
+                                        <Avatar className="h-8 w-8">
+                                            <AvatarImage
+                                                src={user?.avatarUrl}
+                                                alt={user?.name || 'User Avatar'}
+                                            />
+                                            <AvatarFallback>{user?.name?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
+                                        </Avatar>
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="w-56" align="end" forceMount>
+                                    <DropdownMenuLabel className="font-normal">
+                                        <div className="flex flex-col space-y-1">
+                                            <p className="text-sm font-medium leading-none">{user?.name || 'Usuário'}</p>
+                                            <p className="text-xs leading-none text-muted-foreground">
+                                                {user?.email || 'usuario@email.com'}
+                                            </p>
+                                        </div>
+                                    </DropdownMenuLabel>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/library')}>
+                                        Minha Biblioteca
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/settings')}>
+                                        Configurações
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        className='cursor-pointer'
+                                        onClick={() => router.push('/favorites')}
+                                    >
+                                        Meus Favoritos
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem className='cursor-pointer' onClick={handleLogout}>
+                                        Sair
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        ) : (
+                            <Button onClick={() => router.push('/auth/login')} className="cursor-pointer">
+                                Entrar
+                            </Button>
+                        )}
                     </div>
                 </div>
             </div>

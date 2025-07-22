@@ -5,8 +5,8 @@ import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { BookDetailsProps } from '@/types/book/book-detail.types'
 
 export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetailsProps, 'book' | 'isFreeBook'>) {
-  const categoryStyle = getCategoryStyle(book.category)
-  
+  const categoryStyle = getCategoryStyle(String(book.categoryId))
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('pt-BR', {
       day: '2-digit',
@@ -41,15 +41,15 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
           )}
         </div>
       </div>
-      
+
       <div className="space-y-6">
         <div>
           <div className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium mb-3 ${categoryStyle.bgColor} ${categoryStyle.textColor}`}>
-            {book.category}
+            {String(book.categoryId)}
           </div>
           <h1 className="text-3xl font-bold mb-2">{book.title}</h1>
           <p className="text-xl text-muted-foreground mb-4">por {book.author}</p>
-          
+
           {/* Seção de preço - só mostrar se não for gratuito */}
           {!isActuallyFree && (
             <div className="flex items-center space-x-4 mb-6">
@@ -63,7 +63,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
               </div>
             </div>
           )}
-          
+
           {/* Badge para livro gratuito na seção de texto */}
           {isActuallyFree && (
             <div className="mb-6">
@@ -72,7 +72,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
               </div>
             </div>
           )}
-          
+
           <p className="text-muted-foreground leading-relaxed mb-6">
             {book.description}
           </p>
@@ -104,7 +104,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
               </div>
               <div>
                 <span className="font-medium">Data de Publicação:</span>
-                <p className="text-muted-foreground">{formatDate(book.publicationDate)}</p>
+                <p className="text-muted-foreground">{formatDate(book.publicationDate ?? '')}</p>
               </div>
               <div>
                 <span className="font-medium">ISBN:</span>

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -74,7 +75,7 @@ export default function FavoritesPage() {
         console.log('Livro gratuito - não adicionar ao carrinho')
         return
       }
-      
+
       await addToCart({ bookId, quantity: 1 })
     } catch (err: any) {
       console.error('Erro ao adicionar ao carrinho:', err)
@@ -100,7 +101,7 @@ export default function FavoritesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
+      <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
           <div className="flex items-center justify-center h-64">
             <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
@@ -112,12 +113,12 @@ export default function FavoritesPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
+      <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
           <div className="flex items-center justify-center h-64">
             <div className="text-center">
               <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-              <p className="text-gray-600 mb-4">{error}</p>
+              <p className="text-muted-foreground mb-4">{error}</p>
               <Button onClick={loadFavorites} className="mt-4">
                 Tentar Novamente
               </Button>
@@ -153,22 +154,17 @@ export default function FavoritesPage() {
   )
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
+    <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center gap-4 mb-8">
           <Button
             variant="outline"
             size="icon"
             onClick={() => router.back()}
-            className="shrink-0"
+            className="shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </Button>
-          <h1 className="text-3xl font-bold text-gray-900">Meus Favoritos</h1>
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Heart className="w-4 h-4" />
-            <span>{filteredItems.length} {filteredItems.length === 1 ? 'livro' : 'livros'}</span>
-          </div>
         </div>
 
         <FavoritesHeader
