@@ -29,7 +29,6 @@ export default function FreeBookCard({
     setFavoriteLoading(true)
 
     try {
-      // Usar a função do pai que já tem toda a lógica de auth
       await onToggleFavorite(book.id, e)
     } catch (error) {
       console.error('Erro ao atualizar favorito:', error)

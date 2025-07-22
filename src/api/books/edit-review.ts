@@ -1,5 +1,5 @@
 export interface EditReviewRequest {
-  reviewId: string;
+  bookId: number; // ✅ Usar bookId em vez de reviewId
   rating: number;
   comment: string;
 }
@@ -21,6 +21,8 @@ export interface ApiError {
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 export async function editBookReview(data: EditReviewRequest): Promise<EditReviewResponse> {
+  console.log('🔧 editBookReview chamado com:', data);
+  
   try {
     const token = localStorage.getItem('token');
     
@@ -31,24 +33,37 @@ export async function editBookReview(data: EditReviewRequest): Promise<EditRevie
       } as ApiError;
     }
 
-    const response = await fetch(`${API_BASE_URL}/books/reviews/${data.reviewId}`, {
+    // ✅ URL correta: /books/{bookId}/reviews
+    const url = `${API_BASE_URL}/books/${data.bookId}/reviews`;
+    console.log('🌐 URL da requisição:', url);
+    
+    const requestBody = {
+      rating: data.rating,
+      comment: data.comment,
+    };
+    console.log('📤 Body da requisição:', requestBody);
+
+    const response = await fetch(url, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify({
-        rating: data.rating,
-        comment: data.comment,
-      }),
+      body: JSON.stringify(requestBody),
     });
+
+    console.log('📥 Status da resposta:', response.status);
 
     if (!response.ok) {
       let errorMessage = 'Erro ao editar avaliação';
       try {
-        const errorData = await response.json();
-        errorMessage = errorData.message || errorMessage;
-      } catch {
+        const responseText = await response.text();
+        console.log('📥 Texto da resposta de erro:', responseText);
+        if (responseText) {
+          const errorData = JSON.parse(responseText);
+          errorMessage = errorData.message || errorMessage;
+        }
+      } catch (parseError) {
         errorMessage = `Erro HTTP ${response.status}`;
       }
 
@@ -59,10 +74,11 @@ export async function editBookReview(data: EditReviewRequest): Promise<EditRevie
     }
 
     const result = await response.json();
+    console.log('✅ Resultado:', result);
     return result;
 
   } catch (error) {
-    console.error('Erro na API de editar avaliação:', error);
+    console.log('🚨 Erro capturado:', error);
     
     if (error && typeof error === 'object' && 'message' in error && 'status' in error) {
       throw error;
@@ -76,7 +92,7 @@ export async function editBookReview(data: EditReviewRequest): Promise<EditRevie
     }
     
     throw {
-      message: 'Erro inesperado ao editar avaliação',
+      message: `Erro inesperado: ${error?.toString() || 'Erro desconhecido'}`,
       status: 500,
     } as ApiError;
   }

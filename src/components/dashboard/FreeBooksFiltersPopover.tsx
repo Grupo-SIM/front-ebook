@@ -31,12 +31,10 @@ interface FreeBooksFiltersPopoverProps {
 export default function FreeBooksFiltersPopover({
   selectedCategory,
   sortBy,
-  filterFormat,
   categories,
   hasActiveFilters,
   onCategoryChange,
   onSortChange,
-  onFormatChange,
   onClearFilters
 }: FreeBooksFiltersPopoverProps) {
   return (
@@ -90,15 +88,6 @@ export default function FreeBooksFiltersPopover({
                     </SelectItem>
                   ))}
                 </SelectContent>
-              </Select>
-            </div>
-
-            <div className="grid gap-2">
-              <Label htmlFor="format">Formato</Label>
-              <Select value={filterFormat} onValueChange={onFormatChange}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione um formato" />
-                </SelectTrigger>
               </Select>
             </div>
 

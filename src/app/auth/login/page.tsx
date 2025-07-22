@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/Input'
 import { Label } from '@/components/ui/Label'
 import type { LoginFormData } from '@/types/auth/auth.types'
 import { loginUser, type LoginInputDTO, type ApiError } from '@/api/auth/login'
+import { useAuth } from '@/app/contexts/AuthContext' // ✅ Adicionar useAuth
 import Image from 'next/image'
 
 export default function Login() {
@@ -16,6 +17,7 @@ export default function Login() {
   const [error, setError] = useState<string>('')
   const [success, setSuccess] = useState<boolean>(false)
   const router = useRouter()
+  const { login } = useAuth() // ✅ Usar o login do contexto
 
   const {
     register,
@@ -41,8 +43,8 @@ export default function Login() {
 
       const result = await loginUser(loginData)
 
-      localStorage.setItem('token', result.token)
-      localStorage.setItem('user', JSON.stringify(result.user))
+      // ✅ Usar a função login do contexto em vez de salvar direto no localStorage
+      login(result.user, result.token)
 
       setSuccess(true)
 
@@ -82,6 +84,7 @@ export default function Login() {
     }
   }
 
+  // ... resto do código permanece igual
   const togglePasswordVisibility = (): void => {
     setShowPassword(prev => !prev)
   }

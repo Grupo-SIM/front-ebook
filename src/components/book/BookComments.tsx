@@ -36,7 +36,7 @@ export default function BookComments({
         if (!res.ok) throw new Error('Erro ao buscar avaliações')
 
         const data = await res.json()
-        
+
         // Mapear os dados da API corretamente
         const reviews = Array.isArray(data.reviews) ? data.reviews : []
         const mappedComments = reviews.map((review: any) => ({
@@ -51,14 +51,14 @@ export default function BookComments({
           verifiedPurchase: true,
           isEdited: review.isEdited ?? false
         }))
-        
+
         setComments(mappedComments)
-        
+
         if (realUserId) {
           const userReview = mappedComments.find((comment: Comment) => comment.userId === realUserId)
           setHasReviewed(!!userReview)
         }
-        
+
         const hasMore = data.totalPages > data.page
         setCurrentNextPageToken(hasMore ? (data.page + 1).toString() : undefined)
 
@@ -150,7 +150,7 @@ export default function BookComments({
 
     const formattedComment: Comment = {
       id: newReview.id.toString(),
-      userId: realUserId, 
+      userId: realUserId,
       userName: newReview.userName || 'Você',
       userAvatar: newReview.userAvatar || '/default-avatar.png',
       rating: newReview.rating,
@@ -261,6 +261,7 @@ export default function BookComments({
                   <CommentItem
                     key={comment.id}
                     comment={comment}
+                    bookId={bookId} 
                     currentUserId={realUserId}
                     onEdit={handleEditComment}
                     onDelete={handleDeleteComment}

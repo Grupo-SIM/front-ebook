@@ -9,7 +9,7 @@ import BookRating from '@/components/book/BookRating'
 import BookComments from '@/components/book/BookComments'
 import BookActions from '@/components/book/BookActions'
 import AuthRequiredModal from '@/components/auth/AuthRequiredModal'
-import type { BookDetail, RatingDistribution } from '@/types/book/book-detail.types'
+import type { BookDetail } from '@/types/book/book-detail.types'
 import type { Comment } from '@/types/book/comments.types'
 import { getBookComments } from '@/api/books/book-comments'
 import { getFavorites } from '@/api/favorites/get-favorites'
@@ -29,16 +29,14 @@ interface BookPageProps {
 export default function BookPage({ params }: BookPageProps) {
   const resolvedParams = use(params)
   const bookId = resolvedParams.id
-  const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth()
 
   const [book, setBook] = useState<BookDetail | null>(null)
   const [isFavorite, setIsFavorite] = useState(false)
   const [isInCart, setIsInCart] = useState(false)
   const [cartItemId, setCartItemId] = useState<number | null>(null)
   const [comments, setComments] = useState<Comment[]>([])
-  const [ratingDistribution, setRatingDistribution] = useState<RatingDistribution | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(true)
-  const [currentUserId, setCurrentUserId] = useState<string>('user-1')
 
   // Estados para o modal de autenticação
   const [showAuthModal, setShowAuthModal] = useState(false)
@@ -59,10 +57,9 @@ export default function BookPage({ params }: BookPageProps) {
         const bookData = await getBookDetail(bookId)
         setBook(bookData)
 
-        // Carregar comentários (público)
-        const commentsData = await getBookComments(bookId)
-        setComments(commentsData.comments)
-        setRatingDistribution(commentsData.ratingDistribution)
+        // Carregar comentários (público) - removido porque agora BookComments faz isso
+        // const commentsData = await getBookComments(bookId)
+        // setComments(commentsData.comments)
 
         // Carregar favoritos APENAS se logado
         if (isAuthenticated) {
@@ -275,18 +272,12 @@ export default function BookPage({ params }: BookPageProps) {
           <div className="xl:col-span-3 space-y-8">
             <BookDetails book={book} isFreeBook={isFreeBook} />
 
-            <BookRating
-              rating={book.rating}
-              reviews={book.reviews}
-              ratingDistribution={ratingDistribution}
-            />
+            <BookRating bookId={book.id} />
 
             <BookComments
               bookId={book.id}
-              initialComments={comments}
-              totalCount={book.reviews}
-              nextPageToken="mock-next-token"
-              currentUserId={currentUserId}
+              nextPageToken={undefined}
+              currentUserId={user?.id}
               onEditComment={handleEditComment}
               onDeleteComment={handleDeleteComment}
             />

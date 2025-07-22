@@ -41,9 +41,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
 
       <div className="space-y-6">
         <div>
-          <div className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium mb-3 ${categoryStyle.bgColor} ${categoryStyle.textColor}`}>
-            {String(book.categoryId)}
-          </div>
+
           <h1 className="text-3xl font-bold mb-2">{book.title}</h1>
           <p className="text-xl text-muted-foreground mb-4">por {book.author}</p>
 

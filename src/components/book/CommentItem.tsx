@@ -12,9 +12,10 @@ import type { CommentItemProps } from '@/types/book/comments.types'
 export default function CommentItem({ 
   comment, 
   currentUserId, 
+  bookId,
   onEdit, 
   onDelete 
-}: CommentItemProps) {
+}: CommentItemProps & { bookId: number }) {
   const [isEditing, setIsEditing] = useState(false)
   const [editText, setEditText] = useState(comment.comment)
   const [editRating, setEditRating] = useState(comment.rating)
@@ -51,13 +52,14 @@ export default function CommentItem({
       .slice(0, 2)
   }
 
-  const handleSaveEdit = async () => {
+ const handleSaveEdit = async () => {
     if (!onEdit || editText.trim().length < 10) return
 
     setIsLoading(true)
     try {
+      // ✅ Usar bookId em vez de reviewId
       await editBookReview({
-        reviewId: comment.id,
+        bookId: bookId, // ✅ Passar bookId do livro
         rating: editRating,
         comment: editText.trim(),
       })
