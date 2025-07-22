@@ -1,19 +1,28 @@
 'use client'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import ePub, { Book, Rendition } from 'epubjs'
-import type { Bookmark } from '@/types/reader/reader.types'
 import type { 
   EpubLocation, 
   EpubThemes, 
-  EpubSection,
-  EpubReaderProps 
+  EpubSection
 } from '@/types/reader/epub-reader.types'
+
+interface EpubReaderProps {
+  book: {
+    id: number
+    title: string
+    author: string
+    cover: string
+    fileUrl: string
+    fileType: 'pdf' | 'epub'
+    lastReadPage: number
+  }
+  onPageChange: (page: number) => void
+}
 
 export default function EpubReader({
   book,
-  settings,
-  onPageChange,
-  onAddBookmark
+  onPageChange
 }: EpubReaderProps) {
   const viewerRef = useRef<HTMLDivElement>(null)
   const bookRef = useRef<Book | null>(null)
@@ -21,32 +30,29 @@ export default function EpubReader({
   const [isLoading, setIsLoading] = useState(true)
   const [currentLocation, setCurrentLocation] = useState<EpubLocation | null>(null)
 
-  const applySettings = useCallback((): void => {
+  const applyDefaultSettings = useCallback((): void => {
     if (!renditionRef.current) return
 
     const themes: EpubThemes = {
-      light: {
-        body: { 'background-color': '#ffffff', 'color': '#000000' }
-      },
       dark: {
-        body: { 'background-color': '#1a1a1a', 'color': '#ffffff' }
-      },
-      sepia: {
-        body: { 'background-color': '#f4f1ea', 'color': '#5c4b37' }
+        body: { 
+          'background-color': '#111827', 
+          'color': '#e5e7eb',
+          'margin': '0 auto',
+          'max-width': '800px',
+          'padding': '40px 20px'
+        }
       }
     }
 
-    renditionRef.current.themes.register('custom', themes[settings.theme])
-    renditionRef.current.themes.select('custom')
+    renditionRef.current.themes.register('dark', themes.dark)
+    renditionRef.current.themes.select('dark')
 
-    renditionRef.current.themes.fontSize(`${settings.fontSize}px`)
-    renditionRef.current.themes.font(settings.fontFamily)
-    
-    // Corrigir o método override - aplicar estilos individualmente
-    renditionRef.current.themes.override('line-height', settings.lineHeight.toString())
-    renditionRef.current.themes.override('margin', `${settings.margin}px`)
-    renditionRef.current.themes.override('padding', `${settings.margin}px`)
-  }, [settings])
+    renditionRef.current.themes.fontSize('16px')
+    renditionRef.current.themes.font('serif')
+    renditionRef.current.themes.override('line-height', '1.6')
+    renditionRef.current.themes.override('text-align', 'left')
+  }, [])
 
   const handleKeyPress = useCallback((event: KeyboardEvent): void => {
     switch (event.key) {
@@ -55,12 +61,6 @@ export default function EpubReader({
         break
       case 'ArrowRight':
         nextPage()
-        break
-      case 'b':
-        if (event.ctrlKey || event.metaKey) {
-          event.preventDefault()
-          addBookmark()
-        }
         break
     }
   }, [])
@@ -76,18 +76,6 @@ export default function EpubReader({
       renditionRef.current.prev()
     }
   }, [])
-
-  const addBookmark = useCallback((): void => {
-    if (currentLocation) {
-      const bookmark: Bookmark = {
-        id: Date.now().toString(),
-        page: currentLocation.start.index + 1,
-        cfi: currentLocation.start.cfi,
-        createdAt: new Date()
-      }
-      onAddBookmark(bookmark)
-    }
-  }, [currentLocation, onAddBookmark])
 
   useEffect(() => {
     if (!viewerRef.current) return
@@ -106,7 +94,7 @@ export default function EpubReader({
         })
         renditionRef.current = rendition
 
-        applySettings()
+        applyDefaultSettings()
 
         await rendition.display()
 
@@ -140,28 +128,26 @@ export default function EpubReader({
         renditionRef.current.destroy()
       }
     }
-  }, [book.fileUrl, book.lastReadPage, applySettings, handleKeyPress, onPageChange])
-
-  useEffect(() => {
-    applySettings()
-  }, [applySettings])
+  }, [book.fileUrl, book.lastReadPage, applyDefaultSettings, handleKeyPress, onPageChange])
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="flex items-center justify-center h-full bg-gray-900">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-300 mx-auto mb-4"></div>
+          <p className="text-gray-300">Carregando livro...</p>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="relative w-full h-full">
+    <div className="relative w-full h-full bg-gray-900">
       <div
         ref={viewerRef}
         className="w-full h-full"
         style={{
-          backgroundColor: settings.theme === 'dark' ? '#1a1a1a' : 
-                          settings.theme === 'sepia' ? '#f4f1ea' : '#ffffff'
+          backgroundColor: '#111827'
         }}
       />
       
