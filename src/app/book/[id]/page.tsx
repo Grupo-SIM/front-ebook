@@ -20,6 +20,7 @@ import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { getBookDetail } from '@/api/books/books-details'
 import { addToCart } from '@/api/books/cart-books'
 import { useAuth } from '@/app/contexts/AuthContext'
+import { downloadBook } from '@/api/books/books-details'
 
 interface BookPageProps {
   params: Promise<{ id: string }>
@@ -38,11 +39,11 @@ export default function BookPage({ params }: BookPageProps) {
   const [ratingDistribution, setRatingDistribution] = useState<RatingDistribution | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(true)
   const [currentUserId, setCurrentUserId] = useState<string>('user-1')
-  
+
   // Estados para o modal de autenticação
   const [showAuthModal, setShowAuthModal] = useState(false)
   const [authAction, setAuthAction] = useState<'favorite' | 'add-to-cart' | 'purchase'>('favorite')
-  
+
   const router = useRouter()
 
   // Verificar se é livro gratuito
@@ -100,7 +101,7 @@ export default function BookPage({ params }: BookPageProps) {
         setIsLoading(false)
       }
     }
-    
+
     loadBookData()
   }, [bookId, isAuthenticated, authLoading])
 
@@ -136,7 +137,7 @@ export default function BookPage({ params }: BookPageProps) {
       setShowAuthModal(true)
       return
     }
-    
+
     try {
       const cartItem = await addToCart({ bookId, quantity: 1 })
       setIsInCart(true)
@@ -160,49 +161,57 @@ export default function BookPage({ params }: BookPageProps) {
     }
   }
 
- const handlePurchase = (bookId: number) => {
-  console.log('🎯 BOOK PAGE HANDLE PURCHASE CHAMADO!', bookId)
-  console.log('🎯 book object:', book)
-  console.log('🎯 book.checkoutUrl:', book?.checkoutUrl)
-  console.log('🎯 typeof book.checkoutUrl:', typeof book?.checkoutUrl)
-  console.log('🎯 checkoutUrl length:', book?.checkoutUrl?.length)
-  
-  if (isFreeBook) {
-    console.log('📥 Iniciando download...')
-    handleDownload(bookId)
-    return
+  const handlePurchase = (bookId: number) => {
+    console.log('🎯 BOOK PAGE HANDLE PURCHASE CHAMADO!', bookId)
+    console.log('🎯 book object:', book)
+    console.log('🎯 book.checkoutUrl:', book?.checkoutUrl)
+    console.log('🎯 typeof book.checkoutUrl:', typeof book?.checkoutUrl)
+    console.log('🎯 checkoutUrl length:', book?.checkoutUrl?.length)
+
+    if (isFreeBook) {
+      console.log('📥 Iniciando download...')
+      handleDownload(bookId)
+      return
+    }
+
+    if (!isAuthenticated) {
+      console.log('🔐 Mostrando modal de auth...')
+      setAuthAction('purchase')
+      setShowAuthModal(true)
+      return
+    }
+
+    // Teste mais específico
+    const checkoutUrl = book?.checkoutUrl
+    console.log('🧪 checkoutUrl extraído:', checkoutUrl)
+    console.log('🧪 checkoutUrl truthy?:', !!checkoutUrl)
+    console.log('🧪 checkoutUrl empty?:', checkoutUrl === '')
+
+    if (checkoutUrl && checkoutUrl.trim() !== '') {
+      console.log('🌐 Abrindo checkout externo:', checkoutUrl)
+      const opened = window.open(checkoutUrl, '_blank')
+      console.log('🌐 Window opened?:', !!opened)
+    } else {
+      console.log('🏠 Redirecionando para checkout interno - checkoutUrl não encontrado ou vazio')
+      router.push(`/checkout/payment?item=${bookId}&quantity=1`)
+    }
   }
 
-  if (!isAuthenticated) {
-    console.log('🔐 Mostrando modal de auth...')
-    setAuthAction('purchase')
-    setShowAuthModal(true)
-    return
-  }
-  
-  // Teste mais específico
-  const checkoutUrl = book?.checkoutUrl
-  console.log('🧪 checkoutUrl extraído:', checkoutUrl)
-  console.log('🧪 checkoutUrl truthy?:', !!checkoutUrl)
-  console.log('🧪 checkoutUrl empty?:', checkoutUrl === '')
-  
-  if (checkoutUrl && checkoutUrl.trim() !== '') {
-    console.log('🌐 Abrindo checkout externo:', checkoutUrl)
-    const opened = window.open(checkoutUrl, '_blank')
-    console.log('🌐 Window opened?:', !!opened)
-  } else {
-    console.log('🏠 Redirecionando para checkout interno - checkoutUrl não encontrado ou vazio')
-    router.push(`/checkout/payment?item=${bookId}&quantity=1`)
-  }
-}
-
-  const handleDownload = (bookId: number) => {
-    console.log('Baixando livro gratuito:', bookId)
-    // Implementar lógica de download
-    // Exemplo: window.open(`/api/books/${bookId}/download`)
-    
-    // Mostrar notificação de sucesso
-    alert('Download iniciado!')
+  const handleDownload = async (bookId: number) => {
+    try {
+      const blob = await downloadBook(bookId)
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `ebook-${bookId}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      alert('Erro ao baixar o livro!')
+      console.error('Erro ao baixar o livro:', err)
+    }
   }
 
   const handleEditComment = async (commentId: string, newText: string, newRating: number) => {

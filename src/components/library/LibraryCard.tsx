@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { LibraryCardProps } from '@/types/library/library.types'
+import { downloadBook } from '@/api/books/books-details'
 
 export default function LibraryCard({
     item,
@@ -17,6 +18,23 @@ export default function LibraryCard({
             month: 'short',
             year: 'numeric'
         })
+    }
+
+    const handleDownload = async (e: React.MouseEvent) => {
+        e.stopPropagation()
+        try {
+            const blob = await downloadBook(item.book.id)
+            const url = window.URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = url
+            a.download = `${item.book.title || 'ebook'}.pdf`
+            document.body.appendChild(a)
+            a.click()
+            a.remove()
+            window.URL.revokeObjectURL(url)
+        } catch (err) {
+            console.error('Erro ao baixar o PDF:', err)
+        }
     }
 
     return (
@@ -39,10 +57,7 @@ export default function LibraryCard({
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
-                            onClick={(e) => {
-                                e.stopPropagation()
-                                onDownload(item.book.id)
-                            }}
+                            onClick={handleDownload}
                             title="Baixar livro"
                         >
                             <Download className="h-4 w-4" />
@@ -97,7 +112,7 @@ export default function LibraryCard({
                         <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => onDownload(item.book.id)}
+                            onClick={handleDownload}
                             className='cursor-pointer'
                             title="Baixar livro"
                         >

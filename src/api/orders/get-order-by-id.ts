@@ -36,6 +36,7 @@ export interface OrderResponseDTO {
   createdAt: Date;
   updatedAt: Date;
   items: OrderItemDTO[];
+  checkoutUrl?: string;
 }
 
 export interface ApiError {

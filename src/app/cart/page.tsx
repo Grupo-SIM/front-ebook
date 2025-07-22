@@ -9,6 +9,8 @@ import CartSummary from '@/components/cart/CartSummary'
 import type { CheckoutItem } from '@/types/checkout'
 import { getCartItems } from '@/api/cart/get-cart'
 import { removeFromCart } from '@/api/cart/remove-from-cart'
+import { createOrder } from '@/api/orders/create-order'
+import { getOrderById } from '@/api/orders/get-order-by-id'
 
 
 export default function CartPage() {
@@ -81,12 +83,42 @@ export default function CartPage() {
     }
   }
 
-  const handleProceedToPayment = () => {
+  const handleProceedToPayment = async () => {
     const selectedItem = items.find(item => item.selected)
-    if (selectedItem && selectedItem.checkoutUrl) {
-      window.open(selectedItem.checkoutUrl, '_blank')
-    } else {
-      console.warn('Nenhum item selecionado ou checkoutUrl ausente')
+    if (!selectedItem) {
+      console.warn('Nenhum item selecionado')
+      return
+    }
+
+    try {
+      // Endereço mock (ajuste conforme necessário)
+      const mockAddress = {
+        name: 'Usuário',
+        street: 'Rua Exemplo, 123',
+        city: 'Cidade',
+        state: 'UF',
+        zipCode: '00000-000',
+        country: 'Brasil',
+        phone: '11999999999',
+      }
+
+      // Cria o pedido
+      const order = await createOrder({
+        cartItemIds: [selectedItem.id],
+      })
+
+      // Busca o pedido pelo ID para garantir persistência
+      const orderData = await getOrderById(order.id)
+
+      // Abre a URL de checkout do pedido
+      if (orderData.checkoutUrl) {
+        window.open(orderData.checkoutUrl, '_blank')
+      } else {
+        console.warn('checkoutUrl não encontrada no pedido')
+      }
+    } catch (err) {
+      console.error('Erro ao finalizar compra:', err)
+      setError('Erro ao finalizar compra')
     }
   }
 

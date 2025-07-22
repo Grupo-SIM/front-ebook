@@ -26,10 +26,3 @@ export interface CartSummaryProps {
   onProceed: () => void
   onCancel: () => void
 }
-
-export interface PaymentMethod {
-  id: string
-  name: string
-  type: 'credit' | 'debit' | 'pix' | 'paypal'
-  icon: string
-}

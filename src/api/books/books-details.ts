@@ -10,7 +10,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 export async function getBookDetail(bookId: string): Promise<BookDetail> {
   try {
     const token = localStorage.getItem('token');
-    
+
     const response = await fetch(`${API_BASE_URL}/books/${bookId}`, {
       method: 'GET',
       headers: {
@@ -56,5 +56,28 @@ export async function getBookDetail(bookId: string): Promise<BookDetail> {
       message: 'Erro inesperado ao buscar detalhes do livro',
       status: 500,
     } as ApiError;
+  }
+}
+
+export async function downloadBook(bookId: number): Promise<Blob> {
+  try {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      throw new Error('Token de autenticação não encontrado');
+    }
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/books/${bookId}/download`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': '*/*',
+      },
+    });
+    if (!response.ok) {
+      throw new Error('Erro ao baixar o arquivo do livro');
+    }
+    return await response.blob();
+  } catch (error) {
+    console.error('Erro ao baixar o livro:', error);
+    throw error;
   }
 }

@@ -10,6 +10,7 @@ import LibraryHeader from '@/components/library/LibraryHeader'
 import LibraryGrid from '@/components/library/LibraryGrid'
 import type { LibraryItem } from '@/types/library/library.types'
 import { getPurchasedBooks } from '@/api/library/get-purchased-books'
+import { downloadBook } from '@/api/books/books-details'
 
 export default function LibraryPage() {
   const [books, setBooks] = useState<LibraryItem[]>([])
@@ -27,7 +28,7 @@ export default function LibraryPage() {
   const loadLibrary = async () => {
     setIsLoading(true)
     setError(null)
-    
+
     try {
       let sortByField: string | undefined
       let sortOrder: 'asc' | 'desc' = 'desc'
@@ -88,12 +89,20 @@ export default function LibraryPage() {
     router.push(`/reader/${bookId}`)
   }
 
-  const handleDownload = (bookId: number) => {
-    const book = books.find(item => item.book.id === bookId)
-    if (book) {
-      console.log('Baixando livro:', book.book.title)
-      const downloadUrl = book.book.downloadUrl || `/api/books/${bookId}/download`
-      window.open(downloadUrl, '_blank')
+  const handleDownload = async (bookId: number) => {
+    try {
+      const blob = await downloadBook(bookId)
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `ebook-${bookId}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      setError('Erro ao baixar o livro')
+      console.error('Erro ao baixar o livro:', err)
     }
   }
 
@@ -174,13 +183,13 @@ export default function LibraryPage() {
                 <div className="text-center max-w-md mx-auto px-4">
                   <BookX className="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-muted-foreground mb-4" />
                   <h2 className="text-lg sm:text-xl font-semibold mb-2">
-                    {totalBooks === 0 
-                      ? "Sua biblioteca está vazia" 
+                    {totalBooks === 0
+                      ? "Sua biblioteca está vazia"
                       : "Nenhum livro encontrado"
                     }
                   </h2>
                   <p className="text-sm sm:text-base text-muted-foreground mb-6">
-                    {totalBooks === 0 
+                    {totalBooks === 0
                       ? "Comece a comprar livros para vê-los aqui"
                       : "Tente ajustar os filtros para encontrar seus livros"
                     }

@@ -9,6 +9,9 @@ import AuthRequiredModal from '@/components/auth/AuthRequiredModal'
 import type { BookActionsProps } from '@/types/book/book-detail.types'
 import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
+import { createBookOrder } from '@/api/orders/create-order'
+import { getOrderById } from '@/api/orders/get-order-by-id'
+import { downloadBook } from '@/api/books/books-details'
 
 interface ExtendedBookActionsProps extends BookActionsProps {
   bookTitle?: string
@@ -27,7 +30,7 @@ export default function BookActions({
   onPurchase,
   bookTitle
 }: ExtendedBookActionsProps) {
-    console.log('🔧 BookActions renderizado:', { bookId, price, isAuthenticated: true }) // <- Log de renderização
+  console.log('🔧 BookActions renderizado:', { bookId, price, isAuthenticated: true }) // <- Log de renderização
   const { isAuthenticated } = useAuth()
   const [cartLoading, setCartLoading] = useState(false)
   const [cartSuccess, setCartSuccess] = useState(false)
@@ -95,25 +98,50 @@ export default function BookActions({
     }
   }
 
-const handlePurchase = () => {
-  console.log('🔥 HANDLE PURCHASE CHAMADO!') // <- Log bem simples
-  
-  if (isActuallyFree) {
-    console.log('📚 Livro gratuito - chamando onPurchase')
-    onPurchase(bookId)
-    return
+  const handlePurchase = async () => {
+    if (isActuallyFree) {
+      onPurchase(bookId)
+      return
+    }
+
+    if (!isAuthenticated) {
+      setAuthAction('purchase')
+      setShowAuthModal(true)
+      return
+    }
+
+    try {
+      // Cria o pedido direto do livro
+      const order = await createBookOrder({ bookId, quantity: 1 })
+      // Busca o pedido pelo ID para pegar o checkoutUrl
+      const orderData = await getOrderById(order.id)
+      if (orderData.checkoutUrl) {
+        window.open(orderData.checkoutUrl, '_blank')
+      } else {
+        console.warn('checkoutUrl não encontrada no pedido')
+      }
+    } catch (err) {
+      console.error('Erro ao finalizar compra direta do livro:', err)
+      // Aqui você pode exibir um toast ou mensagem de erro se desejar
+    }
   }
 
-  if (!isAuthenticated) {
-    console.log('🔒 Usuário não autenticado - mostrando modal')
-    setAuthAction('purchase')
-    setShowAuthModal(true)
-    return
+  const handleDownload = async () => {
+    try {
+      const blob = await downloadBook(bookId)
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${bookTitle || 'ebook'}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      console.error('Erro ao baixar o PDF:', err)
+      // Aqui você pode exibir um toast ou mensagem de erro se desejar
+    }
   }
-
-  console.log('💳 Usuário autenticado - chamando onPurchase')
-  onPurchase(bookId)
-}
 
   // ... resto do código igual
   const getCartButtonContent = () => {
@@ -204,8 +232,7 @@ const handlePurchase = () => {
           <div className="space-y-3">
             {/* Botão principal - Comprar/Baixar */}
             <Button
-              onClick={() => {
-                console.log('🔥 BOTÃO COMPRAR CLICADO!') // <- Log bem simples
+              onClick={isActuallyFree ? handleDownload : async () => {
                 handlePurchase()
               }}
               className="w-full h-12 text-lg font-semibold cursor-pointer"
@@ -243,8 +270,8 @@ const handlePurchase = () => {
               onClick={handleToggleFavorite}
               disabled={favoriteLoading}
               className={`w-full h-12 cursor-pointer ${isFavorite
-                  ? 'text-red-500 hover:text-red-600'
-                  : 'text-muted-foreground hover:text-red-500'
+                ? 'text-red-500 hover:text-red-600'
+                : 'text-muted-foreground hover:text-red-500'
                 }`}
               size="lg"
             >

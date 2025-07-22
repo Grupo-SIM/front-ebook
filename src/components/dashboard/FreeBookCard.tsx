@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { FreeBook } from '@/types/free-books/free-books.types'
+import { downloadBook } from '@/api/books/books-details'
 
 interface FreeBookCardProps {
   book: FreeBook
@@ -27,7 +28,7 @@ export default function FreeBookCard({
   const handleToggleFavorite = async (e: React.MouseEvent) => {
     e.stopPropagation()
     setFavoriteLoading(true)
-    
+
     try {
       // Usar a função do pai que já tem toda a lógica de auth
       await onToggleFavorite(book.id, e)
@@ -38,9 +39,21 @@ export default function FreeBookCard({
     }
   }
 
-  const handleDownload = (e: React.MouseEvent) => {
+  const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation()
-    onDownload(book.id)
+    try {
+      const blob = await downloadBook(book.id)
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${book.title || 'ebook'}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      console.error('Erro ao baixar o PDF:', err)
+    }
   }
 
   return (
@@ -66,11 +79,10 @@ export default function FreeBookCard({
             <Button
               variant="ghost"
               size="icon"
-              className={`h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white ${
-                isFavorite
-                  ? 'text-red-500 hover:text-red-600'
-                  : 'text-gray-600 hover:text-red-500'
-              }`}
+              className={`h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white ${isFavorite
+                ? 'text-red-500 hover:text-red-600'
+                : 'text-gray-600 hover:text-red-500'
+                }`}
               onClick={handleToggleFavorite}
               disabled={favoriteLoading}
               title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
@@ -133,7 +145,7 @@ export default function FreeBookCard({
               <FileText className="h-3 w-3 mr-1" />
               <span className="text-xs">Detalhes</span>
             </Button>
-            
+
             <Button
               variant="default"
               size="sm"
@@ -148,11 +160,10 @@ export default function FreeBookCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className={`h-8 w-8 ${
-                  isFavorite
-                    ? 'text-red-500 hover:text-red-600'
-                    : 'text-gray-600 hover:text-red-500'
-                }`}
+                className={`h-8 w-8 ${isFavorite
+                  ? 'text-red-500 hover:text-red-600'
+                  : 'text-gray-600 hover:text-red-500'
+                  }`}
                 onClick={handleToggleFavorite}
                 disabled={favoriteLoading}
               >
