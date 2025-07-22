@@ -44,8 +44,6 @@ export default function FreeBooksSection({
           return a.title.localeCompare(b.title)
         case 'rating':
           return b.rating - a.rating
-        case 'downloads':
-          return b.downloadCount - a.downloadCount
         case 'recent':
           return b.id - a.id
         default:

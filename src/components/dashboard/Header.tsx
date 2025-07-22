@@ -32,7 +32,9 @@ interface ExtendedHeaderProps extends HeaderProps {
     onMarkNotificationAsRead: (notificationId: string) => void
     onMarkAllNotificationsAsRead: () => void
     onClearAllNotifications: () => void
+    onFavoritesUpdate?: (favoriteIds: number[]) => void // <- Nova prop opcional
 }
+
 export default function Header({
     searchTerm,
     onSearchChange,
@@ -46,7 +48,8 @@ export default function Header({
     onClearCart,
     onMarkNotificationAsRead,
     onMarkAllNotificationsAsRead,
-    onClearAllNotifications
+    onClearAllNotifications,
+    onFavoritesUpdate // <- Nova prop
 }: ExtendedHeaderProps) {
 
     const router = useRouter()
@@ -60,7 +63,8 @@ export default function Header({
                         <img
                             src="/noBgWhite.png"
                             alt="BookStore"
-                            className="h-8 w-auto"
+                            className="h-8 w-auto cursor-pointer"
+                            onClick={() => router.push('/dashboard')}
                         />
                     </div>
 
@@ -87,9 +91,9 @@ export default function Header({
 
                         <FavoritesPopover
                             favoriteBooks={favoriteBooks}
-                            books={books}
                             onBookClick={onBookClick}
                             onRemoveFavorite={onRemoveFavorite}
+                            onFavoritesUpdate={onFavoritesUpdate} // <- Passar callback do pai
                         />
 
                         <CartPopover
@@ -118,8 +122,12 @@ export default function Header({
                                     </div>
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/library')}>Minha Biblioteca</DropdownMenuItem>
-                                <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/settings')}>Configurações</DropdownMenuItem>
+                                <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/library')}>
+                                    Minha Biblioteca
+                                </DropdownMenuItem>
+                                <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/settings')}>
+                                    Configurações
+                                </DropdownMenuItem>
                                 <DropdownMenuItem
                                     className='cursor-pointer'
                                     onClick={() => router.push('/favorites')}
@@ -127,7 +135,9 @@ export default function Header({
                                     Meus Favoritos
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem className='cursor-pointer'>Sair</DropdownMenuItem>
+                                <DropdownMenuItem className='cursor-pointer'>
+                                    Sair
+                                </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>

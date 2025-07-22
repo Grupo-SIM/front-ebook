@@ -15,4 +15,5 @@ export interface FavoritesPopoverProps {
   books: Book[]
   onBookClick: (bookId: number) => void
   onRemoveFavorite: (bookId: number) => void
+  onFavoritesUpdate?: (favoriteIds: number[]) => void
 }

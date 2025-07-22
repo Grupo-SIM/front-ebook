@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { Star, Heart, ShoppingCart } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { BookCardProps } from '@/types/dashboard'
+import { addToFavorites } from '@/api/favorites/add-favorite'
+import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 
 interface ExtendedBookCardProps extends BookCardProps {
   onAddToCart: (bookId: number) => void
@@ -17,6 +20,38 @@ export default function BookCard({
   onAddToCart
 }: ExtendedBookCardProps) {
   const categoryStyle = getCategoryStyle(book.category)
+  const [favoriteLoading, setFavoriteLoading] = useState(false)
+  const [localIsFavorite, setLocalIsFavorite] = useState(isFavorite)
+
+  // Verificar se é livro gratuito
+  const isFreeBook = book.price === 0 || book.price === null || book.price === undefined
+
+  const handleToggleFavorite = async (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setFavoriteLoading(true)
+    
+    try {
+      if (localIsFavorite) {
+        await removeFromFavorites({ bookId: book.id })
+        setLocalIsFavorite(false)
+      } else {
+        await addToFavorites({ bookId: book.id })
+        setLocalIsFavorite(true)
+      }
+      onToggleFavorite(book.id, e) // Callback para atualizar estado do pai
+    } catch (error) {
+      console.error('Erro ao atualizar favorito:', error)
+    } finally {
+      setFavoriteLoading(false)
+    }
+  }
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (!isFreeBook) {
+      onAddToCart(book.id)
+    }
+  }
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden p-0 border-0 w-full">
@@ -33,10 +68,17 @@ export default function BookCard({
 
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
 
-          {book.originalPrice && (
-            <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-red-500 hover:bg-red-600 text-white border-0 z-10 text-xs">
-              -{Math.round(((book.originalPrice - book.price) / book.originalPrice) * 100)}% OFF
+          {/* Badge de desconto ou gratuito */}
+          {isFreeBook ? (
+            <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-green-500 hover:bg-green-600 text-white border-0 z-10 text-xs">
+              GRÁTIS
             </Badge>
+          ) : (
+            book.originalPrice && (
+              <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-red-500 hover:bg-red-600 text-white border-0 z-10 text-xs">
+                -{Math.round(((book.originalPrice - book.price) / book.originalPrice) * 100)}% OFF
+              </Badge>
+            )
           )}
 
           <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
@@ -44,28 +86,33 @@ export default function BookCard({
               variant="ghost"
               size="icon"
               className={`h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white ${
-                isFavorite
+                localIsFavorite
                   ? 'text-red-500 hover:text-red-600'
                   : 'text-gray-600 hover:text-red-500'
               }`}
-              onClick={(e) => onToggleFavorite(book.id, e)}
-              title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              onClick={handleToggleFavorite}
+              disabled={favoriteLoading}
+              title={localIsFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
             >
-              <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isFavorite ? 'fill-current' : ''}`} />
+              {favoriteLoading ? (
+                <div className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-b-2 border-current" />
+              ) : (
+                <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${localIsFavorite ? 'fill-current' : ''}`} />
+              )}
             </Button>
 
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
-              onClick={(e) => {
-                e.stopPropagation()
-                onAddToCart(book.id)
-              }}
-              title="Adicionar ao carrinho"
-            >
-              <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4" />
-            </Button>
+            {/* Botão do carrinho - só para livros pagos */}
+            {!isFreeBook && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
+                onClick={handleAddToCart}
+                title="Adicionar ao carrinho"
+              >
+                <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4" />
+              </Button>
+            )}
           </div>
         </div>
 
@@ -99,45 +146,56 @@ export default function BookCard({
           </div>
 
           <div className="flex items-center justify-between pt-1 sm:pt-2">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2">
-              <span className="text-sm sm:text-lg font-bold">
-                R$ {book.price.toFixed(2)}
-              </span>
-              {book.originalPrice && (
-                <span className="text-xs sm:text-sm text-muted-foreground line-through">
-                  R$ {book.originalPrice.toFixed(2)}
+            {/* Preço - só mostrar se não for gratuito */}
+            {!isFreeBook ? (
+              <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2">
+                <span className="text-sm sm:text-lg font-bold">
+                  R$ {book.price.toFixed(2)}
                 </span>
-              )}
-            </div>
+                {book.originalPrice && (
+                  <span className="text-xs sm:text-sm text-muted-foreground line-through">
+                    R$ {book.originalPrice.toFixed(2)}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center">
+                <Badge className="bg-green-100 text-green-800 text-xs">
+                  Gratuito
+                </Badge>
+              </div>
+            )}
 
             <div className="flex items-center gap-1 sm:hidden">
               <Button
                 variant="ghost"
                 size="icon"
                 className={`h-6 w-6 ${
-                  isFavorite
+                  localIsFavorite
                     ? 'text-red-500 hover:text-red-600'
                     : 'text-gray-600 hover:text-red-500'
                 }`}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onToggleFavorite(book.id, e)
-                }}
+                onClick={handleToggleFavorite}
+                disabled={favoriteLoading}
               >
-                <Heart className={`h-3 w-3 ${isFavorite ? 'fill-current' : ''}`} />
+                {favoriteLoading ? (
+                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-current" />
+                ) : (
+                  <Heart className={`h-3 w-3 ${localIsFavorite ? 'fill-current' : ''}`} />
+                )}
               </Button>
 
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 text-gray-600 hover:text-primary"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onAddToCart(book.id)
-                }}
-              >
-                <ShoppingCart className="h-3 w-3" />
-              </Button>
+              {/* Botão do carrinho mobile - só para livros pagos */}
+              {!isFreeBook && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 text-gray-600 hover:text-primary"
+                  onClick={handleAddToCart}
+                >
+                  <ShoppingCart className="h-3 w-3" />
+                </Button>
+              )}
             </div>
           </div>
         </div>

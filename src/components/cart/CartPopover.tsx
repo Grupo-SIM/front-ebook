@@ -18,7 +18,7 @@ export default function CartPopover({
   onClearCart
 }: CartPopoverProps) {
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0)
-  const totalPrice = cartItems.reduce((sum, item) => sum + (item.book.price * item.quantity), 0)
+  const totalPrice = cartItems.reduce((sum, item) => sum + (item.bookPrice * item.quantity), 0) // <- Corrigido: item.bookPrice
   
   const router = useRouter()
 
@@ -68,26 +68,36 @@ export default function CartPopover({
               <ScrollArea className="h-80">
                 <div className="space-y-3">
                   {cartItems.map((item) => (
-                    <div key={item.book.id} className="flex items-start gap-3 p-2 hover:bg-muted/50 rounded-lg">
+                    <div key={item.bookId} className="flex items-start gap-3 p-2 hover:bg-muted/50 rounded-lg"> {/* <- Corrigido: item.bookId */}
                       <img
-                        src={item.book.cover}
-                        alt={item.book.title}
+                        src={item.bookCover} // <- Corrigido: item.bookCover
+                        alt={item.bookTitle} // <- Corrigido: item.bookTitle
                         className="w-12 h-16 object-cover rounded cursor-pointer"
-                        onClick={() => onBookClick(item.book.id)}
+                        onClick={() => onBookClick(item.bookId)} // <- Corrigido: item.bookId
                       />
                       <div className="flex-1 min-w-0">
                         <h5 className="font-medium text-sm line-clamp-1 mb-1 cursor-pointer hover:text-primary"
-                            onClick={() => onBookClick(item.book.id)}>
-                          {item.book.title}
+                            onClick={() => onBookClick(item.bookId)}> {/* <- Corrigido: item.bookId */}
+                          {item.bookTitle} {/* <- Corrigido: item.bookTitle */}
                         </h5>
                         <p className="text-xs text-muted-foreground mb-2">
-                          {item.book.author}
+                          {item.bookAuthor} {/* <- Corrigido: item.bookAuthor */}
                         </p>
                         <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">
+                              Qtd: {item.quantity}
+                            </span>
+                          </div>
                           <div className="text-right">
                             <p className="text-sm font-semibold">
-                              R$ {(item.book.price * item.quantity).toFixed(2)}
+                              R$ {(item.bookPrice * item.quantity).toFixed(2)} {/* <- Corrigido: item.bookPrice */}
                             </p>
+                            {item.quantity > 1 && (
+                              <p className="text-xs text-muted-foreground">
+                                R$ {item.bookPrice.toFixed(2)} cada
+                              </p>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -95,7 +105,7 @@ export default function CartPopover({
                         variant="ghost"
                         size="icon"
                         className="h-6 w-6 cursor-pointer"
-                        onClick={() => onRemoveItem(item.book.id)}
+                        onClick={() => onRemoveItem(item.bookId)} // <- Corrigido: item.bookId
                       >
                         <X className="h-3 w-3" />
                       </Button>

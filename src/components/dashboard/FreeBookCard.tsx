@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { Star, Heart, Download, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { FreeBook } from '@/types/free-books/free-books.types'
+import { addToFavorites } from '@/api/favorites/add-favorite'
+import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 
 interface FreeBookCardProps {
   book: FreeBook
@@ -21,6 +24,33 @@ export default function FreeBookCard({
   onDownload
 }: FreeBookCardProps) {
   const categoryStyle = getCategoryStyle(book.category)
+  const [favoriteLoading, setFavoriteLoading] = useState(false)
+  const [localIsFavorite, setLocalIsFavorite] = useState(isFavorite)
+
+  const handleToggleFavorite = async (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setFavoriteLoading(true)
+    
+    try {
+      if (localIsFavorite) {
+        await removeFromFavorites({ bookId: book.id })
+        setLocalIsFavorite(false)
+      } else {
+        await addToFavorites({ bookId: book.id })
+        setLocalIsFavorite(true)
+      }
+      onToggleFavorite(book.id, e) // Callback para atualizar estado do pai
+    } catch (error) {
+      console.error('Erro ao atualizar favorito:', error)
+    } finally {
+      setFavoriteLoading(false)
+    }
+  }
+
+  const handleDownload = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onDownload(book.id)
+  }
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden p-0 border-0 w-full">
@@ -46,24 +76,26 @@ export default function FreeBookCard({
               variant="ghost"
               size="icon"
               className={`h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white ${
-                isFavorite
+                localIsFavorite
                   ? 'text-red-500 hover:text-red-600'
                   : 'text-gray-600 hover:text-red-500'
               }`}
-              onClick={(e) => onToggleFavorite(book.id, e)}
-              title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              onClick={handleToggleFavorite}
+              disabled={favoriteLoading}
+              title={localIsFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
             >
-              <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isFavorite ? 'fill-current' : ''}`} />
+              {favoriteLoading ? (
+                <div className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-b-2 border-current" />
+              ) : (
+                <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${localIsFavorite ? 'fill-current' : ''}`} />
+              )}
             </Button>
 
             <Button
               variant="ghost"
               size="icon"
               className="h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-green-600"
-              onClick={(e) => {
-                e.stopPropagation()
-                onDownload(book.id)
-              }}
+              onClick={handleDownload}
               title="Download grátis"
             >
               <Download className="h-3 w-3 sm:h-4 sm:w-4" />

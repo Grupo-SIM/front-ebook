@@ -30,9 +30,13 @@ export default function FavoritesHeader({
   onFilterChange,
   onClearAll
 }: FavoritesHeaderProps) {
+
+  const handleClearAll = () => {
+    onClearAll()
+  }
+
   return (
     <div className="space-y-4">
-
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Heart className="h-8 w-8 text-red-500 fill-current" />
@@ -63,7 +67,7 @@ export default function FavoritesHeader({
               <AlertDialogFooter>
                 <AlertDialogCancel className='cursor-pointer'>Cancelar</AlertDialogCancel>
                 <AlertDialogAction 
-                  onClick={onClearAll}
+                  onClick={handleClearAll}
                   className="cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
                   Remover Todos
@@ -89,7 +93,7 @@ export default function FavoritesHeader({
                   onFilterChange('all')
                   onSortChange('recent')
                 }}
-                className="text-sm"
+                className="text-sm cursor-pointer"
               >
                 Limpar filtros
               </Button>
@@ -97,7 +101,6 @@ export default function FavoritesHeader({
           </div>
           
           <div className="flex items-center gap-3">
-
             <div className="flex items-center gap-2">
               <Filter className="h-4 w-4 text-muted-foreground" />
               <Select value={filterCategory} onValueChange={onFilterChange}>
@@ -106,7 +109,7 @@ export default function FavoritesHeader({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todas</SelectItem>
-                  {categories.map((category) => (
+                  {categories.filter(cat => cat !== 'all').map((category) => (
                     <SelectItem key={category} value={category}>
                       {category}
                     </SelectItem>

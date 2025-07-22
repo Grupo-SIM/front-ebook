@@ -1,15 +1,23 @@
-import { Book } from '@/types/dashboard/book.types'
+import type { CheckoutItem } from "../checkout/checkout.types";
+import type { Book } from "../dashboard/book.types";
 
 export interface CartItem {
-  book: Book
-  quantity: number
-  addedAt: Date
+  id: number;
+  bookId: number;
+  bookTitle: string;
+  bookAuthor: string;
+  bookPrice: number;
+  bookOriginalPrice: number | null;
+  bookCover: string;
+  quantity: number;
+  totalPrice: number;
+  addedAt: Date;
 }
 
 export interface CartState {
-  items: CartItem[]
-  totalItems: number
-  totalPrice: number
+  items: CheckoutItem[];
+  totalItems: number;
+  totalPrice: number;
 }
 
 export interface CartPopoverProps {
@@ -22,4 +30,14 @@ export interface CartPopoverProps {
 export interface AddToCartAction {
   bookId: number
   quantity?: number
+}
+export interface CartItemLegacy {
+  book: Book;
+  quantity: number;
+  addedAt: Date;
+}
+
+export interface AddToCartAction {
+  bookId: number;
+  quantity?: number;
 }

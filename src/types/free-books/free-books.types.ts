@@ -2,8 +2,6 @@ import type { Book } from "../dashboard/book.types"
 
 export interface FreeBook extends Book {
   isFree: true
-  downloadCount: number
-  fileSize: string
 }
 
 export interface FreeBooksSection {

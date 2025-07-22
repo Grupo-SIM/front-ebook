@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -10,127 +10,129 @@ import BookComments from '@/components/book/BookComments'
 import BookActions from '@/components/book/BookActions'
 import type { BookDetail, RatingDistribution } from '@/types/book/book-detail.types'
 import type { Comment } from '@/types/book/comments.types'
+import { getBookComments } from '@/api/books/book-comments'
+import { getFavorites } from '@/api/favorites/get-favorites'
+import { getCartItems } from '@/api/cart/get-cart'
+import { removeFromCart } from '@/api/cart/remove-from-cart'
+import { addToFavorites } from '@/api/favorites/add-favorite'
+import { removeFromFavorites } from '@/api/favorites/remove-favorite'
+import { getBookDetail } from '@/api/books/books-details'
+import { addToCart } from '@/api/books/cart-books'
+
 
 interface BookPageProps {
-  params: {
-    id: string
-  }
+  params: Promise<{ id: string }>
 }
 
 export default function BookPage({ params }: BookPageProps) {
+  const resolvedParams = use(params)
+  const bookId = resolvedParams.id
+
   const [book, setBook] = useState<BookDetail | null>(null)
   const [isFavorite, setIsFavorite] = useState(false)
   const [isInCart, setIsInCart] = useState(false)
+  const [cartItemId, setCartItemId] = useState<number | null>(null)
   const [comments, setComments] = useState<Comment[]>([])
   const [ratingDistribution, setRatingDistribution] = useState<RatingDistribution | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(true)
   const [currentUserId, setCurrentUserId] = useState<string>('user-1')
   const router = useRouter()
 
+  // Verificar se é livro gratuito
+  const isFreeBook = book ? (book.price === 0 || book.price === null) : false
+
   useEffect(() => {
     const loadBookData = async () => {
       setIsLoading(true)
-      
       try {
-        await new Promise(resolve => setTimeout(resolve, 1000))
-        
-        const mockBook: BookDetail = {
-          id: parseInt(params.id),
-          title: "Clean Code: A Handbook of Agile Software Craftsmanship",
-          author: "Robert C. Martin",
-          price: 29.99,
-          originalPrice: 39.99,
-          rating: 4.8,
-          reviews: 1234,
-          category: "Programação",
-          cover: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=600&h=900&fit=crop",
-          description: "Este livro é um guia completo para escrever código limpo, manutenível e eficiente. Robert C. Martin compartilha anos de experiência em desenvolvimento de software, apresentando princípios fundamentais e técnicas práticas que todo programador deveria conhecer. Aprenda a transformar código confuso em código claro, a criar funções e classes bem estruturadas, e a aplicar as melhores práticas de desenvolvimento ágil.",
-          sales: 2500,
-          readingAge: "18+ anos",
-          printLength: 464,
-          language: "Português",
-          publisher: "Pearson Education",
-          publicationDate: "2008-08-01",
-          isbn: "978-0132350884"
-        }
+        const bookData = await getBookDetail(bookId)
+        setBook(bookData)
 
-        const mockComments: Comment[] = [
-          {
-            id: 'comment-1',
-            userId: 'user-1',
-            userAvatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
-            userName: 'Ana Carolina',
-            rating: 5,
-            comment: 'Livro excepcional! Mudou completamente minha forma de programar. As técnicas apresentadas são práticas e aplicáveis no dia a dia.',
-            createdAt: new Date(Date.now() - 86400000),
-            helpfulCount: 15,
-            verifiedPurchase: true
-          },
-          {
-            id: 'comment-2',
-            userId: 'user-2',
-            userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
-            userName: 'Carlos Eduardo',
-            rating: 4,
-            comment: 'Muito bom para quem está começando a se preocupar com qualidade de código. Alguns conceitos são um pouco avançados.',
-            createdAt: new Date(Date.now() - 172800000),
-            helpfulCount: 8,
-            verifiedPurchase: true
-          },
-          {
-            id: 'comment-3',
-            userId: 'user-3',
-            userAvatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
-            userName: 'Beatriz Santos',
-            rating: 5,
-            comment: 'Um clássico da programação! Deveria ser leitura obrigatória para todos os desenvolvedores.',
-            createdAt: new Date(Date.now() - 259200000),
-            helpfulCount: 22,
-            verifiedPurchase: true
+        const commentsData = await getBookComments(bookId)
+        setComments(commentsData.comments)
+        setRatingDistribution(commentsData.ratingDistribution)
+
+        const favoritesData = await getFavorites({})
+        setIsFavorite(favoritesData.items.some(fav => fav.bookId === bookData.id))
+
+        // Para livros gratuitos, não verificar o carrinho
+        if (bookData.price > 0) {
+          const cartItems = await getCartItems()
+          const cartItem = cartItems.find((item: { bookId: number }) => item.bookId === bookData.id)
+          setIsInCart(!!cartItem)
+          if (cartItem) {
+            setCartItemId(cartItem.id)
           }
-        ]
-
-        const mockRatingDistribution: RatingDistribution = {
-          5: 789,
-          4: 312,
-          3: 98,
-          2: 25,
-          1: 10
         }
-
-        setBook(mockBook)
-        setComments(mockComments)
-        setRatingDistribution(mockRatingDistribution)
-        setIsFavorite(false)
-        setIsInCart(false)
       } catch (error) {
         console.error('Erro ao carregar dados do livro:', error)
       } finally {
         setIsLoading(false)
       }
     }
-
     loadBookData()
-  }, [params.id])
+  }, [bookId])
 
-  const handleToggleFavorite = (bookId: number) => {
-    setIsFavorite(prev => !prev)
-    console.log('Toggle favorite:', bookId)
+  const handleToggleFavorite = async (bookId: number) => {
+    try {
+      if (isFavorite) {
+        await removeFromFavorites({ bookId })
+        setIsFavorite(false)
+      } else {
+        await addToFavorites({ bookId })
+        setIsFavorite(true)
+      }
+    } catch (error) {
+      console.error('Erro ao atualizar favorito:', error)
+    }
   }
 
-  const handleAddToCart = (bookId: number) => {
-    setIsInCart(true)
-    console.log('Add to cart:', bookId)
+  const handleAddToCart = async (bookId: number) => {
+    try {
+      if (isFreeBook) {
+        // Para livros gratuitos, não adicionar ao carrinho
+        console.log('Livro gratuito - não adicionar ao carrinho')
+        return
+      }
+      
+      const cartItem = await addToCart({ bookId, quantity: 1 })
+      setIsInCart(true)
+      setCartItemId(cartItem.id)
+    } catch (error) {
+      console.error('Erro ao adicionar ao carrinho:', error)
+    }
   }
 
-  const handleRemoveFromCart = (bookId: number) => {
-    setIsInCart(false)
-    console.log('Remove from cart:', bookId)
+  const handleRemoveFromCart = async (bookId: number) => {
+    try {
+      if (cartItemId) {
+        await removeFromCart(cartItemId)
+        setIsInCart(false)
+        setCartItemId(null)
+      }
+    } catch (error) {
+      console.error('Erro ao remover do carrinho:', error)
+    }
   }
 
   const handlePurchase = (bookId: number) => {
-    console.log('Purchase:', bookId)
-    router.push(`/checkout/payment?item=${bookId}&quantity=1`)
+    if (isFreeBook) {
+      // Para livros gratuitos, iniciar download
+      handleDownload(bookId)
+    } else {
+      // Para livros pagos, ir para checkout
+      console.log('Purchase:', bookId)
+      router.push(`/checkout/payment?item=${bookId}&quantity=1`)
+    }
+  }
+
+  const handleDownload = (bookId: number) => {
+    console.log('Baixando livro gratuito:', bookId)
+    // Implementar lógica de download
+    // Exemplo: window.open(`/api/books/${bookId}/download`)
+    
+    // Mostrar notificação de sucesso
+    alert('Download iniciado!')
   }
 
   const handleEditComment = async (commentId: string, newText: string, newRating: number) => {
@@ -192,14 +194,14 @@ export default function BookPage({ params }: BookPageProps) {
 
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
           <div className="xl:col-span-3 space-y-8">
-            <BookDetails book={book} />
-            
-            <BookRating 
-              rating={book.rating} 
+            <BookDetails book={book} isFreeBook={isFreeBook} />
+
+            <BookRating
+              rating={book.rating}
               reviews={book.reviews}
               ratingDistribution={ratingDistribution}
             />
-            
+
             <BookComments
               bookId={book.id}
               initialComments={comments}
@@ -218,6 +220,7 @@ export default function BookPage({ params }: BookPageProps) {
               originalPrice={book.originalPrice}
               isFavorite={isFavorite}
               isInCart={isInCart}
+              isFreeBook={isFreeBook}
               onToggleFavorite={handleToggleFavorite}
               onAddToCart={handleAddToCart}
               onRemoveFromCart={handleRemoveFromCart}

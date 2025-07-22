@@ -15,6 +15,7 @@ export interface BookDetailsProps {
   onToggleFavorite: (bookId: number) => void
   onAddToCart: (bookId: number) => void
   onPurchase: (bookId: number) => void
+  isFreeBook?: boolean
 }
 
 export interface BookRatingProps {
@@ -36,6 +37,7 @@ export interface BookActionsProps {
   price: number
   originalPrice: number | null
   isFavorite: boolean
+  isFreeBook?: boolean 
   isInCart?: boolean
   onToggleFavorite: (bookId: number) => void
   onAddToCart: (bookId: number) => void
