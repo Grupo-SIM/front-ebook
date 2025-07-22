@@ -83,7 +83,7 @@ export default function Header({
 
     const handleLogout = () => {
         logout()
-        router.push('/auth/login')
+        router.push('/dashboard')
     }
 
     return (

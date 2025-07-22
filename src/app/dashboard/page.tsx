@@ -61,7 +61,6 @@ export default function Dashboard() {
     }
   }, [isAuthenticated, authLoading])
 
-  // ✅ Carregar livros apenas uma vez, sem dependência dos filtros
   useEffect(() => {
     async function fetchBooks() {
       try {
@@ -69,12 +68,13 @@ export default function Dashboard() {
         const [paidBooksResponse, freeBooksResponse] = await Promise.all([
           getPaidBooks({
             page: 1,
-            limit: 200, // ✅ Aumentar limite para buscar mais livros de uma vez
-            // ✅ Remover filtros da API - fazer tudo localmente
+            limit: 50,
+            categoryId: selectedCategory !== 'all' ? undefined : undefined,
+            sortOption: sortBy === 'default' ? undefined : sortBy as any
           }),
           getFreeBooks({
             page: 1,
-            limit: 50 // ✅ Aumentar limite para livros gratuitos
+            limit: 8
           })
         ])
         
@@ -116,7 +116,7 @@ export default function Dashboard() {
     if (!authLoading) {
       fetchBooks()
     }
-  }, [authLoading]) // ✅ Apenas authLoading como dependência
+  }, [selectedCategory, sortBy, authLoading])
 
   const handleBookClick = (bookId: number) => {
     router.push(`/book/${bookId}`)
@@ -230,7 +230,6 @@ export default function Dashboard() {
 
   const categories = ['all', ...Array.from(new Set(books.map(book => book.category)))]
 
-  // ✅ Filtragem e ordenação completamente local
   const filteredAndSortedBooks = books
     .filter(book => {
       const matchesSearch = book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -240,22 +239,6 @@ export default function Dashboard() {
       const matchesCategory = selectedCategory === 'all' || book.category === selectedCategory
       
       return matchesSearch && matchesCategory
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'bestsellers':
-          return (b.sales || 0) - (a.sales || 0)
-        case 'toprated':
-          return b.rating - a.rating
-        case 'price-low':
-          return a.price - b.price
-        case 'price-high':
-          return b.price - a.price
-        case 'title':
-          return a.title.localeCompare(b.title)
-        default:
-          return 0 // Manter ordem original
-      }
     })
 
   const filteredFreeBooks = freeBooks
@@ -312,7 +295,7 @@ export default function Dashboard() {
         onMarkAllNotificationsAsRead={markAllNotificationsAsRead}
         onClearAllNotifications={clearAllNotifications}
         onFavoritesUpdate={handleFavoritesUpdate}
-        onFavoritesAuthRequired={handleFavoritesAuthRequired}
+        onFavoritesAuthRequired={handleFavoritesAuthRequired} // <- Nova prop
       />
 
       <main className="container mx-auto px-6 py-8 space-y-12">
