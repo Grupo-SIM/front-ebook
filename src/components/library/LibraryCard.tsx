@@ -37,6 +37,10 @@ export default function LibraryCard({
         }
     }
 
+    // Lógica: price é o preço cheio, originalPrice é o preço com desconto (se menor que price)
+    const hasDiscount = typeof item.book.originalPrice === 'number' && item.book.originalPrice < item.book.price;
+    const originalPrice = hasDiscount ? item.book.originalPrice! : null;
+
     return (
         <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden p-0 border-0 h-full flex flex-col">
             <div className="relative">
@@ -99,6 +103,22 @@ export default function LibraryCard({
                     </div>
 
                     <div className="flex items-center justify-between pt-2 mt-auto">
+                        <div className="flex flex-col flex-1 mr-2">
+                            {typeof item.book.originalPrice === 'number' ? (
+                                <>
+                                    <span className="text-xl font-bold text-primary">
+                                        R$ {item.book.originalPrice.toFixed(2)}
+                                    </span>
+                                    <span className="text-sm text-muted-foreground line-through">
+                                        R$ {item.book.price.toFixed(2)}
+                                    </span>
+                                </>
+                            ) : (
+                                <span className="text-xl font-bold text-primary">
+                                    R$ {item.book.price.toFixed(2)}
+                                </span>
+                            )}
+                        </div>
                         <Button
                             variant="outline"
                             size="sm"
@@ -108,7 +128,6 @@ export default function LibraryCard({
                             <BookOpen className="h-4 w-4 mr-2" />
                             Ler
                         </Button>
-
                         <Button
                             variant="ghost"
                             size="sm"

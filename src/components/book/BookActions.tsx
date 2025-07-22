@@ -42,6 +42,9 @@ export default function BookActions({
   // Dupla verificação: se price é 0/null/undefined, é gratuito
   const isActuallyFree = isFreeBook || price === 0 || price === null || price === undefined
 
+  // Lógica: se existir originalPrice, ele é o preço principal e price fica riscado
+  const hasDiscount = typeof originalPrice === 'number';
+
   const discount = originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0
 
   const handleToggleCart = () => {
@@ -197,7 +200,18 @@ export default function BookActions({
           {!isActuallyFree && (
             <div className="text-center space-y-2">
               <div className="flex items-center justify-center space-x-3">
-                <span className="text-3xl font-bold">R$ {price.toFixed(2)}</span>
+                {hasDiscount ? (
+                  <>
+                    <span className="text-3xl font-bold">R$ {originalPrice.toFixed(2)}</span>
+                    <div className="text-center">
+                      <span className="text-lg text-muted-foreground line-through block">
+                        R$ {price.toFixed(2)}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <span className="text-3xl font-bold">R$ {price.toFixed(2)}</span>
+                )}
                 {originalPrice && originalPrice > price && (
                   <div className="text-center">
                     <span className="text-lg text-muted-foreground line-through block">

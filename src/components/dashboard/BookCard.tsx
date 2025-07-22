@@ -26,7 +26,7 @@ export default function BookCard({
   const handleToggleFavorite = async (e: React.MouseEvent) => {
     e.stopPropagation()
     setFavoriteLoading(true)
-    
+
     try {
       // Usar a função do pai que já tem toda a lógica de auth
       await onToggleFavorite(book.id, e)
@@ -76,11 +76,10 @@ export default function BookCard({
             <Button
               variant="ghost"
               size="icon"
-              className={`h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white ${
-                isFavorite
+              className={`h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white ${isFavorite
                   ? 'text-red-500 hover:text-red-600'
                   : 'text-gray-600 hover:text-red-500'
-              }`}
+                }`}
               onClick={handleToggleFavorite}
               disabled={favoriteLoading}
               title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
@@ -140,12 +139,18 @@ export default function BookCard({
             {/* Preço - só mostrar se não for gratuito */}
             {!isFreeBook ? (
               <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2">
-                <span className="text-sm sm:text-lg font-bold">
-                  R$ {book.price.toFixed(2)}
-                </span>
-                {book.originalPrice && (
-                  <span className="text-xs sm:text-sm text-muted-foreground line-through">
-                    R$ {book.originalPrice.toFixed(2)}
+                {typeof book.originalPrice === 'number' ? (
+                  <>
+                    <span className="text-sm sm:text-lg font-bold">
+                      R$ {book.originalPrice.toFixed(2)}
+                    </span>
+                    <span className="text-xs sm:text-sm text-muted-foreground line-through">
+                      R$ {book.price.toFixed(2)}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-sm sm:text-lg font-bold">
+                    R$ {book.price.toFixed(2)}
                   </span>
                 )}
               </div>
@@ -161,11 +166,10 @@ export default function BookCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className={`h-6 w-6 ${
-                  isFavorite
+                className={`h-6 w-6 ${isFavorite
                     ? 'text-red-500 hover:text-red-600'
                     : 'text-gray-600 hover:text-red-500'
-                }`}
+                  }`}
                 onClick={handleToggleFavorite}
                 disabled={favoriteLoading}
               >
