@@ -4,45 +4,52 @@ import { Button } from '@/components/ui/Button'
 import type { LoadMoreCommentsProps, Comment } from '@/types/book/comments.types'
 
 export default function LoadMoreComments({
+  bookId,
+  nextPageToken,
   onLoadMore
 }: LoadMoreCommentsProps) {
   const [isLoading, setIsLoading] = useState(false)
 
   const handleLoadMore = async () => {
     setIsLoading(true)
-    
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000))
-      
-      const mockNewComments: Comment[] = [
+      // Fazer chamada real à API
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/books/${bookId}/reviews?page=${nextPageToken}&limit=10`,
         {
-          id: `comment-${Date.now()}`,
-          userId: 'user-123',
-          userAvatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
-          userName: 'Maria Silva',
-          rating: 4,
-          comment: 'Livro muito interessante! Recomendo para quem quer aprender mais sobre o assunto.',
-          createdAt: new Date(Date.now() - 86400000),
-          helpfulCount: 2,
-          verifiedPurchase: true
-        },
-        {
-          id: `comment-${Date.now() + 1}`,
-          userId: 'user-456',
-          userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
-          userName: 'João Santos',
-          rating: 5,
-          comment: 'Excelente! Superou minhas expectativas.',
-          createdAt: new Date(Date.now() - 172800000),
-          helpfulCount: 5,
-          verifiedPurchase: true
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
         }
-      ]
+      )
 
-      const hasMoreComments = Math.random() > 0.5
-      const nextToken = hasMoreComments ? `token-${Date.now()}` : undefined
+      if (!response.ok) {
+        throw new Error('Erro ao carregar comentários')
+      }
 
-      onLoadMore(mockNewComments, nextToken)
+      const data = await response.json()
+      
+      // Mapear os dados da API para o formato esperado
+      const newComments: Comment[] = (data.reviews || []).map((review: any) => ({
+        id: review.id.toString(),
+        userId: review.userId,
+        userName: review.userName,
+        userAvatar: review.userAvatar || '/default-avatar.png',
+        rating: review.rating,
+        comment: review.comment,
+        createdAt: new Date(review.createdAt),
+        helpfulCount: review.helpfulCount ?? 0,
+        verifiedPurchase: true, // Todos os reviews são de compra verificada
+        isEdited: review.isEdited ?? false
+      }))
+
+      // Determinar se há mais páginas baseado na resposta da API
+      const hasMore = data.totalPages > data.page
+      const nextToken = hasMore ? (data.page + 1).toString() : undefined
+
+      onLoadMore(newComments, nextToken)
+
     } catch (error) {
       console.error('Erro ao carregar mais comentários:', error)
     } finally {

@@ -1,11 +1,12 @@
 'use client'
 import { useState } from 'react'
-import { Star, ShieldCheck, Edit3, Trash2, Check, X } from 'lucide-react'
+import { Star, ShieldCheck, Edit3, Check, X } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Textarea'
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/AlertDialog'
+import { editBookReview } from '@/api/books/edit-review'
+import { deleteBookReview } from '@/api/books/delete-review'
 import type { CommentItemProps } from '@/types/book/comments.types'
 
 export default function CommentItem({ 
@@ -55,10 +56,17 @@ export default function CommentItem({
 
     setIsLoading(true)
     try {
+      await editBookReview({
+        reviewId: comment.id,
+        rating: editRating,
+        comment: editText.trim(),
+      })
+
       await onEdit(comment.id, editText.trim(), editRating)
       setIsEditing(false)
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao editar comentário:', error)
+      alert(error.message || 'Erro ao editar avaliação')
     } finally {
       setIsLoading(false)
     }
@@ -75,16 +83,18 @@ export default function CommentItem({
 
     setIsLoading(true)
     try {
+      await deleteBookReview(comment.id)
       await onDelete(comment.id)
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao excluir comentário:', error)
+      alert(error.message || 'Erro ao excluir avaliação')
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="border-b border-border last:border-0 pb-6 last:pb-0">
+    <div className="group border-b border-border last:border-0 pb-6 last:pb-0 hover:bg-muted/20 transition-colors duration-200 rounded-lg p-2 -m-2">
       <div className="flex items-start space-x-4">
         <Avatar className="h-10 w-10">
           <AvatarImage src={comment.userAvatar} alt={comment.userName} />
@@ -108,25 +118,28 @@ export default function CommentItem({
               )}
             </div>
 
+            {/* ✅ Botões que aparecem no hover - apenas para o dono */}
             {isOwner && !isEditing && (
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                 <Button
                   variant="ghost"
                   size="icon"
                   className="cursor-pointer h-8 w-8 text-muted-foreground hover:text-foreground"
                   onClick={() => setIsEditing(true)}
                   disabled={isLoading}
+                  title="Editar comentário"
                 >
                   <Edit3 className="h-3 w-3" />
                 </Button>
 
-                <AlertDialog>
+                {/* <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon"
                       className="cursor-pointer h-8 w-8 text-muted-foreground hover:text-destructive"
                       disabled={isLoading}
+                      title="Excluir comentário"
                     >
                       <Trash2 className="h-3 w-3" />
                     </Button>
@@ -148,7 +161,7 @@ export default function CommentItem({
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
-                </AlertDialog>
+                </AlertDialog> */}
               </div>
             )}
           </div>

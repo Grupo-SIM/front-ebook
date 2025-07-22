@@ -20,7 +20,6 @@ export default function FreeBookCard({
   isFavorite,
   onBookClick,
   onToggleFavorite,
-  onDownload
 }: FreeBookCardProps) {
   const categoryStyle = getCategoryStyle(book.category)
   const [favoriteLoading, setFavoriteLoading] = useState(false)
@@ -149,7 +148,7 @@ export default function FreeBookCard({
             <Button
               variant="default"
               size="sm"
-              onClick={() => onDownload(book.id)}
+              onClick={handleDownload}
               className="cursor-pointer h-8 px-3 bg-green-600 hover:bg-green-700"
             >
               <Download className="h-3 w-3" />

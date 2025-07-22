@@ -1,94 +1,242 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { Document, Page, pdfjs } from 'react-pdf'
-import type { BookContent, ReaderSettings } from '@/types/reader/reader.types'
+import type { PDFDocumentProxy } from 'pdfjs-dist'
+import 'react-pdf/dist/esm/Page/AnnotationLayer.css'
+import 'react-pdf/dist/esm/Page/TextLayer.css'
 
-// Configurar worker do PDF.js
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.js',
-  import.meta.url,
-).toString()
+if (typeof window !== 'undefined' && !pdfjs.GlobalWorkerOptions.workerSrc) {
+    pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.js`
+}
 
 interface PdfReaderProps {
-  book: BookContent
-  settings: ReaderSettings
-  currentPage: number
-  onPageChange: (page: number) => void
-  onLoadSuccess: (numPages: number) => void
+    book: {
+        id: number
+        title: string
+        author: string
+        cover: string
+        fileUrl: string
+        fileType: 'pdf' | 'epub'
+    }
+    currentPage: number
+    onPageChange: (page: number) => void
+    onLoadSuccess: (totalPages: number) => void
 }
 
 export default function PdfReader({
-  book,
-  settings,
-  currentPage,
-  onLoadSuccess
+    book,
+    currentPage,
+    onPageChange,
+    onLoadSuccess
 }: PdfReaderProps) {
-  const [numPages, setNumPages] = useState<number>(0)
-  const [pageWidth, setPageWidth] = useState<number>(600)
+    const [pageWidth, setPageWidth] = useState<number>(600)
+    const [numPages, setNumPages] = useState<number>(0)
+    const [isDocumentLoading, setIsDocumentLoading] = useState(true)
+    const [error, setError] = useState<string | null>(null)
+    const [scale, setScale] = useState<number>(1.0)
+    const [documentLoaded, setDocumentLoaded] = useState(false)
+    
+    const containerRef = useRef<HTMLDivElement>(null)
+    const documentRef = useRef<PDFDocumentProxy | null>(null)
 
-  useEffect(() => {
-    const updatePageWidth = () => {
-      const container = document.getElementById('pdf-container')
-      if (container) {
-        setPageWidth(container.clientWidth - settings.margin * 2)
-      }
+    const calculatePageWidth = useCallback(() => {
+        if (containerRef.current) {
+            const containerWidth = containerRef.current.clientWidth
+            const margin = 80 // Mais margem para centralizar
+            const availableWidth = containerWidth - margin
+            setPageWidth(Math.max(300, Math.min(availableWidth * scale, 1000)))
+        }
+    }, [scale])
+
+    useEffect(() => {
+        calculatePageWidth()
+    }, [calculatePageWidth])
+
+    useEffect(() => {
+        const handleResize = () => calculatePageWidth()
+        window.addEventListener('resize', handleResize)
+        return () => window.removeEventListener('resize', handleResize)
+    }, [calculatePageWidth])
+
+    // Zoom com Ctrl+scroll
+    useEffect(() => {
+        const handleWheel = (e: WheelEvent) => {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault()
+                const delta = e.deltaY > 0 ? -0.1 : 0.1
+                setScale(prevScale => Math.max(0.5, Math.min(3.0, prevScale + delta)))
+            }
+        }
+
+        const container = containerRef.current
+        if (container) {
+            container.addEventListener('wheel', handleWheel, { passive: false })
+            return () => container.removeEventListener('wheel', handleWheel)
+        }
+    }, [])
+
+    const onDocumentLoadSuccess = useCallback((pdf: PDFDocumentProxy) => {
+        console.log('PDF carregado com sucesso:', pdf.numPages, 'páginas')
+        
+        try {
+            if (documentRef.current && documentRef.current !== pdf) {
+                documentRef.current.destroy()
+            }
+            
+            documentRef.current = pdf
+            setNumPages(pdf.numPages)
+            setDocumentLoaded(true)
+            setIsDocumentLoading(false)
+            setError(null)
+            onLoadSuccess(pdf.numPages)
+            
+        } catch (err) {
+            console.error('Erro ao processar PDF carregado:', err)
+            setError('Erro ao processar o documento PDF')
+            setIsDocumentLoading(false)
+        }
+    }, [onLoadSuccess])
+
+    const onDocumentLoadError = useCallback((error: Error) => {
+        console.error('Erro ao carregar PDF:', error)
+        setError(`Erro ao carregar PDF: ${error.message}`)
+        setIsDocumentLoading(false)
+        setDocumentLoaded(false)
+    }, [])
+
+    useEffect(() => {
+        return () => {
+            if (documentRef.current) {
+                try {
+                    documentRef.current.destroy()
+                } catch (err) {
+                    console.warn('Erro ao destruir documento PDF:', err)
+                }
+                documentRef.current = null
+            }
+        }
+    }, [])
+
+    useEffect(() => {
+        if (book?.fileUrl) {
+            setDocumentLoaded(false)
+            setIsDocumentLoading(true)
+            setError(null)
+            setNumPages(0)
+        }
+    }, [book?.fileUrl])
+
+    if (!book?.fileUrl) {
+        return (
+            <div className="flex items-center justify-center h-full bg-gray-900">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-300 mx-auto mb-4"></div>
+                    <p className="text-gray-300">Carregando arquivo PDF...</p>
+                </div>
+            </div>
+        )
     }
 
-    updatePageWidth()
-    window.addEventListener('resize', updatePageWidth)
-    return () => window.removeEventListener('resize', updatePageWidth)
-  }, [settings.margin])
-
-  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
-    setNumPages(numPages)
-    onLoadSuccess(numPages)
-  }
-
-  const getBackgroundColor = () => {
-    switch (settings.theme) {
-      case 'dark': return '#1a1a1a'
-      case 'sepia': return '#f4f1ea'
-      default: return '#ffffff'
+    if (error) {
+        return (
+            <div className="flex items-center justify-center h-full bg-gray-900">
+                <div className="text-center max-w-md">
+                    <p className="text-red-400 mb-4">{error}</p>
+                    <button 
+                        onClick={() => {
+                            setError(null)
+                            setIsDocumentLoading(true)
+                            setDocumentLoaded(false)
+                        }}
+                        className="px-4 py-2 bg-gray-700 text-gray-200 rounded hover:bg-gray-600"
+                    >
+                        Tentar novamente
+                    </button>
+                </div>
+            </div>
+        )
     }
-  }
 
-  return (
-    <div 
-      id="pdf-container"
-      className="w-full h-full overflow-auto"
-      style={{ 
-        backgroundColor: getBackgroundColor(),
-        padding: `${settings.margin}px`
-      }}
-    >
-      <div className="flex justify-center">
-        <Document
-          file={book.fileUrl}
-          onLoadSuccess={onDocumentLoadSuccess}
-          loading={
-            <div className="flex items-center justify-center h-64">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-            </div>
-          }
-          error={
-            <div className="flex items-center justify-center h-64 text-red-500">
-              Erro ao carregar PDF
-            </div>
-          }
-          options={{
-            cMapUrl: 'https://unpkg.com/pdfjs-dist@3.11.174/cmaps/',
-            standardFontDataUrl: 'https://unpkg.com/pdfjs-dist@3.11.174/standard_fonts/',
-          }}
+    return (
+        <div 
+            ref={containerRef}
+            className="h-full overflow-auto bg-gray-900"
+            style={{ 
+                userSelect: 'none'
+            }}
+            tabIndex={0}
         >
-          <Page
-            pageNumber={currentPage}
-            width={pageWidth}
-            renderTextLayer={false}
-            renderAnnotationLayer={false}
-          />
-        </Document>
-      </div>
-    </div>
-  )
+            {/* Centralizar o conteúdo */}
+            <div className="min-h-full flex items-center justify-center py-8">
+                <div className="flex flex-col items-center">
+                    {isDocumentLoading && (
+                        <div className="flex items-center justify-center py-8">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-300 mr-3"></div>
+                            <span className="text-gray-300">Carregando documento...</span>
+                        </div>
+                    )}
+
+                    <Document
+                        file={book.fileUrl}
+                        onLoadSuccess={onDocumentLoadSuccess}
+                        onLoadError={onDocumentLoadError}
+                        loading=""
+                        error=""
+                        noData=""
+                        options={{
+                            cMapUrl: `//unpkg.com/pdfjs-dist@${pdfjs.version}/cmaps/`,
+                            cMapPacked: true,
+                            standardFontDataUrl: `//unpkg.com/pdfjs-dist@${pdfjs.version}/standard_fonts/`,
+                            verbosity: 0,
+                            disableAutoFetch: false,
+                            disableStream: false,
+                            disableRange: false,
+                        }}
+                        className="w-full"
+                    >
+                        {documentLoaded && numPages > 0 && (
+                            <div className="relative">
+                                {/* BOTÕES DE ZOOM - TEMA DARK */}
+                                <div className="absolute top-4 right-4 z-10 flex items-center gap-1 bg-gray-800 rounded-lg shadow-lg p-2">
+                                    <button
+                                        onClick={() => setScale(prev => Math.max(0.5, prev - 0.1))}
+                                        className="w-8 h-8 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 disabled:opacity-50 text-sm font-medium"
+                                        disabled={scale <= 0.5}
+                                        title="Diminuir zoom"
+                                    >
+                                        -
+                                    </button>
+                                    <span className="text-xs text-gray-400 min-w-[40px] text-center font-mono">
+                                        {Math.round(scale * 100)}%
+                                    </span>
+                                    <button
+                                        onClick={() => setScale(prev => Math.min(3.0, prev + 0.1))}
+                                        className="w-8 h-8 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 disabled:opacity-50 text-sm font-medium"
+                                        disabled={scale >= 3.0}
+                                        title="Aumentar zoom"
+                                    >
+                                        +
+                                    </button>
+                                </div>
+
+                                <Page
+                                    key={`page_${currentPage}_${scale}_${book.id}`}
+                                    pageNumber={currentPage}
+                                    width={pageWidth}
+                                    scale={scale}
+                                    renderTextLayer={true}
+                                    renderAnnotationLayer={false}
+                                    loading=""
+                                    error=""
+                                    noData=""
+                                    className="shadow-2xl"
+                                    canvasBackground="white"
+                                />
+                            </div>
+                        )}
+                    </Document>
+                </div>
+            </div>
+        </div>
+    )
 }

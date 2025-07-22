@@ -1,31 +1,27 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, use } from 'react'
 import { useRouter } from 'next/navigation'
 import EpubReader from '@/components/reader/EpubReader'
 import PdfReader from '@/components/reader/PdfReader'
-import ReaderControls from '@/components/reader/ReaderControls'
-import type { BookContent, ReaderSettings, Bookmark } from '@/types/reader/reader.types'
+import type { BookContent, Bookmark } from '@/types/reader/reader.types'
+import type { BookDetail } from '@/types/book/book-detail.types'
+import { downloadBook, getBookDetail } from '@/api/books/books-details'
 
 interface ReaderPageProps {
-    params: {
+    params: Promise<{
         id: string
-    }
+    }>
 }
 
 export default function ReaderPage({ params }: ReaderPageProps) {
+    const resolvedParams = use(params)
     const [book, setBook] = useState<BookContent | null>(null)
     const [currentPage, setCurrentPage] = useState(1)
     const [totalPages, setTotalPages] = useState(0)
-    const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [bookmarks, setBookmarks] = useState<Bookmark[]>([])
     const [isLoading, setIsLoading] = useState(true)
-    const [settings, setSettings] = useState<ReaderSettings>({
-        fontSize: 16,
-        fontFamily: 'serif',
-        theme: 'light',
-        lineHeight: 1.6,
-        margin: 20
-    })
+    const [error, setError] = useState<string | null>(null)
     const router = useRouter()
 
     const handlePageChange = useCallback((page: number) => {
@@ -44,88 +40,178 @@ export default function ReaderPage({ params }: ReaderPageProps) {
         }
     }, [currentPage, totalPages])
 
-    const handleAddBookmark = useCallback((bookmark?: Bookmark) => {
-        const newBookmark = bookmark || {
-            id: Date.now().toString(),
-            page: currentPage,
-            createdAt: new Date()
-        }
-
-        setBookmarks(prev => [...prev, newBookmark])
-        console.log('Adicionando bookmark:', newBookmark)
-    }, [currentPage])
-
-    const handleGoToBookmark = useCallback((bookmark: Bookmark) => {
-        setCurrentPage(bookmark.page)
-    }, [])
-
-    const handleSettingsChange = useCallback((newSettings: ReaderSettings) => {
-        setSettings(newSettings)
-    }, [])
-
-    const handleToggleMenu = useCallback(() => {
-        setIsMenuOpen(!isMenuOpen)
-    }, [isMenuOpen])
-
     const handleGoToPage = useCallback((pageNumber: number) => {
         setCurrentPage(pageNumber)
     }, [])
 
-    useEffect(() => {
-        const loadBook = async () => {
-            setIsLoading(true)
+    const getFileType = (filename: string, mimeType?: string): 'epub' | 'pdf' => {
+        if (mimeType) {
+            if (mimeType.includes('pdf')) return 'pdf'
+            if (mimeType.includes('epub')) return 'epub'
+        }
+        
+        const extension = filename.split('.').pop()?.toLowerCase()
+        return extension === 'pdf' ? 'pdf' : 'epub'
+    }
 
-            try {
-                await new Promise(resolve => setTimeout(resolve, 1000))
+    const mapBookDetailToBookContent = async (bookDetail: BookDetail): Promise<BookContent> => {
+        console.log('Processando livro:', bookDetail)
+        
+        try {
+            const blob = await downloadBook(bookDetail.id)
+            
+            if (!blob || blob.size === 0) {
+                throw new Error('Arquivo vazio ou inválido')
+            }
 
-                const mockBook: BookContent = {
-                    id: parseInt(params.id),
-                    title: "Clean Code: A Handbook of Agile Software Craftsmanship",
-                    author: "Robert C. Martin",
-                    cover: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=300&h=450&fit=crop",
-                    fileUrl: "/sample-book.epub",
-                    fileType: 'epub',
+            const fileUrl = URL.createObjectURL(blob)
+            const fileType = getFileType(bookDetail.title, blob.type)
+
+            return {
+                id: bookDetail.id,
+                title: bookDetail.title,
+                author: bookDetail.author,
+                cover: bookDetail.cover,
+                fileUrl,
+                fileType,
+                lastReadPage: 1,
+                bookmarks: []
+            }
+
+        } catch (error) {
+            console.error('Erro ao baixar arquivo:', error)
+            
+            const directUrl = (bookDetail as any).fileUrl || (bookDetail as any).downloadUrl || (bookDetail as any).url
+            
+            if (directUrl) {
+                console.log('Usando URL direta:', directUrl)
+                const fileType = getFileType(bookDetail.title)
+                
+                return {
+                    id: bookDetail.id,
+                    title: bookDetail.title,
+                    author: bookDetail.author,
+                    cover: bookDetail.cover,
+                    fileUrl: directUrl,
+                    fileType,
                     lastReadPage: 1,
                     bookmarks: []
                 }
+            }
 
-                setBook(mockBook)
-                setCurrentPage(mockBook.lastReadPage)
-                setBookmarks(mockBook.bookmarks)
+            throw new Error(
+                error instanceof Error 
+                    ? `Não foi possível acessar o arquivo: ${error.message}`
+                    : 'Não foi possível acessar o arquivo do livro'
+            )
+        }
+    }
 
-                const savedSettings = localStorage.getItem('readerSettings')
-                if (savedSettings) {
-                    setSettings(JSON.parse(savedSettings))
+    useEffect(() => {
+        const loadBook = async () => {
+            setIsLoading(true)
+            setError(null)
+
+            try {
+                console.log('Carregando livro ID:', resolvedParams.id)
+                
+                const bookDetail = await getBookDetail(resolvedParams.id)
+                console.log('Detalhes do livro obtidos:', bookDetail)
+                
+                const bookContent = await mapBookDetailToBookContent(bookDetail)
+                console.log('BookContent criado:', bookContent)
+                
+                if (!bookContent.fileUrl) {
+                    throw new Error('Nenhum arquivo encontrado para este livro')
                 }
-            } catch (error) {
+                
+                setBook(bookContent)
+                
+                const savedProgress = localStorage.getItem(`book-progress-${resolvedParams.id}`)
+                if (savedProgress) {
+                    const progress = JSON.parse(savedProgress)
+                    setCurrentPage(progress.currentPage || 1)
+                }
+
+                // Carregar bookmarks salvos se existirem
+                const savedBookmarks = localStorage.getItem(`book-bookmarks-${resolvedParams.id}`)
+                if (savedBookmarks) {
+                    setBookmarks(JSON.parse(savedBookmarks))
+                }
+
+            } catch (error: any) {
                 console.error('Erro ao carregar livro:', error)
+                setError(error.message || 'Erro ao carregar o livro')
             } finally {
                 setIsLoading(false)
             }
         }
 
         loadBook()
-    }, [params.id])
+    }, [resolvedParams.id])
 
-    useEffect(() => {
-        localStorage.setItem('readerSettings', JSON.stringify(settings))
-    }, [settings])
-
+    // Salvar progresso de leitura
     useEffect(() => {
         if (book && currentPage > 0) {
-            const saveProgress = async () => {
-                console.log('Salvando progresso:', { bookId: book.id, page: currentPage })
+            const saveProgress = () => {
+                const progress = {
+                    bookId: book.id,
+                    currentPage,
+                    totalPages,
+                    lastRead: new Date().toISOString()
+                }
+                
+                localStorage.setItem(`book-progress-${resolvedParams.id}`, JSON.stringify(progress))
+                console.log('Progresso salvo:', progress)
             }
 
             const timeoutId = setTimeout(saveProgress, 2000)
             return () => clearTimeout(timeoutId)
         }
-    }, [book, currentPage])
+    }, [book, currentPage, totalPages, resolvedParams.id])
+
+    // Limpeza de URLs de blob quando o componente for desmontado
+    useEffect(() => {
+        return () => {
+            if (book?.fileUrl && book.fileUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(book.fileUrl)
+            }
+        }
+    }, [book])
 
     if (isLoading) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                    <p className="text-muted-foreground">Carregando livro...</p>
+                    <p className="text-sm text-muted-foreground mt-2">Fazendo download do arquivo...</p>
+                </div>
+            </div>
+        )
+    }
+
+    if (error) {
+        return (
+            <div className="min-h-screen bg-background flex items-center justify-center">
+                <div className="text-center max-w-md">
+                    <h1 className="text-2xl font-bold mb-2">Erro ao carregar livro</h1>
+                    <p className="text-muted-foreground mb-4">{error}</p>
+                    <div className="flex gap-2 justify-center">
+                        <button 
+                            onClick={() => window.location.reload()}
+                            className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+                        >
+                            Tentar novamente
+                        </button>
+                        <button 
+                            onClick={() => router.back()}
+                            className="px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90"
+                        >
+                            Voltar
+                        </button>
+                    </div>
+                </div>
             </div>
         )
     }
@@ -136,7 +222,10 @@ export default function ReaderPage({ params }: ReaderPageProps) {
                 <div className="text-center">
                     <h1 className="text-2xl font-bold mb-2">Livro não encontrado</h1>
                     <p className="text-muted-foreground mb-4">O livro que você está tentando ler não existe.</p>
-                    <button onClick={() => router.back()}>
+                    <button 
+                        onClick={() => router.back()}
+                        className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+                    >
                         Voltar
                     </button>
                 </div>
@@ -144,40 +233,61 @@ export default function ReaderPage({ params }: ReaderPageProps) {
         )
     }
 
-    return (
-        <div className="min-h-screen bg-background">
-            <div className="relative w-full h-screen">
-                {book.fileType === 'epub' ? (
-                    <EpubReader
-                        book={book}
-                        settings={settings}
-                        onPageChange={handlePageChange}
-                        onAddBookmark={handleAddBookmark}
-                    />
-                ) : (
-                    <PdfReader
-                        book={book}
-                        settings={settings}
-                        currentPage={currentPage}
-                        onPageChange={handlePageChange}
-                        onLoadSuccess={setTotalPages}
-                    />
-                )}
+   return (
+    <div className="min-h-screen bg-gray-900">
+        <div className="relative w-full h-screen">
+            {book && book.fileUrl ? (
+                <>
+                    {book.fileType === 'epub' ? (
+                        <EpubReader
+                            book={book}
+                            onPageChange={handlePageChange}
+                        />
+                    ) : (
+                        <PdfReader
+                            book={book}
+                            currentPage={currentPage}
+                            onPageChange={handlePageChange}
+                            onLoadSuccess={setTotalPages}
+                        />
+                    )}
 
-                <ReaderControls
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={handleGoToPage}
-                    onPrevPage={handlePrevPage}
-                    onNextPage={handleNextPage}
-                    onToggleMenu={handleToggleMenu}
-                    settings={settings}
-                    onSettingsChange={handleSettingsChange}
-                    onAddBookmark={() => handleAddBookmark()}
-                    bookmarks={bookmarks}
-                    onGoToBookmark={handleGoToBookmark}
-                />
-            </div>
+                    {/* Controles minimalistas dark */}
+                    <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20">
+                        <div className="bg-gray-800/90 backdrop-blur-sm rounded-full shadow-lg px-4 py-2 flex items-center gap-3">
+                            <button
+                                onClick={handlePrevPage}
+                                disabled={currentPage <= 1}
+                                className="w-8 h-8 bg-gray-700 text-gray-300 rounded-full hover:bg-gray-600 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-sm font-medium"
+                                title="Página anterior"
+                            >
+                                ←
+                            </button>
+                            
+                            <span className="text-gray-300 text-sm font-mono min-w-[60px] text-center">
+                                {currentPage} / {totalPages}
+                            </span>
+                            
+                            <button
+                                onClick={handleNextPage}
+                                disabled={currentPage >= totalPages}
+                                className="w-8 h-8 bg-gray-700 text-gray-300 rounded-full hover:bg-gray-600 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-sm font-medium"
+                                title="Próxima página"
+                            >
+                                →
+                            </button>
+                        </div>
+                    </div>
+                </>
+            ) : (
+                <div className="flex items-center justify-center h-full bg-gray-900">
+                    <div className="text-center">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-300 mx-auto mb-4"></div>
+                        <p className="text-gray-300">Preparando arquivo para leitura...</p>
+                    </div>
+                </div>
+            )}
         </div>
-    )
+    </div>
+)
 }
