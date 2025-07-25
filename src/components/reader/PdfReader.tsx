@@ -26,7 +26,6 @@ interface PdfReaderProps {
 export default function PdfReader({
     book,
     currentPage,
-    onPageChange,
     onLoadSuccess
 }: PdfReaderProps) {
     const [pageWidth, setPageWidth] = useState<number>(600)

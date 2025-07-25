@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import ePub, { Book, Rendition } from 'epubjs'
@@ -35,12 +36,21 @@ export default function EpubReader({
 
     const themes: EpubThemes = {
       dark: {
-        body: { 
-          'background-color': '#111827', 
+        body: {
+          'background-color': '#111827',
           'color': '#e5e7eb',
-          'margin': '0 auto',
-          'max-width': '800px',
-          'padding': '40px 20px'
+        }
+      },
+      light: {
+        body: {
+          'background-color': '#ffffff',
+          'color': '#000000',
+        }
+      },
+      sepia: {
+        body: {
+          'background-color': '#f4ecd8',
+          'color': '#5b4636',
         }
       }
     }

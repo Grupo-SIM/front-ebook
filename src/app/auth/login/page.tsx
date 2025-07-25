@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/Input'
 import { Label } from '@/components/ui/Label'
 import type { LoginFormData } from '@/types/auth/auth.types'
 import { loginUser, type LoginInputDTO, type ApiError } from '@/api/auth/login'
-import { useAuth } from '@/app/contexts/AuthContext' // ✅ Adicionar useAuth
+import { useAuth } from '@/app/contexts/AuthContext'
 import Image from 'next/image'
 
 export default function Login() {
@@ -17,7 +17,7 @@ export default function Login() {
   const [error, setError] = useState<string>('')
   const [success, setSuccess] = useState<boolean>(false)
   const router = useRouter()
-  const { login } = useAuth() // ✅ Usar o login do contexto
+  const { login } = useAuth() 
 
   const {
     register,
@@ -32,27 +32,31 @@ export default function Login() {
   })
 
   const onSubmit: SubmitHandler<LoginFormData> = async (data: LoginFormData) => {
-    try {
-      setError('')
-      setSuccess(false)
+  try {
+    setError('')
+    setSuccess(false)
 
-      const loginData: LoginInputDTO = {
-        email: data.email,
-        password: data.password
-      }
+    const loginData: LoginInputDTO = {
+      email: data.email,
+      password: data.password
+    }
 
-      const result = await loginUser(loginData)
+    const result = await loginUser(loginData)
 
-      // ✅ Usar a função login do contexto em vez de salvar direto no localStorage
-      login(result.user, result.token)
+    const userWithName = {
+      ...result.user,
+      name: result.user.name || 'Usuário', 
+    }
 
-      setSuccess(true)
+    login(userWithName, result.token)
 
-      setTimeout(() => {
-        router.push('/')
-      }, 1500)
+    setSuccess(true)
 
-    } catch (error) {
+    setTimeout(() => {
+      router.push('/')
+    }, 1500)
+
+  } catch (error) {
       console.error('Erro completo no login:', error)
 
       let errorMessage = 'Erro ao fazer login. Tente novamente.'
@@ -99,11 +103,12 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
+  
       <div className="absolute top-10 left-16">
         <Image
-          src="/noBgWhite.png"
-          width={200}
-          height={200}
+          src="/logonewwhite.svg"
+          width={260}
+          height={260}
           alt="Logo da Empresa"
           className="h-8 w-auto"
         />

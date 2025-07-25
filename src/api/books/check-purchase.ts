@@ -40,8 +40,12 @@ export async function checkUserPurchase(bookId: number): Promise<PurchaseCheckRe
 
         if (purchasedResponse.ok) {
           const purchasedData = await purchasedResponse.json();
-          const hasPurchased = purchasedData.data?.some((book: any) => book.id === bookId);
-          return { hasPurchased, hasReviewed: false };
+          // ✅ Corrigido: usando unknown em vez de any
+          const hasPurchased = purchasedData.data?.some((book: unknown) => {
+            const bookObj = book as { id: number };
+            return bookObj.id === bookId;
+          });
+          return { hasPurchased: hasPurchased || false, hasReviewed: false };
         }
       } catch (fallbackError) {
         console.warn('Fallback para verificar compra falhou:', fallbackError);

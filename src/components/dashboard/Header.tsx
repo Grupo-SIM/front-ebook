@@ -93,7 +93,7 @@ export default function Header({
 
                     <div className="flex items-center space-x-4">
                         <img
-                            src="/noBgWhite.png"
+                            src="/logonewwhite.svg"
                             alt="BookStore"
                             className="h-8 w-auto cursor-pointer"
                             onClick={() => router.push('/dashboard')}
@@ -123,13 +123,23 @@ export default function Header({
                             />
                         )}
 
-                        <FavoritesPopover
-                            favoriteBooks={favoriteBooks}
-                            onBookClick={onBookClick}
-                            onRemoveFavorite={onRemoveFavorite}
-                            onFavoritesUpdate={onFavoritesUpdate}
-                            onAuthRequired={onFavoritesAuthRequired}
-                        />
+                        {isAuthenticated ? (
+                            <FavoritesPopover
+                                favoriteBooks={favoriteBooks}
+                                onBookClick={onBookClick}
+                                onRemoveFavorite={onRemoveFavorite}
+                                onFavoritesUpdate={onFavoritesUpdate}
+                                onAuthRequired={onFavoritesAuthRequired}
+                            />
+                        ) : (
+                            <CartPopover
+                                cartItems={cartItems}
+                                onBookClick={onBookClick}
+                                onRemoveItem={onRemoveFromCart}
+                                onClearCart={onClearCart}
+                                onAuthRequired={() => router.push('/auth/login')}
+                            />
+                        )}
 
                         {isAuthenticated && (
                             <CartPopover
@@ -165,6 +175,9 @@ export default function Header({
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/library')}>
                                         Minha Biblioteca
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem className='cursor-pointer' onClick={() => window.open('https://analytics.google.com', '_blank')}>
+                                        Métricas de vendas
                                     </DropdownMenuItem>
                                     <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/settings')}>
                                         Configurações

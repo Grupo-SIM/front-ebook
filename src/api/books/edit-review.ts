@@ -63,7 +63,9 @@ export async function editBookReview(data: EditReviewRequest): Promise<EditRevie
           const errorData = JSON.parse(responseText);
           errorMessage = errorData.message || errorMessage;
         }
-      } catch (parseError) {
+      } catch {
+        // ✅ Removido parseError não usado
+        console.log('⚠️ Erro ao fazer parse da resposta');
         errorMessage = `Erro HTTP ${response.status}`;
       }
 

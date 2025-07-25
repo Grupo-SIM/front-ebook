@@ -30,6 +30,7 @@ export interface CartPopoverProps {
   onBookClick: (bookId: number) => void
   onRemoveItem: (bookId: number) => void
   onClearCart: () => void
+  onAuthRequired?: () => void
 }
 
 export interface AddToCartAction {

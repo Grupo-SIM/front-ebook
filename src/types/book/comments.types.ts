@@ -33,3 +33,8 @@ export interface LoadMoreCommentsProps {
   nextPageToken: string
   onLoadMore: (comments: Comment[], nextToken?: string) => void
 }
+export interface CommentsResponse {
+  comments: Comment[]
+  totalCount: number
+  nextPageToken?: string
+}

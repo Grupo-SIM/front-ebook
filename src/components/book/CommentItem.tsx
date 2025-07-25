@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 import { useState } from 'react'
 import { Star, ShieldCheck, Edit3, Check, X } from 'lucide-react'
@@ -6,7 +7,6 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Textarea'
 import { editBookReview } from '@/api/books/edit-review'
-import { deleteBookReview } from '@/api/books/delete-review'
 import type { CommentItemProps } from '@/types/book/comments.types'
 
 export default function CommentItem({ 
@@ -14,7 +14,6 @@ export default function CommentItem({
   currentUserId, 
   bookId,
   onEdit, 
-  onDelete 
 }: CommentItemProps & { bookId: number }) {
   const [isEditing, setIsEditing] = useState(false)
   const [editText, setEditText] = useState(comment.comment)
@@ -57,9 +56,8 @@ export default function CommentItem({
 
     setIsLoading(true)
     try {
-      // ✅ Usar bookId em vez de reviewId
       await editBookReview({
-        bookId: bookId, // ✅ Passar bookId do livro
+        bookId: bookId,
         rating: editRating,
         comment: editText.trim(),
       })
@@ -78,21 +76,6 @@ export default function CommentItem({
     setEditText(comment.comment)
     setEditRating(comment.rating)
     setIsEditing(false)
-  }
-
-  const handleDelete = async () => {
-    if (!onDelete) return
-
-    setIsLoading(true)
-    try {
-      await deleteBookReview(comment.id)
-      await onDelete(comment.id)
-    } catch (error: any) {
-      console.error('Erro ao excluir comentário:', error)
-      alert(error.message || 'Erro ao excluir avaliação')
-    } finally {
-      setIsLoading(false)
-    }
   }
 
   return (
@@ -120,7 +103,6 @@ export default function CommentItem({
               )}
             </div>
 
-            {/* ✅ Botões que aparecem no hover - apenas para o dono */}
             {isOwner && !isEditing && (
               <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                 <Button

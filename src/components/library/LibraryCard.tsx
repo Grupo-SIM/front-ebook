@@ -8,7 +8,6 @@ import { downloadBook } from '@/api/books/books-details'
 export default function LibraryCard({
     item,
     onBookClick,
-    onDownload
 }: LibraryCardProps) {
     const categoryStyle = getCategoryStyle(item.book.category)
 
@@ -37,9 +36,6 @@ export default function LibraryCard({
         }
     }
 
-    // Lógica: price é o preço cheio, originalPrice é o preço com desconto (se menor que price)
-    const hasDiscount = typeof item.book.originalPrice === 'number' && item.book.originalPrice < item.book.price;
-    const originalPrice = hasDiscount ? item.book.originalPrice! : null;
 
     return (
         <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden p-0 border-0 h-full flex flex-col">

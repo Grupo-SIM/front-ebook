@@ -1,11 +1,9 @@
 import { Badge } from '@/components/ui/Badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Separator } from '@/components/ui/Separator'
-import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { BookDetailsProps } from '@/types/book/book-detail.types'
 
 export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetailsProps, 'book' | 'isFreeBook'>) {
-  const categoryStyle = getCategoryStyle(String(book.categoryId))
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('pt-BR', {

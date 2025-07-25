@@ -26,3 +26,14 @@ export interface CartSummaryProps {
   onProceed: () => void
   onCancel: () => void
 }
+
+// ✅ Adicione este tipo que está faltando:
+export type PaymentMethod = 'credit_card' | 'pix' | 'bank_transfer' | 'paypal'
+
+// Ou se quiser mais detalhado:
+export interface PaymentMethodOption {
+  value: PaymentMethod
+  label: string
+  icon?: string
+  description?: string
+}

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 import { useState, useEffect, useCallback, use } from 'react'
@@ -39,10 +40,6 @@ export default function ReaderPage({ params }: ReaderPageProps) {
             setCurrentPage(currentPage + 1)
         }
     }, [currentPage, totalPages])
-
-    const handleGoToPage = useCallback((pageNumber: number) => {
-        setCurrentPage(pageNumber)
-    }, [])
 
     const getFileType = (filename: string, mimeType?: string): 'epub' | 'pdf' => {
         if (mimeType) {

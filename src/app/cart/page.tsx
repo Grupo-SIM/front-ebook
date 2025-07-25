@@ -12,7 +12,6 @@ import { removeFromCart } from '@/api/cart/remove-from-cart'
 import { createOrder } from '@/api/orders/create-order'
 import { getOrderById } from '@/api/orders/get-order-by-id'
 
-
 export default function CartPage() {
   const [items, setItems] = useState<CheckoutItem[]>([])
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null)
@@ -91,20 +90,22 @@ export default function CartPage() {
     }
 
     try {
-      // Endereço mock (ajuste conforme necessário)
-      const mockAddress = {
-        name: 'Usuário',
-        street: 'Rua Exemplo, 123',
-        city: 'Cidade',
-        state: 'UF',
-        zipCode: '00000-000',
-        country: 'Brasil',
-        phone: '11999999999',
+      // Endereço temporário para desenvolvimento - em produção isso deve vir de um formulário
+      const defaultAddress = {
+        name: "Cliente Padrão",
+        street: "Rua Principal, 123",
+        city: "João Pessoa",
+        state: "PB",
+        zipCode: "58000-000",
+        country: "BR",
+        phone: "(83) 99999-9999"
       }
-
-      // Cria o pedido
+    
       const order = await createOrder({
         cartItemIds: [selectedItem.id],
+        paymentMethod: 'credit_card', // Método padrão - deve ser selecionado pelo usuário
+        shippingAddress: defaultAddress,
+        billingAddress: defaultAddress
       })
 
       // Busca o pedido pelo ID para garantir persistência
