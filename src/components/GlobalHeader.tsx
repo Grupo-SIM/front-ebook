@@ -154,8 +154,8 @@ export default function GlobalHeader() {
                                     <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/library')}>
                                         Minha Biblioteca
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem className='cursor-pointer' onClick={() => window.open('https://analytics.google.com', '_blank')}>
-                                        Métricas de vendas
+                                    <DropdownMenuItem className='cursor-pointer' onClick={() => window.open('https://admin.ebooksim.com/financeiro', '_blank')}>
+                                        Minhas vendas
                                     </DropdownMenuItem>
                                     <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/settings')}>
                                         Configurações
