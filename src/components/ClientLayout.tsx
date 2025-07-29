@@ -1,5 +1,7 @@
 'use client'
 import { AuthProvider } from '@/app/contexts/AuthContext'
+import GlobalHeader from './GlobalHeader'
+import Footer from './Footer'
 
 export default function ClientLayout({
   children,
@@ -8,7 +10,9 @@ export default function ClientLayout({
 }) {
   return (
     <AuthProvider>
+      <GlobalHeader />
       {children}
+      <Footer />
     </AuthProvider>
   )
 }

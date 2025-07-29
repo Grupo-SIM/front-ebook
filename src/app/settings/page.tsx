@@ -128,18 +128,6 @@ export default function SettingsPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-6 py-8">
-        <div className="mb-8">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.back()}
-            className="mb-4 cursor-pointer"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Voltar
-          </Button>
-        </div>
-
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center space-x-3 mb-8">
             <Settings className="h-8 w-8 text-primary" />

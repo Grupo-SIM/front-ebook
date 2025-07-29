@@ -235,7 +235,7 @@ export default function BookActions({
           {isActuallyFree && (
             <div className="text-center space-y-2">
               <div className="inline-flex items-center px-4 py-2 rounded-full text-lg font-semibold bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
-                📚 Livro Gratuito
+                📚 Ebook Gratuito
               </div>
               <p className="text-sm text-muted-foreground">
                 Download disponível imediatamente
@@ -308,7 +308,7 @@ export default function BookActions({
             <div className="space-y-2 text-sm text-muted-foreground">
               <div className="flex justify-between">
                 <span>📱 Formato:</span>
-                <span>eBook Digital</span>
+                <span>Ebook Digital</span>
               </div>
               <div className="flex justify-between">
                 <span>⚡ Entrega:</span>

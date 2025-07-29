@@ -156,17 +156,6 @@ export default function FavoritesPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center gap-4 mb-8">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => router.back()}
-            className="shrink-0 cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Button>
-        </div>
-
         <FavoritesHeader
           totalItems={filteredItems.length}
           sortBy={sortBy}
@@ -188,17 +177,17 @@ export default function FavoritesPage() {
           <Card className="p-12 text-center">
             <CardContent>
               <Heart className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              <h3 className="text-xl font-semibold text-white mb-2">
                 Nenhum favorito encontrado
               </h3>
-              <p className="text-gray-600 mb-6">
+              <p className="text-white mb-6">
                 {filterCategory !== 'all'
                   ? 'Não há livros favoritos nesta categoria.'
                   : 'Você ainda não adicionou nenhum livro aos favoritos.'}
               </p>
               <Button
                 onClick={() => router.push('/dashboard')}
-                className="gap-2"
+                className="gap-2 cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" />
                 Explorar Livros

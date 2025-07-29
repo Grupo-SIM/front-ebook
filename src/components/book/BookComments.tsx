@@ -203,7 +203,7 @@ export default function BookComments({
           <CardContent className="pt-6">
             <div className="text-center">
               <p className="text-muted-foreground">
-                Faça login para avaliar este livro
+                Faça login para avaliar este Ebook
               </p>
             </div>
           </CardContent>
@@ -215,7 +215,7 @@ export default function BookComments({
           <CardContent className="pt-6">
             <div className="text-center">
               <p className="text-muted-foreground">
-                Apenas usuários que compraram este livro podem avaliá-lo
+                Apenas usuários que compraram este Ebook podem avaliá-lo
               </p>
             </div>
           </CardContent>
@@ -253,7 +253,7 @@ export default function BookComments({
           ) : comments.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-muted-foreground">
-                Ainda não há comentários para este livro.
+                Ainda não há comentários para este Ebook.
               </p>
             </div>
           ) : (

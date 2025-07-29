@@ -78,7 +78,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
           <CardContent className="space-y-3">
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="font-medium">Idade de Leitura:</span>
+                <span className="font-medium">Faixa Etária:</span>
                 <p className="text-muted-foreground">{book.readingAge}</p>
               </div>
               <div>
@@ -96,10 +96,6 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
               <div>
                 <span className="font-medium">Data de Publicação:</span>
                 <p className="text-muted-foreground">{formatDate(book.publicationDate ?? '')}</p>
-              </div>
-              <div>
-                <span className="font-medium">ISBN:</span>
-                <p className="text-muted-foreground">{book.isbn}</p>
               </div>
               <div>
                 <span className="font-medium">Vendas:</span>

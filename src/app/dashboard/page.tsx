@@ -2,7 +2,7 @@
 "use client"
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import Header from '@/components/dashboard/Header'
+
 import BooksGrid from '@/components/dashboard/BooksGrid'
 import EmptyState from '@/components/dashboard/EmptyState'
 import FreeBooksSection from '@/components/dashboard/FreeBooksSection'
@@ -29,12 +29,12 @@ export default function Dashboard() {
   const [freeBooks, setFreeBooks] = useState<FreeBook[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [notifications, setNotifications] = useState<Notification[]>([])
-  
+
   // Estados para o modal de autenticação
   const [showAuthModal, setShowAuthModal] = useState(false)
   const [authAction, setAuthAction] = useState<'favorite' | 'add-to-cart' | 'purchase'>('favorite')
   const [selectedBookTitle, setSelectedBookTitle] = useState<string>('')
-  
+
   const router = useRouter()
   const { cartState, addToCart, updateCartQuantity, removeFromCart, clearCart } = useCart()
 
@@ -55,7 +55,7 @@ export default function Dashboard() {
         setFavoriteBooks([])
       }
     }
-    
+
     if (!authLoading) {
       loadFavorites()
     }
@@ -77,7 +77,7 @@ export default function Dashboard() {
             limit: 8
           })
         ])
-        
+
         setBooks(paidBooksResponse.data.map(book => ({
           id: book.id,
           title: book.title,
@@ -91,7 +91,7 @@ export default function Dashboard() {
           description: book.description,
           sales: book.sales
         })))
-        
+
         setFreeBooks(freeBooksResponse.data.map(book => ({
           id: book.id,
           title: book.title,
@@ -112,7 +112,7 @@ export default function Dashboard() {
         setIsLoading(false)
       }
     }
-    
+
     if (!authLoading) {
       fetchBooks()
     }
@@ -136,7 +136,7 @@ export default function Dashboard() {
   // Função para favoritos com verificação de auth
   const toggleFavorite = async (bookId: number, event: React.MouseEvent) => {
     event.stopPropagation()
-    
+
     if (!isAuthenticated) {
       const book = [...books, ...freeBooks].find(b => b.id === bookId)
       setSelectedBookTitle(book?.title || '')
@@ -144,10 +144,10 @@ export default function Dashboard() {
       setShowAuthModal(true)
       return
     }
-    
+
     try {
       const isFavorite = favoriteBooks.includes(bookId)
-      
+
       if (isFavorite) {
         await removeFromFavorites({ bookId })
         setFavoriteBooks(prev => prev.filter(id => id !== bookId))
@@ -235,9 +235,9 @@ export default function Dashboard() {
       const matchesSearch = book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         book.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
         book.category.toLowerCase().includes(searchTerm.toLowerCase())
-      
+
       const matchesCategory = selectedCategory === 'all' || book.category === selectedCategory
-      
+
       return matchesSearch && matchesCategory
     })
 
@@ -246,7 +246,7 @@ export default function Dashboard() {
       const matchesSearch = book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         book.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
         book.category.toLowerCase().includes(searchTerm.toLowerCase())
-      
+
       return matchesSearch
     })
 
@@ -269,35 +269,6 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header 
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        favoriteBooks={favoriteBooks}
-        cartItems={cartState.items}
-        notifications={notifications}
-        books={books}
-        onBookClick={handleBookClick}
-        onRemoveFavorite={removeFavorite}
-        onRemoveFromCart={(bookId) => {
-          const cartItem = cartState.items.find(item => item.bookId === bookId)
-          if (cartItem) {
-            removeFromCart(cartItem.id) 
-          }
-        }}
-        onUpdateCartQuantity={(bookId, quantity) => {
-          const cartItem = cartState.items.find(item => item.bookId === bookId)
-          if (cartItem) {
-            updateCartQuantity(cartItem.id, quantity)
-          }
-        }}
-        onClearCart={clearCart}
-        onMarkNotificationAsRead={markNotificationAsRead}
-        onMarkAllNotificationsAsRead={markAllNotificationsAsRead}
-        onClearAllNotifications={clearAllNotifications}
-        onFavoritesUpdate={handleFavoritesUpdate}
-        onFavoritesAuthRequired={handleFavoritesAuthRequired} // <- Nova prop
-      />
-
       <main className="container mx-auto px-6 py-8 space-y-12">
         <FreeBooksSection
           books={filteredFreeBooks}
@@ -316,7 +287,7 @@ export default function Dashboard() {
                 {filteredAndSortedBooks.length} livros disponíveis
               </p>
             </div>
-            
+
             <FiltersPopover
               selectedCategory={selectedCategory}
               sortBy={sortBy}

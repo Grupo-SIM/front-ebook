@@ -100,7 +100,7 @@ export default function CartPage() {
         country: "BR",
         phone: "(83) 99999-9999"
       }
-    
+
       const order = await createOrder({
         cartItemIds: [selectedItem.id],
         paymentMethod: 'credit_card', // Método padrão - deve ser selecionado pelo usuário
@@ -156,14 +156,7 @@ export default function CartPage() {
     return (
       <div className="min-h-screen bg-background">
         <div className="container mx-auto px-6 py-8">
-          <div className="flex items-center gap-4 mb-8">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => router.back()}
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
+          <div className="mb-8">
             <h1 className="text-3xl font-bold">Meu Carrinho</h1>
           </div>
 
@@ -189,15 +182,7 @@ export default function CartPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-6 py-8">
-        <div className="flex items-center gap-4 mb-8">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="cursor-pointer"
-            onClick={() => router.back()}
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
+        <div className="mb-8">
           <div>
             <h1 className="text-3xl font-bold">Meu Carrinho</h1>
             <p className="text-muted-foreground">

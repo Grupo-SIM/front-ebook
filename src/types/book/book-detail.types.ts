@@ -24,7 +24,6 @@ export interface BookDetail {
   language?: string
   publisher?: string
   publicationDate?: string
-  isbn?: string
 }
 
 export interface BookDetailsProps {

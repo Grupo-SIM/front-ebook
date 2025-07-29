@@ -117,19 +117,6 @@ export default function LibraryPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-8">
-        <div className="mb-4 sm:mb-8">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.back()}
-            className="mb-4 cursor-pointer"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Voltar
-          </Button>
-        </div>
-
-        {/* Filtros removidos */}
 
         <div className="mt-6 sm:mt-8">
           {filteredAndSortedBooks.length === 0 ? (
