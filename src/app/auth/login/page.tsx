@@ -110,7 +110,8 @@ export default function Login() {
           width={260}
           height={260}
           alt="Logo da Empresa"
-          className="h-8 w-auto"
+          className="h-8 w-auto cursor-pointer"
+          onClick={() => router.push('/dashboard')}
         />
       </div>
 

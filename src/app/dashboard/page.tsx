@@ -299,8 +299,17 @@ export default function Dashboard() {
             />
           </div>
 
-          {filteredAndSortedBooks.length === 0 ? (
+          {filteredAndSortedBooks.length === 0 && hasActiveFilters ? (
             <EmptyState onClearFilters={clearFilters} />
+          ) : filteredAndSortedBooks.length === 0 ? (
+            <div className="text-center py-16">
+              <div className="max-w-md mx-auto">
+                <h3 className="text-xl font-semibold mb-3">Nenhum livro disponível</h3>
+                <p className="text-muted-foreground mb-6">
+                  No momento não há livros cadastrados no sistema.
+                </p>
+              </div>
+            </div>
           ) : (
             <BooksGrid
               books={filteredAndSortedBooks}
