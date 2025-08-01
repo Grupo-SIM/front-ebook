@@ -18,9 +18,9 @@ export default function Footer() {
                 <div className="container mx-auto px-6">
                     <div className="text-center">
                         <p className="text-gray-400 mb-4">Powered by:</p>
-                        <div className="flex items-center justify-center space-x-8">
+                        <div className="grid grid-cols-1 md:flex md:items-center md:justify-center md:space-x-8 gap-4 md:gap-0">
                             {/* JB MÍDIA */}
-                            <div className="flex items-center">
+                            <div className="flex items-center justify-center">
                                 <img
                                     src="https://marketplace.centraldomarketing.com/wp-content/uploads/2025/04/Nova-logo-JB-MIDIA-1024x674.png"
                                     alt="JB MÍDIA"
@@ -29,7 +29,7 @@ export default function Footer() {
                             </div>
 
                             {/* SIMINT */}
-                            <div className="flex items-center">
+                            <div className="flex items-center justify-center">
                                 <img
                                     src="https://marketplace.centraldomarketing.com/wp-content/uploads/2025/04/Sim-int-logo-1024x576.png"
                                     alt="SIMINT"
@@ -68,6 +68,16 @@ export default function Footer() {
                                 <li>
                                     <a href="#" className="text-gray-400 hover:text-white transition-colors">
                                         Categorias
+                                    </a>
+                                </li>
+                                <li>
+                                    <a 
+                                        href="https://marketplace.centraldomarketing.com/blogs/" 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="text-gray-400 hover:text-white transition-colors"
+                                    >
+                                        Outros produtos
                                     </a>
                                 </li>
                                

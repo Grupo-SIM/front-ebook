@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/Input'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/Avatar'
 import {
@@ -58,9 +58,9 @@ export default function Header({
     onFavoritesAuthRequired
 }: ExtendedHeaderProps) {
     const router = useRouter()
-
     const { isAuthenticated, user: authUser, logout } = useAuth()
     const [user, setUser] = useState<any>(authUser)
+    const [isSearchExpanded, setIsSearchExpanded] = useState(false)
 
     useEffect(() => {
         async function fetchProfile() {
@@ -86,11 +86,25 @@ export default function Header({
         router.push('/dashboard')
     }
 
+    const toggleSearch = () => {
+        setIsSearchExpanded(!isSearchExpanded)
+        if (isSearchExpanded) {
+            onSearchChange('')
+        }
+    }
+
+    const handleSearchSubmit = (e: React.FormEvent) => {
+        e.preventDefault()
+        // Implementar busca
+        console.log('Buscar:', searchTerm)
+    }
+
     return (
         <header className="border-b bg-card/50 backdrop-blur supports-[backdrop-filter]:bg-card/50">
-            <div className="container mx-auto px-6 py-4">
+            <div className="container mx-auto px-4 sm:px-6 py-4">
+                {/* Primeira linha - Desktop e Mobile */}
                 <div className="flex items-center justify-between">
-
+                    {/* Logo */}
                     <div className="flex items-center space-x-4">
                         <img
                             src="/logonewwhite.svg"
@@ -100,8 +114,9 @@ export default function Header({
                         />
                     </div>
 
-                    <div className="flex-1 max-w-md mx-4">
-                        <div className="relative">
+                    {/* Campo de busca - Desktop */}
+                    <div className="hidden md:flex flex-1 max-w-md mx-4">
+                        <div className="relative w-full">
                             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="text"
@@ -113,7 +128,8 @@ export default function Header({
                         </div>
                     </div>
 
-                    <div className="flex items-center space-x-2">
+                    {/* Ícones da direita */}
+                    <div className="flex items-center space-x-1 sm:space-x-2">
                         {isAuthenticated && (
                             <NotificationsPopover
                                 notifications={notifications}
@@ -195,11 +211,60 @@ export default function Header({
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         ) : (
-                            <Button onClick={() => router.push('/auth/login')} className="cursor-pointer">
-                                Entrar
-                            </Button>
+                            <div className="flex items-center space-x-1 sm:space-x-2">
+                                <Button 
+                                    onClick={() => router.push('/auth/login')} 
+                                    className="cursor-pointer"
+                                    size="sm"
+                                >
+                                    Entrar
+                                </Button>
+                                <Button
+                                    onClick={() => router.push('/auth/register')}
+                                    className="cursor-pointer"
+                                    size="sm"
+                                >
+                                    Cadastrar
+                                </Button>
+                            </div>
                         )}
                     </div>
+                </div>
+
+                {/* Segunda linha - Campo de busca Mobile */}
+                <div className="md:hidden mt-3">
+                    {isSearchExpanded ? (
+                        <form onSubmit={handleSearchSubmit} className="relative">
+                            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                type="text"
+                                placeholder="Buscar livros, autores..."
+                                className="pl-10 pr-10 border-0 bg-muted/50 text-sm"
+                                value={searchTerm}
+                                onChange={(e) => onSearchChange(e.target.value)}
+                                autoFocus
+                            />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute right-1 top-1 h-6 w-6"
+                                onClick={toggleSearch}
+                            >
+                                <X className="h-3 w-3" />
+                            </Button>
+                        </form>
+                    ) : (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="w-full justify-start text-muted-foreground bg-muted/50"
+                            onClick={toggleSearch}
+                        >
+                            <Search className="h-4 w-4 mr-2" />
+                            Buscar livros, autores...
+                        </Button>
+                    )}
                 </div>
             </div>
         </header>
