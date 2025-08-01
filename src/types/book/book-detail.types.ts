@@ -23,7 +23,7 @@ export interface BookDetail {
   printLength?: number
   language?: string
   publisher?: string
-  publicationDate?: string
+  publishedDate?: string
 }
 
 export interface BookDetailsProps {

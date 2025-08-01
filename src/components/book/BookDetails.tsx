@@ -6,11 +6,28 @@ import type { BookDetailsProps } from '@/types/book/book-detail.types'
 export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetailsProps, 'book' | 'isFreeBook'>) {
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric'
-    })
+    if (!dateString || dateString === '') {
+      return 'Data não disponível'
+    }
+    
+    try {
+      // Se a data já está no formato "2025-08-01", converter para Date
+      const date = new Date(dateString)
+      
+      // Verificar se a data é válida
+      if (isNaN(date.getTime())) {
+        return 'Data inválida'
+      }
+      
+      return date.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      })
+    } catch (error) {
+      console.error('Erro ao formatar data:', error)
+      return 'Data inválida'
+    }
   }
 
   const isActuallyFree = isFreeBook || book.price === 0 || book.price === null || book.price === undefined
@@ -95,7 +112,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
               </div>
               <div>
                 <span className="font-medium">Data de Publicação:</span>
-                <p className="text-muted-foreground">{formatDate(book.publicationDate ?? '')}</p>
+                <p className="text-muted-foreground">{formatDate(book.publishedDate ?? '')}</p>
               </div>
               <div>
                 <span className="font-medium">Vendas:</span>

@@ -39,6 +39,7 @@ export async function getBookDetail(bookId: string): Promise<BookDetail> {
       ...bookData,
       reviews: bookData.reviewCount,
       isFree: bookData.isFree || bookData.price === 0,
+      publishedDate: bookData.publishedDate,
     }
     return mappedBook;
   } catch (error) {

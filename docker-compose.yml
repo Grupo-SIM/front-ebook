@@ -5,6 +5,7 @@ services:
     image: brenolima1706/front-ebook:latest
     environment:
       NODE_ENV: production
+      NEXT_PUBLIC_API_URL: https://back.ebooksim.com
       API_URL: "https://back.ebooksim.com"
       CRYPT_SECRET: ${CRYPT_SECRET:-consumo}  # Using environment variable with fallback
     networks:

@@ -22,7 +22,7 @@ export default function SettingsAvatarUpload({ onAvatarUploaded, currentAvatar }
         try {
             const formData = new FormData()
             formData.append('file', file)
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3332'
+            const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://back.ebooksim.com'
             const res = await fetch(`${apiUrl}/image/upload`, {
                 method: 'POST',
                 body: formData

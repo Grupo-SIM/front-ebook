@@ -45,7 +45,7 @@ export default function SettingsProfile({
     try {
       let avatarUrl: string | undefined = undefined
       if (selectedImage) {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3332';
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://back.ebooksim.com';
 
         const formData = new FormData()
         formData.append('file', selectedImage)
