@@ -53,7 +53,7 @@ export default function FreeBooksSection({
 
   const displayBooks = filteredAndSortedBooks.slice(0, visibleCount)
   const hasActiveFilters = selectedCategory !== 'all' || sortBy !== 'default' || filterFormat !== 'all'
-  
+
   const isExpanded = visibleCount > 6
   const hasMoreToShow = visibleCount < filteredAndSortedBooks.length
   const showButton = (hasMoreToShow || isExpanded) && filteredAndSortedBooks.length > 6
