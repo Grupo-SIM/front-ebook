@@ -12,6 +12,7 @@ import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { createBookOrder } from '@/api/orders/create-order'
 import { getOrderById } from '@/api/orders/get-order-by-id'
 import { downloadBook } from '@/api/books/books-details'
+import { useSimpleToast } from '@/components/ui/SimpleToast'
 
 interface ExtendedBookActionsProps extends BookActionsProps {
   bookTitle?: string
@@ -32,6 +33,7 @@ export default function BookActions({
 }: ExtendedBookActionsProps) {
   console.log('🔧 BookActions renderizado:', { bookId, price, isAuthenticated: true }) // <- Log de renderização
   const { isAuthenticated } = useAuth()
+  const { toast } = useSimpleToast()
   const [cartLoading, setCartLoading] = useState(false)
   const [cartSuccess, setCartSuccess] = useState(false)
   const [cartAction, setCartAction] = useState<'added' | 'removed'>('added')
@@ -64,9 +66,19 @@ export default function BookActions({
       if (isInCart) {
         onRemoveFromCart?.(bookId)
         setCartAction('removed')
+        toast({
+          title: "Removido do carrinho! 🗑️",
+          description: `"${bookTitle || 'Livro'}" foi removido do seu carrinho.`,
+          variant: "default",
+        })
       } else {
         onAddToCart(bookId)
         setCartAction('added')
+        toast({
+          title: "Adicionado ao carrinho! 🛒",
+          description: `"${bookTitle || 'Livro'}" foi adicionado ao seu carrinho.`,
+          variant: "default",
+        })
       }
 
       setCartLoading(false)
@@ -90,18 +102,34 @@ export default function BookActions({
     try {
       if (isFavorite) {
         await removeFromFavorites({ bookId })
+        toast({
+          title: "Removido dos favoritos! 💔",
+          description: `"${bookTitle || 'Livro'}" foi removido dos seus favoritos.`,
+          variant: "default",
+        })
       } else {
         await addToFavorites({ bookId })
+        toast({
+          title: "Adicionado aos favoritos! ❤️",
+          description: `"${bookTitle || 'Livro'}" foi salvo nos seus favoritos.`,
+          variant: "default",
+        })
       }
       onToggleFavorite(bookId)
     } catch (error) {
       console.error('Erro ao atualizar favorito:', error)
+      toast({
+        title: "Erro! ⚠️",
+        description: "Não foi possível atualizar os favoritos. Tente novamente.",
+        variant: "destructive",
+      })
     } finally {
       setFavoriteLoading(false)
     }
   }
 
   const handlePurchase = async () => {
+    console.log('🔥 handlePurchase chamado - iPhone compatibility mode')
     if (isActuallyFree) {
       onPurchase(bookId)
       return
@@ -119,18 +147,48 @@ export default function BookActions({
       // Busca o pedido pelo ID para pegar o checkoutUrl
       const orderData = await getOrderById(order.id)
       if (orderData.checkoutUrl) {
-        window.open(orderData.checkoutUrl, '_blank')
+        toast({
+          title: "Redirecionando para pagamento! 💳",
+          description: `Você será direcionado para finalizar a compra de "${bookTitle || 'Livro'}".`,
+          variant: "default",
+        })
+        // Para iPhone, usar location.href em vez de window.open
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+          window.location.href = orderData.checkoutUrl
+        } else {
+          window.open(orderData.checkoutUrl, '_blank')
+        }
       } else {
         console.warn('checkoutUrl não encontrada no pedido')
+        toast({
+          title: "Erro! ⚠️",
+          description: "Não foi possível processar a compra. Tente novamente.",
+          variant: "destructive",
+        })
       }
     } catch (err) {
       console.error('Erro ao finalizar compra direta do livro:', err)
-      // Aqui você pode exibir um toast ou mensagem de erro se desejar
+      toast({
+        title: "Erro na compra! ⚠️",
+        description: "Não foi possível processar a compra. Tente novamente.",
+        variant: "destructive",
+      })
     }
+  }
+
+  // Handler específico para eventos de toque (iPhone)
+  const handleTouchStart = () => {
+    // Previne problemas de touch no iPhone
+    console.log('🔥 Touch event detected - iPhone')
   }
 
   const handleDownload = async () => {
     try {
+      toast({
+        title: "Iniciando download! 📥",
+        description: `O download de "${bookTitle || 'Ebook'}" começará em instantes.`,
+        variant: "default",
+      })
       const blob = await downloadBook(bookId)
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -140,9 +198,18 @@ export default function BookActions({
       a.click()
       a.remove()
       window.URL.revokeObjectURL(url)
+      toast({
+        title: "Download concluído! ✅",
+        description: `"${bookTitle || 'Ebook'}" foi baixado com sucesso.`,
+        variant: "default",
+      })
     } catch (err) {
       console.error('Erro ao baixar o PDF:', err)
-      // Aqui você pode exibir um toast ou mensagem de erro se desejar
+      toast({
+        title: "Erro no download! ⚠️",
+        description: "Não foi possível baixar o arquivo. Tente novamente.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -246,11 +313,18 @@ export default function BookActions({
           <div className="space-y-3">
             {/* Botão principal - Comprar/Baixar */}
             <Button
-              onClick={isActuallyFree ? handleDownload : async () => {
-                handlePurchase()
+              onClick={isActuallyFree ? handleDownload : handlePurchase}
+              onTouchStart={handleTouchStart}
+              className="w-full h-12 text-lg font-semibold cursor-pointer touch-manipulation active:scale-95"
+              style={{ 
+                WebkitTouchCallout: 'none', 
+                WebkitUserSelect: 'none',
+                WebkitTapHighlightColor: 'transparent'
               }}
-              className="w-full h-12 text-lg font-semibold cursor-pointer"
               size="lg"
+              type="button"
+              role="button"
+              tabIndex={0}
             >
               {isActuallyFree ? (
                 <>

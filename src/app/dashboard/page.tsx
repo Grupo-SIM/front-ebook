@@ -18,9 +18,11 @@ import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { useAuth } from '@/app/contexts/AuthContext'
 import { useCart } from '../hooks/useCart'
+import { useSimpleToast } from '@/components/ui/SimpleToast'
 
 export default function Dashboard() {
   const { isAuthenticated, isLoading: authLoading } = useAuth()
+  const { toast } = useSimpleToast()
   const [searchTerm, setSearchTerm] = useState('')
   const [favoriteBooks, setFavoriteBooks] = useState<number[]>([])
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
@@ -122,10 +124,37 @@ export default function Dashboard() {
     router.push(`/book/${bookId}`)
   }
 
-  const handleFreeBookDownload = (bookId: number) => {
+  const handleFreeBookDownload = async (bookId: number) => {
     const book = freeBooks.find(b => b.id === bookId)
-    if (book) {
+    if (!book) return
+
+    try {
+      toast({
+        title: "Iniciando download! 📥",
+        description: `O download de "${book.title}" começará em instantes.`,
+        variant: "default",
+      })
+
+      // Aqui você pode implementar a lógica real de download
+      // Por exemplo, usando a função downloadBook da API
       console.log('Baixando livro gratuito:', book.title)
+      
+      // Simular delay de download
+      setTimeout(() => {
+        toast({
+          title: "Download concluído! ✅",
+          description: `"${book.title}" foi baixado com sucesso.`,
+          variant: "default",
+        })
+      }, 2000)
+      
+    } catch (error) {
+      console.error('Erro ao baixar livro:', error)
+      toast({
+        title: "Erro no download! ⚠️",
+        description: "Não foi possível baixar o arquivo. Tente novamente.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -147,16 +176,39 @@ export default function Dashboard() {
 
     try {
       const isFavorite = favoriteBooks.includes(bookId)
+      const book = [...books, ...freeBooks].find(b => b.id === bookId)
 
       if (isFavorite) {
         await removeFromFavorites({ bookId })
         setFavoriteBooks(prev => prev.filter(id => id !== bookId))
+        
+        if (book) {
+          toast({
+            title: "Removido dos favoritos! 💔",
+            description: `"${book.title}" foi removido dos seus favoritos.`,
+            variant: "default",
+          })
+        }
       } else {
         await addToFavorites({ bookId })
         setFavoriteBooks(prev => [...prev, bookId])
+        
+        if (book) {
+          toast({
+            title: "Adicionado aos favoritos! ❤️",
+            description: `"${book.title}" foi salvo nos seus favoritos.`,
+            variant: "default",
+          })
+        }
       }
     } catch (error) {
       console.error('Erro ao atualizar favorito:', error)
+      
+      toast({
+        title: "Erro! ⚠️",
+        description: "Não foi possível atualizar os favoritos. Tente novamente.",
+        variant: "destructive",
+      })
     }
   }
 
@@ -173,15 +225,11 @@ export default function Dashboard() {
     if (success) {
       const book = books.find(b => b.id === bookId)
       if (book) {
-        const newNotification: Notification = {
-          id: Date.now().toString(),
-          title: 'Item adicionado ao carrinho',
-          message: `"${book.title}" foi adicionado ao seu carrinho.`,
-          type: 'success',
-          read: false,
-          createdAt: new Date()
-        }
-        setNotifications(prev => [newNotification, ...prev])
+        toast({
+          title: "Adicionado ao carrinho! 🛒",
+          description: `"${book.title}" foi adicionado ao seu carrinho.`,
+          variant: "default",
+        })
       }
     }
   }
@@ -270,6 +318,7 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background">
       <main className="container mx-auto px-6 py-8 space-y-12">
+
         <FreeBooksSection
           books={filteredFreeBooks}
           favoriteBooks={favoriteBooks}

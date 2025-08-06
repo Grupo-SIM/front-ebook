@@ -9,8 +9,7 @@ import CartSummary from '@/components/cart/CartSummary'
 import type { CheckoutItem } from '@/types/checkout'
 import { getCartItems } from '@/api/cart/get-cart'
 import { removeFromCart } from '@/api/cart/remove-from-cart'
-import { createOrder } from '@/api/orders/create-order'
-import { getOrderById } from '@/api/orders/get-order-by-id'
+import { createSimpleOrder } from '@/api/orders/create-order'
 
 export default function CartPage() {
   const [items, setItems] = useState<CheckoutItem[]>([])
@@ -83,37 +82,32 @@ export default function CartPage() {
   }
 
   const handleProceedToPayment = async () => {
+    console.log('🔥 handleProceedToPayment iniciado - iPhone mode')
     const selectedItem = items.find(item => item.selected)
     if (!selectedItem) {
       console.warn('Nenhum item selecionado')
       return
     }
 
+    console.log('🔥 Item selecionado:', selectedItem)
     try {
-      // Endereço temporário para desenvolvimento - em produção isso deve vir de um formulário
-      const defaultAddress = {
-        name: "Cliente Padrão",
-        street: "Rua Principal, 123",
-        city: "João Pessoa",
-        state: "PB",
-        zipCode: "58000-000",
-        country: "BR",
-        phone: "(83) 99999-9999"
-      }
-
-      const order = await createOrder({
-        cartItemIds: [selectedItem.id],
-        paymentMethod: 'credit_card', // Método padrão - deve ser selecionado pelo usuário
-        shippingAddress: defaultAddress,
-        billingAddress: defaultAddress
+      console.log('🔥 Criando pedido...')
+      // Usar o endpoint simplificado conforme a nova API
+      const order = await createSimpleOrder({
+        cartItemIds: [selectedItem.id]
       })
 
-      // Busca o pedido pelo ID para garantir persistência
-      const orderData = await getOrderById(order.id)
-
-      // Abre a URL de checkout do pedido
-      if (orderData.checkoutUrl) {
-        window.open(orderData.checkoutUrl, '_blank')
+      console.log('🔥 Pedido criado:', order)
+      
+      // A resposta da API já contém o checkoutUrl
+      if (order.checkoutUrl) {
+        console.log('🔥 Abrindo checkout URL - iPhone compatibility mode:', order.checkoutUrl)
+        // Para iPhone, usar location.href em vez de window.open
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+          window.location.href = order.checkoutUrl
+        } else {
+          window.open(order.checkoutUrl, '_blank')
+        }
       } else {
         console.warn('checkoutUrl não encontrada no pedido')
       }

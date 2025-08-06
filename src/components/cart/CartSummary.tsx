@@ -105,9 +105,18 @@ export default function CartSummary({
 
         <div className="space-y-2">
           <Button
-            className="w-full cursor-pointer"
+            className="w-full cursor-pointer touch-manipulation active:scale-95"
+            style={{ 
+              WebkitTouchCallout: 'none', 
+              WebkitUserSelect: 'none',
+              WebkitTapHighlightColor: 'transparent'
+            }}
             size="lg"
             onClick={onProceed}
+            onTouchStart={() => console.log('🔥 Finalizar Compra touched - iPhone')}
+            type="button"
+            role="button"
+            tabIndex={0}
           >
             <CreditCard className="h-4 w-4 mr-2" />
             Finalizar Compra

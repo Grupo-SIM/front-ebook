@@ -2,6 +2,7 @@
 import { AuthProvider } from '@/app/contexts/AuthContext'
 import GlobalHeader from './GlobalHeader'
 import Footer from './Footer'
+import { SimpleToaster } from '@/components/ui/SimpleToast'
 
 export default function ClientLayout({
   children,
@@ -13,6 +14,7 @@ export default function ClientLayout({
       <GlobalHeader />
       {children}
       <Footer />
+      <SimpleToaster />
     </AuthProvider>
   )
 }

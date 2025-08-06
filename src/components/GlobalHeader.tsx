@@ -27,7 +27,7 @@ export default function GlobalHeader() {
     const [isSearchExpanded, setIsSearchExpanded] = useState(false)
     const router = useRouter()
     const pathname = usePathname()
-    const { cartState } = useCart()
+    const { cartState, removeFromCart, clearCart } = useCart()
 
     useEffect(() => {
         async function fetchProfile() {
@@ -130,8 +130,14 @@ export default function GlobalHeader() {
                             <CartPopover
                                 cartItems={cartState.items}
                                 onBookClick={(bookId) => router.push(`/book/${bookId}`)}
-                                onRemoveItem={() => {}}
-                                onClearCart={() => {}}
+                                onRemoveItem={(cartItemId) => {
+                                    console.log('🔥 Removendo item do carrinho:', cartItemId)
+                                    removeFromCart(cartItemId)
+                                }}
+                                onClearCart={() => {
+                                    console.log('🔥 Limpando carrinho...')
+                                    clearCart()
+                                }}
                                 onAuthRequired={() => router.push('/auth/login')}
                             />
                         )}
@@ -140,8 +146,14 @@ export default function GlobalHeader() {
                             <CartPopover
                                 cartItems={cartState.items}
                                 onBookClick={(bookId) => router.push(`/book/${bookId}`)}
-                                onRemoveItem={() => {}}
-                                onClearCart={() => {}}
+                                onRemoveItem={(cartItemId) => {
+                                    console.log('🔥 Removendo item do carrinho (autenticado):', cartItemId)
+                                    removeFromCart(cartItemId)
+                                }}
+                                onClearCart={() => {
+                                    console.log('🔥 Limpando carrinho (autenticado)...')
+                                    clearCart()
+                                }}
                             />
                         )}
 

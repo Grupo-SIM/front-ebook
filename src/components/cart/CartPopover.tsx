@@ -13,6 +13,7 @@ import type { CartPopoverProps } from '@/types/cart'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/app/contexts/AuthContext'
 import AuthRequiredModal from '@/components/auth/AuthRequiredModal'
+import { useSimpleToast } from '@/components/ui/SimpleToast'
 
 export default function CartPopover({
   cartItems,
@@ -26,6 +27,7 @@ export default function CartPopover({
 
   const router = useRouter()
   const { isAuthenticated } = useAuth()
+  const { toast } = useSimpleToast()
   const [isOpen, setIsOpen] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
 
@@ -35,6 +37,28 @@ export default function CartPopover({
       return
     }
     setIsOpen(open)
+  }
+
+  const handleRemoveItem = (cartItemId: number) => {
+    const item = cartItems.find(item => item.id === cartItemId)
+    onRemoveItem(cartItemId)
+    
+    if (item) {
+      toast({
+        title: "Item removido! 🗑️",
+        description: `"${item.bookTitle}" foi removido do carrinho.`,
+        variant: "default",
+      })
+    }
+  }
+
+  const handleClearCart = () => {
+    onClearCart()
+    toast({
+      title: "Carrinho limpo! 🧹",
+      description: "Todos os itens foram removidos do carrinho.",
+      variant: "default",
+    })
   }
 
   return (
@@ -63,7 +87,7 @@ export default function CartPopover({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={onClearCart}
+                    onClick={handleClearCart}
                     className="h-6 w-6 p-0"
                   >
                     <Trash2 className="h-3 w-3" />
@@ -121,7 +145,7 @@ export default function CartPopover({
                           variant="ghost"
                           size="icon"
                           className="h-6 w-6 cursor-pointer"
-                          onClick={() => onRemoveItem(item.bookId)} // <- Corrigido: item.bookId
+                          onClick={() => handleRemoveItem(item.id)} // <- Corrigido: usar item.id (cartItemId)
                         >
                           <X className="h-3 w-3" />
                         </Button>
@@ -137,7 +161,14 @@ export default function CartPopover({
                     <span>Total:</span>
                     <span>R$ {totalPrice.toFixed(2)}</span>
                   </div>
-                  <Button className="w-full cursor-pointer" size="sm" onClick={() => router.push('/cart')}>
+                  <Button 
+                    className="w-full cursor-pointer" 
+                    size="sm" 
+                    onClick={() => {
+                      setIsOpen(false) // Fecha o dropdown
+                      router.push('/cart')
+                    }}
+                  >
                     Finalizar Compra
                   </Button>
                 </div>

@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Permitir acesso de dispositivos na rede local
+  allowedDevOrigins: ['192.168.0.101'],
+  // Configurar variáveis de ambiente para desenvolvimento
+  env: {
+    NEXT_PUBLIC_API_URL: 'https://back.ebooksim.com',
+    API_URL: 'https://back.ebooksim.com',
+  },
   webpack: (config, { isServer }) => {
     // Resolver problema do canvas no build
     if (!isServer) {
@@ -23,9 +30,6 @@ const nextConfig: NextConfig = {
     });
 
     return config;
-  },
-  experimental: {
-    esmExternals: 'loose',
   },
 };
 
