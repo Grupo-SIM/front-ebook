@@ -43,7 +43,7 @@ export default function Register() {
         email: data.email,
         password: data.password,
         confirmPassword: data.confirmPassword,
-        role: 'USER' 
+        role: 'USER'
       }
 
       const result = await registerUser(registerData)
@@ -174,6 +174,30 @@ export default function Register() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
               </div>
+
+              {/* Especificações de senha */}
+              <div className="mt-2 p-3 bg-muted/50 rounded-md">
+                <p className="text-xs font-medium text-muted-foreground mb-2">A senha deve conter:</p>
+                <ul className="space-y-1 text-xs text-muted-foreground">
+                  <li className={`flex items-center gap-2 ${password.length >= 8 ? 'text-green-600' : ''}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${password.length >= 8 ? 'bg-green-600' : 'bg-gray-400'}`}></span>
+                    Pelo menos 8 caracteres
+                  </li>
+                  <li className={`flex items-center gap-2 ${/[a-z]/.test(password) ? 'text-green-600' : ''}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${/[a-z]/.test(password) ? 'bg-green-600' : 'bg-gray-400'}`}></span>
+                    Uma letra minúscula
+                  </li>
+                  <li className={`flex items-center gap-2 ${/[A-Z]/.test(password) ? 'text-green-600' : ''}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${/[A-Z]/.test(password) ? 'bg-green-600' : 'bg-gray-400'}`}></span>
+                    Uma letra maiúscula
+                  </li>
+                  <li className={`flex items-center gap-2 ${/\d/.test(password) ? 'text-green-600' : ''}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${/\d/.test(password) ? 'bg-green-600' : 'bg-gray-400'}`}></span>
+                    Um número
+                  </li>
+                </ul>
+              </div>
+
               {errors.password && (
                 <p className="text-sm text-destructive">{errors.password.message}</p>
               )}

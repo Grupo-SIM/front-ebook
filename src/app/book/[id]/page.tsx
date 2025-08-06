@@ -18,9 +18,9 @@ import { removeFromCart } from '@/api/cart/remove-from-cart'
 import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { getBookDetail } from '@/api/books/books-details'
-import { addToCart } from '@/api/books/cart-books'
 import { useAuth } from '@/app/contexts/AuthContext'
 import { downloadBook } from '@/api/books/books-details'
+import { useCart } from '@/app/contexts/CartContext'
 
 interface BookPageProps {
   params: Promise<{ id: string }>
@@ -30,6 +30,7 @@ export default function BookPage({ params }: BookPageProps) {
   const resolvedParams = use(params)
   const bookId = resolvedParams.id
   const { isAuthenticated, isLoading: authLoading, user } = useAuth()
+  const { addToCart, removeFromCart: removeFromCartHook } = useCart()
 
   const [book, setBook] = useState<BookDetail | null>(null)
   const [isFavorite, setIsFavorite] = useState(false)
@@ -136,9 +137,16 @@ export default function BookPage({ params }: BookPageProps) {
     }
 
     try {
-      const cartItem = await addToCart({ bookId, quantity: 1 })
-      setIsInCart(true)
-      setCartItemId(cartItem.id)
+      const success = await addToCart({ bookId, quantity: 1 })
+      if (success) {
+        setIsInCart(true)
+        // Recarregar dados do carrinho para obter o cartItemId
+        const cartItems = await getCartItems()
+        const cartItem = cartItems.find((item: { bookId: number }) => item.bookId === bookId)
+        if (cartItem) {
+          setCartItemId(cartItem.id)
+        }
+      }
     } catch (error) {
       console.error('Erro ao adicionar ao carrinho:', error)
     }
@@ -149,7 +157,7 @@ export default function BookPage({ params }: BookPageProps) {
 
     try {
       if (cartItemId) {
-        await removeFromCart(cartItemId)
+        await removeFromCartHook(cartItemId)
         setIsInCart(false)
         setCartItemId(null)
       }

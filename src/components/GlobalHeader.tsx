@@ -18,7 +18,8 @@ import { useRouter, usePathname } from 'next/navigation'
 import { useAuth } from '@/app/contexts/AuthContext'
 import { useEffect, useState } from 'react'
 import { getUserProfile } from '@/api/settings/get-profile'
-import { useCart } from '@/app/hooks/useCart'
+import { useCart } from '@/app/contexts/CartContext'
+import { useFavorites } from '@/app/hooks/useFavorites'
 
 export default function GlobalHeader() {
     const { isAuthenticated, user: authUser, logout } = useAuth()
@@ -28,6 +29,9 @@ export default function GlobalHeader() {
     const router = useRouter()
     const pathname = usePathname()
     const { cartState, removeFromCart, clearCart } = useCart()
+    const { favorites, favoriteIds, removeFavorite, loadFavorites } = useFavorites()
+
+
 
     useEffect(() => {
         async function fetchProfile() {
@@ -118,44 +122,31 @@ export default function GlobalHeader() {
                             />
                         )}
 
-                        {isAuthenticated ? (
+                        {isAuthenticated && (
                             <FavoritesPopover
-                                favoriteBooks={[]}
+                                favoriteBooks={favoriteIds}
                                 onBookClick={(bookId) => router.push(`/book/${bookId}`)}
-                                onRemoveFavorite={() => {}}
-                                onFavoritesUpdate={() => {}}
-                                onAuthRequired={() => router.push('/auth/login')}
-                            />
-                        ) : (
-                            <CartPopover
-                                cartItems={cartState.items}
-                                onBookClick={(bookId) => router.push(`/book/${bookId}`)}
-                                onRemoveItem={(cartItemId) => {
-                                    console.log('🔥 Removendo item do carrinho:', cartItemId)
-                                    removeFromCart(cartItemId)
-                                }}
-                                onClearCart={() => {
-                                    console.log('🔥 Limpando carrinho...')
-                                    clearCart()
+                                onRemoveFavorite={removeFavorite}
+                                onFavoritesUpdate={(ids) => {
+                                    // O hook já gerencia o estado, não precisamos fazer nada aqui
                                 }}
                                 onAuthRequired={() => router.push('/auth/login')}
                             />
                         )}
 
-                        {isAuthenticated && (
-                            <CartPopover
-                                cartItems={cartState.items}
-                                onBookClick={(bookId) => router.push(`/book/${bookId}`)}
-                                onRemoveItem={(cartItemId) => {
-                                    console.log('🔥 Removendo item do carrinho (autenticado):', cartItemId)
-                                    removeFromCart(cartItemId)
-                                }}
-                                onClearCart={() => {
-                                    console.log('🔥 Limpando carrinho (autenticado)...')
-                                    clearCart()
-                                }}
-                            />
-                        )}
+                        <CartPopover
+                            cartItems={cartState.items}
+                            onBookClick={(bookId) => router.push(`/book/${bookId}`)}
+                            onRemoveItem={(cartItemId) => {
+                                console.log('🔥 Removendo item do carrinho:', cartItemId)
+                                removeFromCart(cartItemId)
+                            }}
+                            onClearCart={() => {
+                                console.log('🔥 Limpando carrinho...')
+                                clearCart()
+                            }}
+                            onAuthRequired={() => router.push('/auth/login')}
+                        />
 
                         {isAuthenticated ? (
                             <DropdownMenu>

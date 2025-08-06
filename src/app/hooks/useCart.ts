@@ -79,14 +79,28 @@ export function useCart() {
         bookId: action.bookId,
         quantity: action.quantity || 1
       });
-      await fetchCart();
+      
+      // Forçar atualização imediata do carrinho
+      const cartItemsDTO = await getCartItems();
+      const items: CheckoutItem[] = cartItemsDTO.map(item => ({
+        ...item,
+        addedAt: new Date()
+      }));
+      const { totalItems, totalPrice } = calculateTotals(items);
+      
+      setCartState({
+        items,
+        totalItems,
+        totalPrice
+      });
+      
       return true;
     } catch (err: any) {
       setError(err.message || 'Erro ao adicionar ao carrinho');
       console.error('Erro ao adicionar ao carrinho:', err);
       return false;
     }
-  }, [fetchCart]);
+  }, [calculateTotals]);
 
   const updateCartQuantity = useCallback(async (cartItemId: number, quantity: number) => {
     const token = localStorage.getItem('token');
@@ -101,14 +115,28 @@ export function useCart() {
       const selected = currentItem?.selected ?? true;
       
       await updateCartItem(cartItemId, { quantity, selected });
-      await fetchCart();
+      
+      // Forçar atualização imediata do carrinho
+      const cartItemsDTO = await getCartItems();
+      const items: CheckoutItem[] = cartItemsDTO.map(item => ({
+        ...item,
+        addedAt: new Date()
+      }));
+      const { totalItems, totalPrice } = calculateTotals(items);
+      
+      setCartState({
+        items,
+        totalItems,
+        totalPrice
+      });
+      
       return true;
     } catch (err: any) {
       setError(err.message || 'Erro ao atualizar quantidade');
       console.error('Erro ao atualizar quantidade:', err);
       return false;
     }
-  }, [fetchCart, cartState.items]);
+  }, [cartState.items, calculateTotals]);
 
   const removeFromCart = useCallback(async (cartItemId: number) => {
     const token = localStorage.getItem('token');
@@ -120,14 +148,28 @@ export function useCart() {
     try {
       setError(null);
       await removeFromCartAPI(cartItemId);
-      await fetchCart();
+      
+      // Forçar atualização imediata do carrinho
+      const cartItemsDTO = await getCartItems();
+      const items: CheckoutItem[] = cartItemsDTO.map(item => ({
+        ...item,
+        addedAt: new Date()
+      }));
+      const { totalItems, totalPrice } = calculateTotals(items);
+      
+      setCartState({
+        items,
+        totalItems,
+        totalPrice
+      });
+      
       return true;
     } catch (err: any) {
       setError(err.message || 'Erro ao remover do carrinho');
       console.error('Erro ao remover do carrinho:', err);
       return false;
     }
-  }, [fetchCart]);
+  }, [calculateTotals]);
 
   const clearCart = useCallback(async () => {
     const token = localStorage.getItem('token');
@@ -182,8 +224,18 @@ export function useCart() {
   }, [calculateTotals]);
 
   useEffect(() => {
-    fetchCart();
-  }, [fetchCart]);
+    if (isAuthenticated) {
+      fetchCart();
+    } else {
+      // Limpar o carrinho se o usuário deslogar
+      setCartState({
+        items: [],
+        totalItems: 0,
+        totalPrice: 0
+      });
+      setIsLoading(false);
+    }
+  }, [isAuthenticated]); // Remover fetchCart da dependência
 
   return {
     cartState,

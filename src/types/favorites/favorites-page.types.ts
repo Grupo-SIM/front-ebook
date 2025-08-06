@@ -20,6 +20,7 @@ export interface FavoriteCardProps {
 
 export interface FavoritesHeaderProps {
   totalItems: number
+  filteredItems: number
   sortBy: string
   filterCategory: string
   categories: string[]

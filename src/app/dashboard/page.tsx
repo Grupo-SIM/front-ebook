@@ -17,7 +17,7 @@ import { getFavorites } from '@/api/favorites/get-favorites'
 import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { useAuth } from '@/app/contexts/AuthContext'
-import { useCart } from '../hooks/useCart'
+import { useCart } from '@/app/contexts/CartContext'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
 
 export default function Dashboard() {
@@ -138,7 +138,7 @@ export default function Dashboard() {
       // Aqui você pode implementar a lógica real de download
       // Por exemplo, usando a função downloadBook da API
       console.log('Baixando livro gratuito:', book.title)
-      
+
       // Simular delay de download
       setTimeout(() => {
         toast({
@@ -147,7 +147,7 @@ export default function Dashboard() {
           variant: "default",
         })
       }, 2000)
-      
+
     } catch (error) {
       console.error('Erro ao baixar livro:', error)
       toast({
@@ -181,7 +181,7 @@ export default function Dashboard() {
       if (isFavorite) {
         await removeFromFavorites({ bookId })
         setFavoriteBooks(prev => prev.filter(id => id !== bookId))
-        
+
         if (book) {
           toast({
             title: "Removido dos favoritos! 💔",
@@ -192,7 +192,7 @@ export default function Dashboard() {
       } else {
         await addToFavorites({ bookId })
         setFavoriteBooks(prev => [...prev, bookId])
-        
+
         if (book) {
           toast({
             title: "Adicionado aos favoritos! ❤️",
@@ -203,7 +203,7 @@ export default function Dashboard() {
       }
     } catch (error) {
       console.error('Erro ao atualizar favorito:', error)
-      
+
       toast({
         title: "Erro! ⚠️",
         description: "Não foi possível atualizar os favoritos. Tente novamente.",

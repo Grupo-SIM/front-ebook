@@ -10,10 +10,11 @@ import FavoritesGrid from '@/components/favorites/FavoritesGrid'
 import type { FavoritePageItem } from '@/types/favorites'
 import { getFavorites, type FavoriteQueryDTO } from '@/api/favorites/get-favorites'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
-import { addToCart } from '@/api/books/cart-books'
+import { useCart } from '@/app/contexts/CartContext'
 
 export default function FavoritesPage() {
   const router = useRouter()
+  const { addToCart } = useCart()
   const [favorites, setFavorites] = useState<FavoritePageItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -76,7 +77,10 @@ export default function FavoritesPage() {
         return
       }
 
-      await addToCart({ bookId, quantity: 1 })
+      const success = await addToCart({ bookId, quantity: 1 })
+      if (!success) {
+        setError('Erro ao adicionar ao carrinho')
+      }
     } catch (err: any) {
       console.error('Erro ao adicionar ao carrinho:', err)
       setError('Erro ao adicionar ao carrinho')
@@ -153,11 +157,14 @@ export default function FavoritesPage() {
     filterCategory === 'all' || item.book.category === filterCategory
   )
 
+
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6">
         <FavoritesHeader
-          totalItems={filteredItems.length}
+          totalItems={favorites.length}
+          filteredItems={filteredItems.length}
           sortBy={sortBy}
           filterCategory={filterCategory}
           categories={['all', ...categories]}
@@ -166,12 +173,14 @@ export default function FavoritesPage() {
           onClearAll={handleClearAll}
         />
 
-        <FavoritesGrid
-          items={filteredItems}
-          onBookClick={(bookId) => router.push(`/book/${bookId}`)}
-          onRemoveFavorite={handleRemoveFromFavorites}
-          onAddToCart={handleAddToCart}
-        />
+        <div className="mt-8">
+          <FavoritesGrid
+            items={filteredItems}
+            onBookClick={(bookId) => router.push(`/book/${bookId}`)}
+            onRemoveFavorite={handleRemoveFromFavorites}
+            onAddToCart={handleAddToCart}
+          />
+        </div>
 
         {filteredItems.length === 0 && (
           <Card className="p-12 text-center">
