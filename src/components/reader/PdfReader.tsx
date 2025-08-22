@@ -37,7 +37,7 @@ export default function PdfReader({
     const [error, setError] = useState<string | null>(null)
     const [scale, setScale] = useState<number>(1.0)
     const [documentLoaded, setDocumentLoaded] = useState(false)
-    
+
     const containerRef = useRef<HTMLDivElement>(null)
     const documentRef = useRef<PDFDocumentProxy | null>(null)
 
@@ -79,19 +79,19 @@ export default function PdfReader({
 
     const onDocumentLoadSuccess = useCallback((pdf: PDFDocumentProxy) => {
         console.log('PDF carregado com sucesso:', pdf.numPages, 'páginas')
-        
+
         try {
             if (documentRef.current && documentRef.current !== pdf) {
                 documentRef.current.destroy()
             }
-            
+
             documentRef.current = pdf
             setNumPages(pdf.numPages)
             setDocumentLoaded(true)
             setIsDocumentLoading(false)
             setError(null)
             onLoadSuccess(pdf.numPages)
-            
+
         } catch (err) {
             console.error('Erro ao processar PDF carregado:', err)
             setError('Erro ao processar o documento PDF')
@@ -101,7 +101,24 @@ export default function PdfReader({
 
     const onDocumentLoadError = useCallback((error: Error) => {
         console.error('Erro ao carregar PDF:', error)
-        setError(`Erro ao carregar PDF: ${error.message}`)
+        console.error('Detalhes do erro:', {
+            message: error.message,
+            name: error.name,
+            stack: error.stack
+        })
+
+        let errorMessage = `Erro ao carregar PDF: ${error.message}`
+
+        // Tratamento específico para diferentes tipos de erro
+        if (error.message.includes('Invalid PDF structure')) {
+            errorMessage = 'O arquivo PDF está corrompido ou tem estrutura inválida. Tente baixar novamente.'
+        } else if (error.message.includes('Failed to fetch')) {
+            errorMessage = 'Erro de conexão. Verifique sua internet e tente novamente.'
+        } else if (error.message.includes('Invalid or corrupted')) {
+            errorMessage = 'Arquivo PDF corrompido. Entre em contato com o suporte.'
+        }
+
+        setError(errorMessage)
         setIsDocumentLoading(false)
         setDocumentLoaded(false)
     }, [])
@@ -144,7 +161,7 @@ export default function PdfReader({
             <div className="flex items-center justify-center h-full bg-gray-900">
                 <div className="text-center max-w-md">
                     <p className="text-red-400 mb-4">{error}</p>
-                    <button 
+                    <button
                         onClick={() => {
                             setError(null)
                             setIsDocumentLoading(true)
@@ -160,10 +177,10 @@ export default function PdfReader({
     }
 
     return (
-        <div 
+        <div
             ref={containerRef}
             className="h-full overflow-auto bg-gray-900"
-            style={{ 
+            style={{
                 userSelect: 'none'
             }}
             tabIndex={0}

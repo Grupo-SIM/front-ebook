@@ -66,19 +66,86 @@ export async function downloadBook(bookId: number): Promise<Blob> {
     if (!token) {
       throw new Error('Token de autenticação não encontrado');
     }
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/books/${bookId}/download`, {
+    
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+    const downloadUrl = `${apiUrl}/books/${bookId}/download`;
+    
+    console.log('Iniciando download do livro:', bookId);
+    console.log('URL da API de download:', downloadUrl);
+    console.log('Token presente:', !!token);
+    
+    const response = await fetch(downloadUrl, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Accept': '*/*',
       },
     });
+    
+    console.log('Resposta da API de download:', response.status, response.statusText);
+    console.log('Headers da resposta:', Object.fromEntries(response.headers.entries()));
+    
     if (!response.ok) {
-      throw new Error('Erro ao baixar o arquivo do livro');
+      let errorMessage = 'Erro ao baixar o arquivo do livro';
+      
+      if (response.status === 401) {
+        errorMessage = 'Sessão expirada. Faça login novamente.';
+      } else if (response.status === 403) {
+        errorMessage = 'Você não tem permissão para baixar este livro.';
+      } else if (response.status === 404) {
+        errorMessage = 'Arquivo do livro não encontrado. Verifique se a API está configurada corretamente.';
+      } else if (response.status === 500) {
+        errorMessage = 'Erro interno do servidor. Tente novamente mais tarde.';
+      } else {
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.message || errorMessage;
+        } catch {
+          errorMessage = `Erro HTTP ${response.status}: ${response.statusText}`;
+        }
+      }
+      
+      throw new Error(errorMessage);
     }
-    return await response.blob();
+    
+    const blob = await response.blob();
+    
+    if (!blob || blob.size === 0) {
+      throw new Error('Arquivo recebido está vazio ou corrompido');
+    }
+    
+    console.log('Download concluído. Tamanho do arquivo:', blob.size, 'bytes');
+    console.log('Tipo MIME do arquivo:', blob.type);
+    
+    // Validação específica para PDFs
+    if (blob.type === 'application/pdf' || blob.type === '') {
+      // Verificar se o arquivo começa com a assinatura PDF válida
+      const arrayBuffer = await blob.arrayBuffer();
+      const uint8Array = new Uint8Array(arrayBuffer);
+      
+      // PDF deve começar com "%PDF-"
+      const pdfSignature = [0x25, 0x50, 0x44, 0x46, 0x2D]; // %PDF-
+      const isValidPdf = pdfSignature.every((byte, index) => uint8Array[index] === byte);
+      
+      if (!isValidPdf) {
+        console.error('Arquivo não é um PDF válido. Primeiros bytes:', uint8Array.slice(0, 10));
+        throw new Error('Arquivo PDF inválido ou corrompido');
+      }
+      
+      console.log('PDF validado com sucesso. Assinatura válida.');
+    }
+    
+    return blob;
+    
   } catch (error) {
     console.error('Erro ao baixar o livro:', error);
-    throw error;
+    
+    if (error instanceof Error) {
+      throw error;
+    } else if (typeof error === 'string') {
+      throw new Error(error);
+    } else {
+      throw new Error('Erro inesperado ao baixar o livro');
+    }
   }
 }
