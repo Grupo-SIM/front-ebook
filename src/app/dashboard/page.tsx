@@ -7,6 +7,8 @@ import BooksGrid from '@/components/dashboard/BooksGrid'
 import EmptyState from '@/components/dashboard/EmptyState'
 import FreeBooksSection from '@/components/dashboard/FreeBooksSection'
 import FiltersPopover from '@/components/dashboard/FiltersPopover'
+import Banner from '@/components/dashboard/Banner'
+import { bannerImage } from '@/lib/carousel-images'
 import AuthRequiredModal from '@/components/auth/AuthRequiredModal'
 import { Book } from '@/types/dashboard/book.types'
 import { FreeBook } from '@/types/free-books/free-books.types'
@@ -318,6 +320,12 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background">
       <main className="container mx-auto px-6 py-8 space-y-12">
+
+        {/* Banner promocional */}
+        <Banner
+          src={bannerImage.src}
+          alt={bannerImage.alt}
+        />
 
         <FreeBooksSection
           books={filteredFreeBooks}
