@@ -55,13 +55,14 @@ export default function ImageSlider({
     }
 
     return (
-        <div className="relative w-full h-32 sm:h-40 md:h-[400px] rounded-xl shadow-2xl overflow-hidden mx-1 md:mx-0">
+        <div className="relative w-full h-32 sm:h-40 md:h-[400px] rounded-xl shadow-2xl overflow-hidden mx-1 md:mx-0 flex items-center bg-gray-100">
             <Image
                 src={images[currentIndex].src}
                 alt={images[currentIndex].alt}
                 width={2000}
                 height={1600}
-                className="w-full  object-contain transition-all duration-700 ease-in-out rounded-xl"
+                className="w-full h-full object-cover transition-all duration-700 ease-in-out rounded-xl"
+                style={{ objectPosition: 'center' }}
             />
             {/* Botões de navegação */}
             {images.length > 1 && (
