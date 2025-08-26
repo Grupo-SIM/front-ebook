@@ -11,8 +11,8 @@ export default function Banner({ src, alt }: BannerProps) {
             <Image
                 src={src}
                 alt={alt}
-                width={1200}
-                height={900}
+                width={1600}
+                height={1200}
                 className="object-contain transition-transform duration-700 ease-in-out rounded-xl"
             />
         </div>

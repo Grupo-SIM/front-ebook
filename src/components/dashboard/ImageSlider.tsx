@@ -1,0 +1,105 @@
+'use client'
+import { useState, useEffect } from 'react'
+import Image from 'next/image'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+
+interface SliderImage {
+    id: number
+    src: string
+    alt: string
+}
+
+interface ImageSliderProps {
+    images: SliderImage[]
+    autoPlay?: boolean
+    interval?: number
+}
+
+export default function ImageSlider({
+    images,
+    autoPlay = true,
+    interval = 5000
+}: ImageSliderProps) {
+    const [currentIndex, setCurrentIndex] = useState(0)
+
+    useEffect(() => {
+        if (!autoPlay || images.length <= 1) return
+
+        const timer = setInterval(() => {
+            setCurrentIndex((prevIndex) =>
+                prevIndex === images.length - 1 ? 0 : prevIndex + 1
+            )
+        }, interval)
+
+        return () => clearInterval(timer)
+    }, [autoPlay, interval, images.length])
+
+    const goToNext = () => {
+        setCurrentIndex((prevIndex) =>
+            prevIndex === images.length - 1 ? 0 : prevIndex + 1
+        )
+    }
+
+    const goToPrevious = () => {
+        setCurrentIndex((prevIndex) =>
+            prevIndex === 0 ? images.length - 1 : prevIndex - 1
+        )
+    }
+
+    const goToSlide = (index: number) => {
+        setCurrentIndex(index)
+    }
+
+    if (!images || images.length === 0) {
+        return null
+    }
+
+    return (
+        <div className="relative w-full h-32 sm:h-40 md:h-[400px] rounded-xl shadow-2xl overflow-hidden mx-1 md:mx-0">
+            <Image
+                src={images[currentIndex].src}
+                alt={images[currentIndex].alt}
+                width={2000}
+                height={1600}
+                className="w-full  object-contain transition-all duration-700 ease-in-out rounded-xl"
+            />
+            {/* Botões de navegação */}
+            {images.length > 1 && (
+                <>
+                    <button
+                        onClick={goToPrevious}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-all duration-200 hover:scale-110"
+                        aria-label="Imagem anterior"
+                    >
+                        <ChevronLeft className="w-4 h-4" />
+                    </button>
+
+                    <button
+                        onClick={goToNext}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/70 text-white p-2 rounded-full transition-all duration-200 hover:scale-110"
+                        aria-label="Próxima imagem"
+                    >
+                        <ChevronRight className="w-4 h-4" />
+                    </button>
+                </>
+            )}
+
+            {/* Indicadores de slide */}
+            {images.length > 1 && (
+                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-2">
+                    {images.map((_, index) => (
+                        <button
+                            key={index}
+                            onClick={() => goToSlide(index)}
+                            className={`w-2 h-2 rounded-full transition-all duration-200 ${index === currentIndex
+                                ? 'bg-white scale-125'
+                                : 'bg-white/50 hover:bg-white/75'
+                                }`}
+                            aria-label={`Ir para slide ${index + 1}`}
+                        />
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+} 
