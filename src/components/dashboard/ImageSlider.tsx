@@ -15,34 +15,63 @@ interface ImageSliderProps {
     interval?: number
 }
 
+// Imagens específicas para mobile
+const mobileImages = [
+    {
+        id: 1,
+        src: '/celular cashback.png',
+        alt: 'Cashback para celular'
+    },
+    {
+        id: 2,
+        src: '/celular off.png',
+        alt: 'Ofertas para celular'
+    }
+]
+
 export default function ImageSlider({
     images,
     autoPlay = true,
     interval = 5000
 }: ImageSliderProps) {
     const [currentIndex, setCurrentIndex] = useState(0)
+    const [isMobile, setIsMobile] = useState(false)
 
     useEffect(() => {
-        if (!autoPlay || images.length <= 1) return
+        const checkMobile = () => {
+            setIsMobile(window.innerWidth < 768) // breakpoint md do Tailwind
+        }
+
+        checkMobile()
+        window.addEventListener('resize', checkMobile)
+
+        return () => window.removeEventListener('resize', checkMobile)
+    }, [])
+
+    // Usar imagens de mobile ou desktop baseado no tamanho da tela
+    const currentImages = isMobile ? mobileImages : images
+
+    useEffect(() => {
+        if (!autoPlay || currentImages.length <= 1) return
 
         const timer = setInterval(() => {
             setCurrentIndex((prevIndex) =>
-                prevIndex === images.length - 1 ? 0 : prevIndex + 1
+                prevIndex === currentImages.length - 1 ? 0 : prevIndex + 1
             )
         }, interval)
 
         return () => clearInterval(timer)
-    }, [autoPlay, interval, images.length])
+    }, [autoPlay, interval, currentImages.length])
 
     const goToNext = () => {
         setCurrentIndex((prevIndex) =>
-            prevIndex === images.length - 1 ? 0 : prevIndex + 1
+            prevIndex === currentImages.length - 1 ? 0 : prevIndex + 1
         )
     }
 
     const goToPrevious = () => {
         setCurrentIndex((prevIndex) =>
-            prevIndex === 0 ? images.length - 1 : prevIndex - 1
+            prevIndex === 0 ? currentImages.length - 1 : prevIndex - 1
         )
     }
 
@@ -50,22 +79,22 @@ export default function ImageSlider({
         setCurrentIndex(index)
     }
 
-    if (!images || images.length === 0) {
+    if (!currentImages || currentImages.length === 0) {
         return null
     }
 
     return (
-        <div className="relative w-full h-32 sm:h-40 md:h-[400px] rounded-xl shadow-2xl overflow-hidden mx-1 md:mx-0 flex items-center bg-gray-100">
+        <div className="relative w-full h-48 sm:h-56 md:h-[400px] rounded-xl shadow-2xl overflow-hidden mx-1 md:mx-0 flex items-center bg-gray-100">
             <Image
-                src={images[currentIndex].src}
-                alt={images[currentIndex].alt}
+                src={currentImages[currentIndex].src}
+                alt={currentImages[currentIndex].alt}
                 width={2000}
                 height={1600}
                 className="w-full h-full object-cover transition-all duration-700 ease-in-out rounded-xl"
                 style={{ objectPosition: 'center' }}
             />
             {/* Botões de navegação */}
-            {images.length > 1 && (
+            {currentImages.length > 1 && (
                 <>
                     <button
                         onClick={goToPrevious}
@@ -86,9 +115,9 @@ export default function ImageSlider({
             )}
 
             {/* Indicadores de slide */}
-            {images.length > 1 && (
+            {currentImages.length > 1 && (
                 <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-2">
-                    {images.map((_, index) => (
+                    {currentImages.map((_, index) => (
                         <button
                             key={index}
                             onClick={() => goToSlide(index)}
