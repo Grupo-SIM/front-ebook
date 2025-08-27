@@ -27,22 +27,22 @@ export default function FiltersPopover({
   onClearFilters
 }: FiltersPopoverProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
       {hasActiveFilters && (
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           onClick={onClearFilters}
-          className="text-sm cursor-pointer"
+          className="text-sm cursor-pointer order-2 sm:order-1"
         >
           Limpar filtros
         </Button>
       )}
-      
+
       <Popover>
         <PopoverTrigger asChild>
-          <Button 
-            variant="outline" 
-            className={`flex items-center gap-2 cursor-pointer ${hasActiveFilters ? 'border-primary' : ''}`}
+          <Button
+            variant="outline"
+            className={`flex items-center gap-2 cursor-pointer order-1 sm:order-2 ${hasActiveFilters ? 'border-primary' : ''}`}
           >
             <Filter className="h-4 w-4" />
             Filtros
