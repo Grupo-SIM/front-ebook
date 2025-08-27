@@ -24,7 +24,7 @@ export default function Footer() {
                                 <img
                                     src="https://marketplace.centraldomarketing.com/wp-content/uploads/2025/04/Nova-logo-JB-MIDIA-1024x674.png"
                                     alt="JB MÍDIA"
-                                    className="h-40 w-auto md:h-45"
+                                    className="h-24 w-auto md:h-45"
                                 />
                             </div>
 
@@ -32,7 +32,7 @@ export default function Footer() {
                                 <img
                                     src="https://marketplace.centraldomarketing.com/wp-content/uploads/2025/04/Sim-int-logo-1024x576.png"
                                     alt="SIMINT"
-                                    className="h-40 w-auto md:h-45"
+                                    className="h-24 w-auto md:h-45"
                                 />
                             </div>
                         </div>
@@ -52,7 +52,7 @@ export default function Footer() {
                                         jbmidiadigital@gmail.com
                                     </a>
                                 </li>
-                                
+
                             </ul>
                         </div>
 

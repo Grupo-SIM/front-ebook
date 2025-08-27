@@ -9,11 +9,11 @@ import { Textarea } from '@/components/ui/Textarea'
 import { editBookReview } from '@/api/books/edit-review'
 import type { CommentItemProps } from '@/types/book/comments.types'
 
-export default function CommentItem({ 
-  comment, 
-  currentUserId, 
+export default function CommentItem({
+  comment,
+  currentUserId,
   bookId,
-  onEdit, 
+  onEdit,
 }: CommentItemProps & { bookId: number }) {
   const [isEditing, setIsEditing] = useState(false)
   const [editText, setEditText] = useState(comment.comment)
@@ -26,9 +26,8 @@ export default function CommentItem({
     return Array.from({ length: 5 }, (_, i) => (
       <Star
         key={i}
-        className={`h-4 w-4 transition-colors ${
-          i < rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'
-        } ${isEditable ? 'cursor-pointer hover:text-yellow-300' : ''}`}
+        className={`h-4 w-4 transition-colors ${i < rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'
+          } ${isEditable ? 'cursor-pointer hover:text-yellow-300' : ''}`}
         onClick={isEditable && onRatingChange ? () => onRatingChange(i + 1) : undefined}
       />
     ))
@@ -51,7 +50,7 @@ export default function CommentItem({
       .slice(0, 2)
   }
 
- const handleSaveEdit = async () => {
+  const handleSaveEdit = async () => {
     if (!onEdit || editText.trim().length < 10) return
 
     setIsLoading(true)
@@ -79,13 +78,13 @@ export default function CommentItem({
   }
 
   return (
-    <div className="group border-b border-border last:border-0 pb-6 last:pb-0 hover:bg-muted/20 transition-colors duration-200 rounded-lg p-2 -m-2">
+    <div className="group border-b border-border last:border-0 pb-6 last:pb-0 hover:bg-muted/20 transition-colors duration-200 rounded-lg p-2 -m-2 pt-8">
       <div className="flex items-start space-x-4">
         <Avatar className="h-10 w-10">
           <AvatarImage src={comment.userAvatar} alt={comment.userName} />
           <AvatarFallback>{getInitials(comment.userName)}</AvatarFallback>
         </Avatar>
-        
+
         <div className="flex-1 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -149,7 +148,7 @@ export default function CommentItem({
               </div>
             )}
           </div>
-          
+
           <div className="flex items-center space-x-2">
             <div className="flex items-center space-x-1">
               {isEditing ? (
@@ -179,12 +178,12 @@ export default function CommentItem({
                 className="min-h-[100px] resize-none"
                 disabled={isLoading}
               />
-              
+
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">
                   Mínimo de 10 caracteres ({editText.length}/10)
                 </span>
-                
+
                 <div className="flex items-center space-x-2">
                   <Button
                     variant="ghost"
@@ -196,7 +195,7 @@ export default function CommentItem({
                     <X className="h-4 w-4 mr-1" />
                     Cancelar
                   </Button>
-                  
+
                   <Button
                     size="sm"
                     className='cursor-pointer'

@@ -263,7 +263,7 @@ export default function BookComments({
                   <CommentItem
                     key={comment.id}
                     comment={comment}
-                    bookId={bookId} 
+                    bookId={bookId}
                     currentUserId={realUserId}
                     onEdit={handleEditComment}
                     onDelete={handleDeleteComment}
