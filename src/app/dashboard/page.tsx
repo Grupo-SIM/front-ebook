@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 
 import BooksGrid from '@/components/dashboard/BooksGrid'
 import EmptyState from '@/components/dashboard/EmptyState'
@@ -40,7 +40,18 @@ export default function Dashboard() {
   const [selectedBookTitle, setSelectedBookTitle] = useState<string>('')
 
   const router = useRouter()
+  const searchParams = useSearchParams()
   const { cartState, addToCart, updateCartQuantity, removeFromCart, clearCart } = useCart()
+
+  // Ler parâmetro de busca da URL
+  useEffect(() => {
+    const searchQuery = searchParams.get('search')
+    if (searchQuery) {
+      setSearchTerm(searchQuery)
+    } else {
+      setSearchTerm('')
+    }
+  }, [searchParams])
 
   // Carregar favoritos APENAS SE LOGADO
   useEffect(() => {
@@ -304,6 +315,7 @@ export default function Dashboard() {
     setSelectedCategory('all')
     setSortBy('default')
     setSearchTerm('')
+    router.push('/dashboard')
   }
 
   const hasActiveFilters = selectedCategory !== 'all' || sortBy !== 'default'

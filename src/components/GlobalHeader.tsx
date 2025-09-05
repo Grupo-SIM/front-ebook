@@ -59,7 +59,25 @@ export default function GlobalHeader() {
 
     const handleSearch = (value: string) => {
         setSearchTerm(value)
-        // Implementar busca se necessário
+    }
+
+    // Debounce para busca em tempo real
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            if (searchTerm.trim()) {
+                router.push(`/dashboard?search=${encodeURIComponent(searchTerm.trim())}`)
+            } else {
+                router.push('/dashboard')
+            }
+        }, 500) // Aguarda 500ms após parar de digitar
+
+        return () => clearTimeout(timeoutId)
+    }, [searchTerm, router])
+
+    // Função para limpar busca imediatamente
+    const clearSearch = () => {
+        setSearchTerm('')
+        router.push('/dashboard')
     }
 
     const toggleSearch = () => {
@@ -71,8 +89,9 @@ export default function GlobalHeader() {
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault()
-        // Implementar busca
-        console.log('Buscar:', searchTerm)
+        if (searchTerm.trim()) {
+            router.push(`/dashboard?search=${encodeURIComponent(searchTerm.trim())}`)
+        }
     }
 
     // Se estiver em uma página de auth, não mostrar o header
@@ -99,16 +118,27 @@ export default function GlobalHeader() {
 
                     {/* Campo de busca - Desktop */}
                     <div className="hidden md:flex flex-1 max-w-md mx-4">
-                        <div className="relative w-full">
+                        <form onSubmit={handleSearchSubmit} className="relative w-full">
                             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="text"
                                 placeholder="Buscar livros, autores..."
-                                className="pl-10 border-0 bg-muted/50"
+                                className="pl-10 pr-10 border-0 bg-muted/50"
                                 value={searchTerm}
                                 onChange={(e) => handleSearch(e.target.value)}
                             />
-                        </div>
+                            {searchTerm && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="absolute right-1 top-1 h-6 w-6"
+                                    onClick={clearSearch}
+                                >
+                                    <X className="h-3 w-3" />
+                                </Button>
+                            )}
+                        </form>
                     </div>
 
                     {/* Ícones da direita */}
@@ -193,19 +223,28 @@ export default function GlobalHeader() {
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         ) : (
-                            <div className="flex items-center space-x-1 sm:space-x-2">
+                            <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
+                                <div className="flex items-center space-x-1">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => router.push('/auth/login')}
+                                    >
+                                        Entrar
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        onClick={() => router.push('/auth/register')}
+                                    >
+                                        Cadastrar
+                                    </Button>
+                                </div>
                                 <Button
-                                    variant="ghost"
+                                    variant="outline"
                                     size="sm"
-                                    onClick={() => router.push('/auth/login')}
+                                    onClick={() => window.open('https://admin.ebooksim.com/auth/register', '_blank')}
                                 >
-                                    Entrar
-                                </Button>
-                                <Button
-                                    size="sm"
-                                    onClick={() => router.push('/auth/register')}
-                                >
-                                    Cadastrar
+                                    Ser um vendedor
                                 </Button>
                             </div>
                         )}
@@ -220,20 +259,33 @@ export default function GlobalHeader() {
                             <Input
                                 type="text"
                                 placeholder="Buscar livros, autores..."
-                                className="pl-10 pr-10 border-0 bg-muted/50 text-sm"
+                                className="pl-10 pr-16 border-0 bg-muted/50 text-sm"
                                 value={searchTerm}
                                 onChange={(e) => handleSearch(e.target.value)}
                                 autoFocus
                             />
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="absolute right-1 top-1 h-6 w-6"
-                                onClick={toggleSearch}
-                            >
-                                <X className="h-3 w-3" />
-                            </Button>
+                            <div className="absolute right-1 top-1 flex space-x-1">
+                                {searchTerm && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-6 w-6"
+                                        onClick={clearSearch}
+                                    >
+                                        <X className="h-3 w-3" />
+                                    </Button>
+                                )}
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-6 w-6"
+                                    onClick={toggleSearch}
+                                >
+                                    <X className="h-3 w-3" />
+                                </Button>
+                            </div>
                         </form>
                     ) : (
                         <Button
