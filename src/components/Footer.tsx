@@ -18,17 +18,17 @@ export default function Footer() {
                 <div className="container mx-auto px-6">
                     <div className="text-center">
                         <p className="text-gray-400">Powered by:</p>
-                        <div className="grid grid-cols-1 gap-4 md:flex md:items-center md:justify-center md:space-x-8 md:gap-0">
-                            <div className="flex flex-col md:flex-row items-center justify-center md:space-y-0">
+                        <div className="grid grid-cols-1 mt-10 gap-12 md:flex md:items-center md:justify-center md:space-x-11 md:gap-0">
+                            <div className="flex flex-col md:gap-16 md:flex-row items-center justify-center space-y-8 md:space-y-0 md:space-x-0">
                                 <img
-                                    src="https://marketplace.centraldomarketing.com/wp-content/uploads/2025/04/Nova-logo-JB-MIDIA-1024x674.png"
+                                    src="/1.svg"
                                     alt="JB MÍDIA"
-                                    className="h-32 w-auto md:h-45"
+                                    className="h-14 w-400 md:w-auto md:h-20"
                                 />
                                 <img
-                                    src="https://marketplace.centraldomarketing.com/wp-content/uploads/2025/04/Sim-int-logo-1024x576.png"
+                                    src="/3.svg"
                                     alt="SIMINT"
-                                    className="h-32 w-auto md:h-45"
+                                    className="h-14 w-400 md:w-auto md:h-20"
                                 />
                             </div>
 
