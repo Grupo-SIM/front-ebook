@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 import BooksGrid from '@/components/dashboard/BooksGrid'
@@ -22,7 +22,7 @@ import { useAuth } from '@/app/contexts/AuthContext'
 import { useCart } from '@/app/contexts/CartContext'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
 
-export default function Dashboard() {
+function DashboardContent() {
   const { isAuthenticated, isLoading: authLoading } = useAuth()
   const { toast } = useSimpleToast()
   const [searchTerm, setSearchTerm] = useState('')
@@ -400,5 +400,20 @@ export default function Dashboard() {
         bookTitle={selectedBookTitle}
       />
     </div>
+  )
+}
+
+export default function Dashboard() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+          <p className="mt-4 text-muted-foreground">Carregando...</p>
+        </div>
+      </div>
+    }>
+      <DashboardContent />
+    </Suspense>
   )
 }
