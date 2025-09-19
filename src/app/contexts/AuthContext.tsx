@@ -31,12 +31,88 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkAuth()
   }, [])
 
+  // Verificar periodicamente se o usuário deve ser deslogado
+  useEffect(() => {
+    if (!isAuthenticated) return
+
+    const checkAutoLogout = () => {
+      const lastLoginTime = localStorage.getItem('lastLoginTime')
+      if (lastLoginTime) {
+        const oneDayInMs = 24 * 60 * 60 * 1000 // 1 dia em milissegundos
+        const timeSinceLogin = Date.now() - parseInt(lastLoginTime)
+
+        if (timeSinceLogin >= oneDayInMs) {
+          // Se passou 1 dia, fazer logout automático
+          clearAllCookies()
+          setUser(null)
+          setIsAuthenticated(false)
+          window.location.href = '/auth/login'
+        }
+      }
+    }
+
+    // Verificar a cada 5 minutos
+    const intervalId = setInterval(checkAutoLogout, 5 * 60 * 1000)
+
+    // Verificar quando o usuário volta à aba
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        checkAutoLogout()
+      }
+    }
+
+    // Verificar quando a página ganha foco
+    const handleFocus = () => {
+      checkAutoLogout()
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('focus', handleFocus)
+
+    return () => {
+      clearInterval(intervalId)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('focus', handleFocus)
+    }
+  }, [isAuthenticated])
+
+  // Função para limpar todos os cookies
+  const clearAllCookies = () => {
+    // Limpar todos os cookies do domínio atual
+    document.cookie.split(";").forEach((c) => {
+      const eqPos = c.indexOf("=")
+      const name = eqPos > -1 ? c.substr(0, eqPos) : c
+      document.cookie = `${name.trim()}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`
+      document.cookie = `${name.trim()}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=${window.location.hostname}`
+      document.cookie = `${name.trim()}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.${window.location.hostname}`
+    })
+
+    // Limpar localStorage
+    localStorage.clear()
+
+    // Limpar sessionStorage
+    sessionStorage.clear()
+  }
+
   const checkAuth = () => {
     try {
       const token = localStorage.getItem('token')
       const userData = localStorage.getItem('user')
-      
-      if (token && userData) {
+      const lastLoginTime = localStorage.getItem('lastLoginTime')
+
+      if (token && userData && lastLoginTime) {
+        const oneDayInMs = 24 * 60 * 60 * 1000
+        const timeSinceLogin = Date.now() - parseInt(lastLoginTime)
+
+        if (timeSinceLogin >= oneDayInMs) {
+          // Se passou 1 dia, fazer logout automático
+          clearAllCookies()
+          setUser(null)
+          setIsAuthenticated(false)
+          window.location.href = '/auth/login'
+          return
+        }
+
         const parsedUser = JSON.parse(userData)
         setUser(parsedUser)
         setIsAuthenticated(true)
@@ -54,15 +130,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const login = (userData: User, token: string) => {
+    const currentTime = Date.now().toString()
     localStorage.setItem('user', JSON.stringify(userData))
     localStorage.setItem('token', token)
+    localStorage.setItem('lastLoginTime', currentTime)
     setUser(userData)
     setIsAuthenticated(true)
   }
 
   const logout = () => {
-    localStorage.removeItem('user')
-    localStorage.removeItem('token')
+    clearAllCookies()
     setUser(null)
     setIsAuthenticated(false)
   }
