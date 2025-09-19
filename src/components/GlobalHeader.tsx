@@ -1,5 +1,5 @@
 'use client'
-import { Search, X } from 'lucide-react'
+import { Search, X, Menu } from 'lucide-react'
 import { Input } from '@/components/ui/Input'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/Avatar'
 import {
@@ -26,6 +26,7 @@ export default function GlobalHeader() {
     const [user, setUser] = useState<any>(authUser)
     const [searchTerm, setSearchTerm] = useState('')
     const [isSearchExpanded, setIsSearchExpanded] = useState(false)
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const router = useRouter()
     const pathname = usePathname()
     const { cartState, removeFromCart, clearCart } = useCart()
@@ -223,30 +224,73 @@ export default function GlobalHeader() {
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         ) : (
-                            <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
-                                <div className="flex items-center space-x-1">
+                            <>
+                                {/* Desktop - Botões normais */}
+                                <div className="hidden sm:flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
+                                    <div className="flex items-center space-x-1">
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => router.push('/auth/login')}
+                                        >
+                                            Entrar
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            onClick={() => router.push('/auth/register')}
+                                        >
+                                            Cadastrar
+                                        </Button>
+                                    </div>
                                     <Button
-                                        variant="ghost"
+                                        variant="outline"
                                         size="sm"
-                                        onClick={() => router.push('/auth/login')}
+                                        onClick={() => window.open('https://admin.ebooksim.com/auth/register', '_blank')}
                                     >
-                                        Entrar
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        onClick={() => router.push('/auth/register')}
-                                    >
-                                        Cadastrar
+                                        Ser um vendedor
                                     </Button>
                                 </div>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => window.open('https://admin.ebooksim.com/auth/register', '_blank')}
-                                >
-                                    Ser um vendedor
-                                </Button>
-                            </div>
+
+                                {/* Mobile - Menu hambúrguer */}
+                                <div className="sm:hidden">
+                                    <DropdownMenu open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="sm">
+                                                <Menu className="h-5 w-5" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent className="w-56" align="end">
+                                            <DropdownMenuItem
+                                                className="cursor-pointer"
+                                                onClick={() => {
+                                                    router.push('/auth/login')
+                                                    setIsMobileMenuOpen(false)
+                                                }}
+                                            >
+                                                Entrar
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                className="cursor-pointer"
+                                                onClick={() => {
+                                                    router.push('/auth/register')
+                                                    setIsMobileMenuOpen(false)
+                                                }}
+                                            >
+                                                Cadastrar
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                className="cursor-pointer"
+                                                onClick={() => {
+                                                    window.open('https://admin.ebooksim.com/auth/register', '_blank')
+                                                    setIsMobileMenuOpen(false)
+                                                }}
+                                            >
+                                                Ser um vendedor
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
+                            </>
                         )}
                     </div>
                 </div>
