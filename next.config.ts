@@ -9,8 +9,12 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['192.168.0.101'],
   // Configurar variáveis de ambiente para desenvolvimento
   env: {
-    NEXT_PUBLIC_API_URL: 'https://back.ebooksim.com',
-    API_URL: 'https://back.ebooksim.com',
+    NEXT_PUBLIC_API_URL: process.env.NODE_ENV === 'production' 
+      ? 'https://back.ebooksim.com' 
+      : 'http://192.168.0.101:3332',
+    API_URL: process.env.NODE_ENV === 'production' 
+      ? 'https://back.ebooksim.com' 
+      : 'http://192.168.0.101:3332',
   },
   webpack: (config, { isServer }) => {
     // Resolver problema do canvas no build

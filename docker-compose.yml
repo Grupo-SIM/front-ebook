@@ -2,12 +2,14 @@ version: "3.8"
 
 services:
   front_ebook:
-    image: brenolima1706/front-ebook:latest
+    image: gabrielglp/front-ebook:latest
     environment:
       NODE_ENV: production
       NEXT_PUBLIC_API_URL: https://back.ebooksim.com
-      API_URL: "https://back.ebooksim.com"
-      CRYPT_SECRET: ${CRYPT_SECRET:-consumo}  # Using environment variable with fallback
+      API_URL: https://back.ebooksim.com
+      CRYPT_SECRET: ${CRYPT_SECRET:-consumo} # Using environment variable with fallback
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
     networks:
       - externa
       - interna
@@ -15,34 +17,34 @@ services:
       mode: replicated
       replicas: 1
       update_config:
-        parallelism: 1  # Changed to 1 for safer updates
-        order: start-first  # Changed to start-first for zero-downtime updates
-        delay: 10s  # Added delay between updates
-        failure_action: rollback  # Added automatic rollback on failure
+        parallelism: 1 # Changed to 1 for safer updates
+        order: start-first # Changed to start-first for zero-downtime updates
+        delay: 10s # Added delay between updates
+        failure_action: rollback # Added automatic rollback on failure
       restart_policy:
         condition: on-failure
-        max_attempts: 3  # Added maximum restart attempts
-        delay: 5s  # Added delay between restart attempts
+        max_attempts: 3 # Added maximum restart attempts
+        delay: 5s # Added delay between restart attempts
       placement:
         constraints:
           - node.role == manager
       labels:
         - "traefik.enable=true"
-        - "traefik.docker.network=externa"  # Specify the network for Traefik
+        - "traefik.docker.network=externa" # Specify the network for Traefik
         - "traefik.http.services.front_ebook.loadbalancer.server.port=3000"
         - "traefik.http.services.front_ebook.loadbalancer.passHostHeader=true"
         - "traefik.http.routers.front_ebook.service=front_ebook"
-        - "traefik.http.routers.front_ebook.rule=Host(`app-consumo.jbmidia.com`)"
+        - "traefik.http.routers.front_ebook.rule=Host(`ebooksim.com`)"
         - "traefik.http.routers.front_ebook.tls.certresolver=le"
         - "traefik.http.routers.front_ebook.entrypoints=websecure"
         - "traefik.http.routers.front_ebook.tls=true"
-        - "traefik.http.middlewares.front_ebook-compress.compress=true"  # Added compression
+        - "traefik.http.middlewares.front_ebook-compress.compress=true" # Added compression
         - "traefik.http.routers.front_ebook.middlewares=front_ebook-compress"
 
 networks:
   externa:
     external: true
-    name: externa  # Explicitly naming the external network
+    name: externa # Explicitly naming the external network
   interna:
     external: true
-    name: interna  # Explicitly naming the external network
+    name: interna # Explicitly naming the external network
