@@ -14,7 +14,7 @@ export default function TermsOfUsePage() {
                     <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => router.back()}
+                        onClick={() => router.push('/dashboard')}
                         className="mb-4 cursor-pointer"
                     >
                         <ArrowLeft className="h-4 w-4 mr-2" />
@@ -22,184 +22,172 @@ export default function TermsOfUsePage() {
                     </Button>
 
                     <div className="max-w-4xl mx-auto">
-                        <h1 className="text-3xl font-bold mb-4">Termos de Uso</h1>
+                        <h1 className="text-3xl font-bold mb-4">Termos de Uso – EbookSIM</h1>
                         <p className="text-muted-foreground">
-                            Última atualização: 29 de Julho de 2025
+                            Última atualização: 21 de Agosto de 2025
                         </p>
                     </div>
                 </div>
 
                 {/* Conteúdo dos termos */}
-                <div className="max-w-4xl mx-auto prose prose-gray dark:prose-invert max-w-none">
+                <div className="max-w-4xl mx-auto prose prose-gray dark:prose-invert">
                     <div className="space-y-8">
 
                         {/* Introdução */}
                         <section>
-                            <h2 className="text-2xl font-semibold mb-4">Seja Bem-Vindo ao EbookSIM</h2>
+                            <h2 className="text-2xl font-semibold mb-4">Bem-vindo ao EbookSIM!</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                Antes de explorar tudo o que temos a oferecer, é importante que você entenda e concorde
-                                com algumas regras básicas que regem o uso do nosso site EbookSIM, e qualquer outro
-                                serviço digital que nós oferecemos, como nossa plataforma de e-commerce de livros digitais.
+                                Estes Termos de Uso regulam o acesso e a utilização do nosso site, bem como de todos os serviços digitais oferecidos pelo EbookSIM, incluindo a compra e o acesso a livros digitais (ebooks).
                             </p>
                             <p className="text-muted-foreground leading-relaxed mt-4">
-                                Ao usar nosso site e serviços, você automaticamente concorda em seguir as regras que
-                                estabelecemos aqui. Caso não concorde com algo, por favor, considere não usar nossos
-                                serviços. É muito importante para nós que você se sinta seguro e informado a todo momento.
+                                Ao utilizar nossa plataforma, você declara ter lido, entendido e aceito estes Termos. Caso não concorde com alguma disposição, recomendamos que não utilize nossos serviços.
                             </p>
                         </section>
 
-                        {/* Aceitando os Termos */}
+                        {/* Aceitação e Atualizações */}
                         <section>
-                            <h2 className="text-2xl font-semibold mb-4">1. Aceitando os Termos</h2>
-                            <p className="text-muted-foreground leading-relaxed">
-                                Ao navegar e usar o site do EbookSIM, você concorda automaticamente com nossas regras
-                                e condições. Estamos sempre procurando melhorar, então esses termos podem mudar de
-                                vez em quando. Se fizermos alterações significativas, vamos postar as atualizações
-                                aqui no site. Continuar usando o site após essas mudanças significa que você aceita
-                                os novos termos.
-                            </p>
+                            <h2 className="text-2xl font-semibold mb-4">Aceitação e Atualizações</h2>
+                            <ul className="list-disc list-inside space-y-2 text-muted-foreground">
+                                <li>O uso do EbookSIM implica a aceitação integral destes Termos.</li>
+                                <li>Podemos atualizar estes Termos periodicamente para refletir mudanças em nossos serviços ou exigências legais.</li>
+                                <li>Alterações relevantes serão comunicadas em nosso site ou, quando possível, por e-mail.</li>
+                                <li>A continuidade do uso da plataforma após a publicação de alterações significa que você concorda com a versão atualizada.</li>
+                            </ul>
                         </section>
 
-                        {/* Como Usar o Nosso Site */}
+                        {/* Cadastro e Conta do Usuário */}
                         <section>
-                            <h2 className="text-2xl font-semibold mb-4">2. Como Usar o Nosso Site</h2>
-                            <p className="text-muted-foreground leading-relaxed">
-                                A maior parte do nosso site está aberta para você sem a necessidade de cadastro.
-                                No entanto, algumas seções especiais como compras, biblioteca pessoal e favoritos
-                                podem exigir que você crie uma conta. Pedimos que você seja honesto ao fornecer
-                                suas informações e que mantenha sua senha e login seguros. Se decidir compartilhar
-                                algum conteúdo conosco, como comentários sobre livros, por favor, faça-o de maneira
-                                respeitosa e dentro da lei.
-                            </p>
+                            <h2 className="text-2xl font-semibold mb-4">Cadastro e Conta do Usuário</h2>
+                            <ul className="list-disc list-inside space-y-2 text-muted-foreground">
+                                <li>Algumas funcionalidades (como compras, histórico e biblioteca digital) exigem cadastro.</li>
+                                <li>Ao criar uma conta, você deve fornecer informações verdadeiras, completas e atualizadas.</li>
+                                <li>O usuário é responsável por manter a confidencialidade de seu login e senha.</li>
+                                <li>É proibido compartilhar sua conta com terceiros.</li>
+                            </ul>
                         </section>
 
-                        {/* Sua Privacidade */}
+                        {/* Compras, Pagamentos e Entregas */}
                         <section>
-                            <h2 className="text-2xl font-semibold mb-4">3. Sua Privacidade</h2>
+                            <h2 className="text-2xl font-semibold mb-4">Compras, Pagamentos e Entregas</h2>
+                            <ul className="list-disc list-inside space-y-2 text-muted-foreground">
+                                <li>Os ebooks adquiridos ficam disponíveis em sua conta após a confirmação de pagamento.</li>
+                                <li>Trabalhamos com parceiros de pagamento seguros e confiáveis.</li>
+                                <li>Todos os preços são exibidos em reais (R$) e incluem tributos aplicáveis.</li>
+                                <li>Como se trata de produtos digitais, não há envio físico.</li>
+                            </ul>
+                        </section>
+
+                        {/* Cancelamento, Troca e Reembolso */}
+                        <section>
+                            <h2 className="text-2xl font-semibold mb-4">Cancelamento, Troca e Reembolso</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                No EbookSIM, a privacidade é um valor essencial. Ao interagir com nosso site, você
-                                aceita nossa Política de Privacidade, que detalha nossa abordagem responsável e
-                                conforme às leis para o manejo dos seus dados pessoais. Nosso compromisso é com a
-                                transparência e a segurança: explicamos como coletamos, usamos e protegemos suas
-                                informações, garantindo sua privacidade e oferecendo controle sobre seus dados.
+                                Em conformidade com o Código de Defesa do Consumidor, você pode solicitar o cancelamento da compra em até 7 dias corridos após a data da transação, desde que o ebook não tenha sido acessado para download ou leitura. O download do ebook, mesmo que parcial, inviabilizará o direito ao reembolso.
                             </p>
                             <p className="text-muted-foreground leading-relaxed mt-4">
-                                Adotamos práticas de segurança para proteger suas informações contra acesso não
-                                autorizado e compartilhamento indevido, assegurando que qualquer cooperação com
-                                terceiros ocorra apenas com base na sua aprovação ou exigências legais claras,
-                                reafirmando nosso comprometimento com a sua confiança e segurança digital.
-                            </p>
-                        </section>
-
-                        {/* Direitos de Conteúdo */}
-                        <section>
-                            <h2 className="text-2xl font-semibold mb-4">4. Direitos de Conteúdo</h2>
-                            <p className="text-muted-foreground leading-relaxed">
-                                O conteúdo disponível no site do EbookSIM, incluindo, mas não se limitando a,
-                                textos, imagens, ilustrações, designs, ícones, fotografias, programas de computador,
-                                videoclipes e áudios, constitui propriedade intelectual protegida tanto pela
-                                legislação nacional quanto por tratados internacionais sobre direitos autorais e
-                                propriedade industrial. Essa propriedade engloba não apenas materiais diretamente
-                                produzidos e publicados por nós, mas também conteúdos que são utilizados sob licença
-                                ou permissão de terceiros, garantindo que todos os direitos sejam respeitados conforme
-                                as normativas vigentes.
+                                Após este prazo, não haverá reembolso, salvo em casos excepcionais, como defeitos técnicos comprovados.
                             </p>
                             <p className="text-muted-foreground leading-relaxed mt-4">
-                                Ao acessar nosso site, você recebe uma licença limitada, não exclusiva e revogável
-                                para visualizar e usar o conteúdo para fins pessoais e não comerciais. Isso implica
-                                que qualquer reprodução, distribuição, transmissão ou modificação do conteúdo, sem a
-                                devida autorização escrita do EbookSIM, é estritamente proibida. Tal restrição visa
-                                proteger os direitos de propriedade intelectual associados aos materiais disponibilizados,
-                                assegurando que sua utilização não infrinja os direitos dos criadores ou detentores
-                                desses direitos, além de promover um ambiente de respeito e valorização da criatividade
-                                e inovação.
+                                Para solicitar cancelamentos ou suporte, entre em contato pelo e-mail: <strong>jbmidiadigital@gmail.com</strong>.
                             </p>
                         </section>
 
-                        {/* Cookies e Mais */}
+                        {/* Privacidade e Proteção de Dados */}
                         <section>
-                            <h2 className="text-2xl font-semibold mb-4">5. Cookies e Mais</h2>
+                            <h2 className="text-2xl font-semibold mb-4">Privacidade e Proteção de Dados</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                Utilizamos cookies para melhorar sua experiência, coletando informações anônimas durante
-                                sua visita, como suas preferências de idioma, duração da visita, páginas acessadas,
-                                e outras estatísticas de uso. Esses dados nos ajudam a personalizar seu conteúdo,
-                                otimizar a navegação, melhorar continuamente o site em design e funcionalidade, e
-                                garantir sua segurança online. Esta prática é essencial para nos permitir oferecer
-                                um serviço mais ajustado às suas necessidades e resolver qualquer problema que possa
-                                surgir mais rapidamente.
+                                Sua privacidade é prioridade para o EbookSIM.
                             </p>
                             <p className="text-muted-foreground leading-relaxed mt-4">
-                                Se você preferir limitar ou recusar o uso de cookies, a configuração pode ser ajustada
-                                através do seu navegador. Isso pode afetar a sua experiência no site, pois algumas
-                                funcionalidades dependem dos cookies para funcionar corretamente. Entendemos a importância
-                                do controle sobre suas informações e queremos que você saiba que, ao ajustar as configurações
-                                para bloquear cookies, algumas partes do nosso site podem não oferecer a experiência
-                                completa pretendida.
-                            </p>
-                        </section>
-
-                        {/* Explorando Links Externos */}
-                        <section>
-                            <h2 className="text-2xl font-semibold mb-4">6. Explorando Links Externos</h2>
-                            <p className="text-muted-foreground leading-relaxed">
-                                Nosso site pode incluir links para sites externos que achamos que podem ser do seu
-                                interesse. Note que não temos controle sobre esses sites externos e, portanto, não
-                                somos responsáveis pelo seu conteúdo ou políticas.
-                            </p>
-                        </section>
-
-                        {/* Mudanças e Atualizações */}
-                        <section>
-                            <h2 className="text-2xl font-semibold mb-4">7. Mudanças e Atualizações</h2>
-                            <p className="text-muted-foreground leading-relaxed">
-                                A evolução é parte de como operamos, o que significa que estes Termos de Uso podem
-                                passar por atualizações para refletir melhor as mudanças em nossos serviços ou na
-                                legislação. Sempre que isso acontecer, você encontrará a versão mais recente disponível
-                                aqui. Se as mudanças forem significativas, faremos o possível para notificá-lo através
-                                dos meios de contato que você nos forneceu.
+                                O tratamento de dados pessoais segue a nossa Política de Privacidade, em conformidade com a LGPD (Lei nº 13.709/18).
                             </p>
                             <p className="text-muted-foreground leading-relaxed mt-4">
-                                Continuar a acessar o site após essas mudanças indica que você concorda com os novos
-                                termos. Se, por qualquer motivo, você não concordar com as atualizações, pedimos que
-                                não continue utilizando nosso site e serviços.
+                                Recomendamos a leitura da Política de Privacidade para entender como coletamos, usamos e protegemos suas informações.
+                            </p>
+                        </section>
+
+                        {/* Propriedade Intelectual */}
+                        <section>
+                            <h2 className="text-2xl font-semibold mb-4">Propriedade Intelectual</h2>
+                            <p className="text-muted-foreground leading-relaxed">
+                                Todo o conteúdo do EbookSIM (textos, imagens, ilustrações, layout, software, ebooks e demais materiais) é protegido por direitos autorais e de propriedade intelectual.
+                            </p>
+                            <p className="text-muted-foreground leading-relaxed mt-4">
+                                A compra de um ebook concede ao usuário apenas o direito de uso pessoal e não transferível.
+                            </p>
+                            <p className="text-muted-foreground leading-relaxed mt-4">
+                                É proibida a reprodução, distribuição, compartilhamento, revenda, cópia ou qualquer uso comercial sem autorização expressa do EbookSIM e/ou dos detentores dos direitos autorais.
+                            </p>
+                            <p className="text-muted-foreground leading-relaxed mt-4">
+                                A violação desses direitos pode acarretar sanções civis e criminais, além da suspensão ou encerramento imediato da conta do usuário no EbookSIM, sem direito a reembolso de valores já pagos.
+                            </p>
+                        </section>
+
+                        {/* Uso da Plataforma */}
+                        <section>
+                            <h2 className="text-2xl font-semibold mb-4">Uso da Plataforma</h2>
+                            <p className="text-muted-foreground leading-relaxed">
+                                O usuário se compromete a utilizar a plataforma de forma legal, ética e respeitosa.
+                            </p>
+                            <p className="text-muted-foreground leading-relaxed mt-4">
+                                É vedado:
+                            </p>
+                            <ul className="list-disc list-inside space-y-2 text-muted-foreground mt-2">
+                                <li>Tentar obter acesso não autorizado a sistemas ou dados do EbookSIM;</li>
+                                <li>Inserir comentários ofensivos, difamatórios ou ilegais;</li>
+                                <li>Utilizar o site para fins fraudulentos ou ilícitos.</li>
+                            </ul>
+                        </section>
+
+                        {/* Conteúdo Gerado por Usuários */}
+                        <section>
+                            <h2 className="text-2xl font-semibold mb-4">Conteúdo Gerado por Usuários</h2>
+                            <p className="text-muted-foreground leading-relaxed">
+                                Ao enviar comentários, depoimentos ou avaliações, você declara ser o legítimo autor e nos concede uma licença gratuita, mundial e não exclusiva para exibir esse conteúdo em nossas plataformas, sempre respeitando sua autoria.
+                            </p>
+                        </section>
+
+                        {/* Cookies e Tecnologias de Rastreamento */}
+                        <section>
+                            <h2 className="text-2xl font-semibold mb-4">Cookies e Tecnologias de Rastreamento</h2>
+                            <p className="text-muted-foreground leading-relaxed">
+                                O EbookSIM utiliza cookies para melhorar a experiência do usuário, personalizar conteúdo e otimizar nossos serviços. O uso de cookies segue as diretrizes explicadas em nossa Política de Privacidade.
+                            </p>
+                        </section>
+
+                        {/* Links Externos */}
+                        <section>
+                            <h2 className="text-2xl font-semibold mb-4">Links Externos</h2>
+                            <p className="text-muted-foreground leading-relaxed">
+                                Nosso site pode conter links para plataformas de terceiros. O EbookSIM não se responsabiliza por conteúdos, produtos ou práticas de privacidade de sites externos.
                             </p>
                         </section>
 
                         {/* Limitação de Responsabilidade */}
                         <section>
-                            <h2 className="text-2xl font-semibold mb-4">8. Limitação de Responsabilidade</h2>
+                            <h2 className="text-2xl font-semibold mb-4">Limitação de Responsabilidade</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                O EbookSIM se esforça para fornecer informações precisas, atualizadas e de qualidade.
-                                No entanto, não garantimos que todo o conteúdo esteja livre de erros, interrupções ou
-                                que seja aplicável a todas as situações individuais. As informações presentes no site
-                                são meramente informativas e não devem ser consideradas como orientação profissional,
-                                financeira ou jurídica.
+                                O EbookSIM não garante que o site funcionará de forma ininterrupta ou livre de erros.
                             </p>
                             <p className="text-muted-foreground leading-relaxed mt-4">
-                                Ao utilizar o site, você concorda que o EbookSIM, seus proprietários, colaboradores
-                                e parceiros não poderão ser responsabilizados por quaisquer danos diretos, indiretos,
-                                incidentais, consequenciais ou punitivos resultantes do uso ou da incapacidade de uso
-                                de nosso site e de seu conteúdo.
+                                Não somos responsáveis por:
                             </p>
-                        </section>
-
-                        {/* Conteúdo Gerado por Usuários */}
-                        <section>
-                            <h2 className="text-2xl font-semibold mb-4">9. Conteúdo Gerado por Usuários</h2>
-                            <p className="text-muted-foreground leading-relaxed">
-                                Ao enviar comentários, depoimentos sobre livros ou qualquer outro tipo de conteúdo
-                                para o site EbookSIM, você declara ser o legítimo autor do material enviado e nos
-                                concede uma licença gratuita, irrevogável e sem restrições territoriais para utilizar,
-                                reproduzir e divulgar esse conteúdo em nossas plataformas, sempre respeitando a sua autoria.
+                            <ul className="list-disc list-inside space-y-2 text-muted-foreground mt-2">
+                                <li>Danos decorrentes de falhas técnicas, indisponibilidades ou uso indevido do site;</li>
+                                <li>Informações ou conteúdos disponibilizados por terceiros.</li>
+                            </ul>
+                            <p className="text-muted-foreground leading-relaxed mt-4">
+                                O EbookSIM não se responsabiliza por problemas ou limitações decorrentes da incompatibilidade de softwares ou dispositivos utilizados pelo usuário para a leitura e acesso dos ebooks adquiridos. É responsabilidade do usuário certificar-se de possuir os recursos tecnológicos adequados para o consumo do conteúdo digital.
+                            </p>
+                            <p className="text-muted-foreground leading-relaxed mt-4">
+                                O usuário é o único responsável pela utilização que faz do site e dos ebooks adquiridos.
                             </p>
                         </section>
 
                         {/* Contato */}
                         <section>
-                            <h2 className="text-2xl font-semibold mb-4">Dúvidas ou Comentários?</h2>
+                            <h2 className="text-2xl font-semibold mb-4">Contato</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                Se tiver dúvidas sobre estes termos, não hesite em nos contatar através do e-mail
-                                <strong> jbmidiadigital@gmail.com</strong>.
+                                Em caso de dúvidas, solicitações ou suporte, entre em contato: <strong>jbmidiadigital@gmail.com</strong>
                             </p>
                         </section>
 
@@ -208,4 +196,4 @@ export default function TermsOfUsePage() {
             </div>
         </div>
     )
-} 
+}

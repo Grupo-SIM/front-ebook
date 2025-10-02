@@ -78,6 +78,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Função para limpar todos os cookies
   const clearAllCookies = () => {
+    // Verificar se estamos no cliente
+    if (typeof window === 'undefined') return
+
     // Limpar todos os cookies do domínio atual
     document.cookie.split(";").forEach((c) => {
       const eqPos = c.indexOf("=")
@@ -95,6 +98,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const checkAuth = () => {
+    // Verificar se estamos no cliente antes de acessar localStorage
+    if (typeof window === 'undefined') {
+      setIsLoading(false)
+      return
+    }
+
     try {
       const token = localStorage.getItem('token')
       const userData = localStorage.getItem('user')
@@ -130,6 +139,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const login = (userData: User, token: string) => {
+    // Verificar se estamos no cliente
+    if (typeof window === 'undefined') return
+
     const currentTime = Date.now().toString()
     localStorage.setItem('user', JSON.stringify(userData))
     localStorage.setItem('token', token)

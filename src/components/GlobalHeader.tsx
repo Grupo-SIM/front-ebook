@@ -67,9 +67,8 @@ export default function GlobalHeader() {
         const timeoutId = setTimeout(() => {
             if (searchTerm.trim()) {
                 router.push(`/dashboard?search=${encodeURIComponent(searchTerm.trim())}`)
-            } else {
-                router.push('/dashboard')
             }
+            // Removido o redirecionamento automático para dashboard quando searchTerm está vazio
         }, 500) // Aguarda 500ms após parar de digitar
 
         return () => clearTimeout(timeoutId)
