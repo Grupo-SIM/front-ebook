@@ -63,7 +63,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
           {!isActuallyFree && (
             <div className="flex items-center space-x-4 mb-6">
               <div className="flex items-center space-x-2">
-                <span className="text-2xl font-bold">R$ {book.price.toFixed(2)}</span>
+                <span className="text-2xl font-bold">R$ {book.originalPrice?.toFixed(2)}</span>
                 {book.originalPrice && book.originalPrice > book.price && (
                   <span className="text-lg text-muted-foreground line-through">
                     R$ {book.originalPrice.toFixed(2)}

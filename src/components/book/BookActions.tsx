@@ -47,7 +47,19 @@ export default function BookActions({
   // Lógica: se existir originalPrice, ele é o preço principal e price fica riscado
   const hasDiscount = typeof originalPrice === 'number';
 
-  const discount = originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0
+  // ✅ CORRIGIDO: price = preço original, originalPrice = preço com desconto
+  const discount = price && originalPrice && price > originalPrice 
+    ? Math.round(((price - originalPrice) / price) * 100) 
+    : 0
+  
+  // 🔍 DEBUG - Log do cálculo de desconto
+  console.log('🔍 BookActions - Cálculo de desconto:', {
+    bookId,
+    originalPrice: `R$ ${originalPrice} (preço com desconto)`,
+    price: `R$ ${price} (preço original)`,
+    discount: `${discount}%`,
+    formula: price && originalPrice ? `((${price} - ${originalPrice}) / ${price}) * 100 = ${discount}%` : 'N/A'
+  })
 
   const handleToggleCart = () => {
     // Para livros gratuitos, não adicionar ao carrinho
