@@ -65,11 +65,14 @@ export default function BookCard({
               GRÁTIS
             </Badge>
           ) : (
-            book.originalPrice && (
-              <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-red-500 hover:bg-red-600 text-white border-0 z-10 text-xs">
-                -{Math.round(((book.originalPrice - book.price) / book.originalPrice) * 100)}% OFF
-              </Badge>
-            )
+            book.originalPrice && book.price && book.price > book.originalPrice && (() => {
+              const discount = Math.round(((book.price - book.originalPrice) / book.price) * 100);
+              return (
+                <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-red-500 hover:bg-red-600 text-white border-0 z-10 text-xs">
+                  -{discount}% OFF
+                </Badge>
+              );
+            })()
           )}
 
           <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1 sm:gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
@@ -139,7 +142,7 @@ export default function BookCard({
             {/* Preço - só mostrar se não for gratuito */}
             {!isFreeBook ? (
               <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2">
-                {typeof book.originalPrice === 'number' ? (
+                {book.originalPrice && book.price && book.price > book.originalPrice ? (
                   <>
                     <span className="text-sm sm:text-lg font-bold">
                       R$ {book.originalPrice.toFixed(2)}

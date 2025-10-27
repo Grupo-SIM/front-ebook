@@ -267,7 +267,7 @@ export default function BookActions({
           {!isActuallyFree && (
             <div className="text-center space-y-2">
               <div className="flex items-center justify-center space-x-3">
-                {hasDiscount ? (
+                {hasDiscount && price > originalPrice ? (
                   <>
                     <span className="text-3xl font-bold">R$ {originalPrice.toFixed(2)}</span>
                     <div className="text-center">
@@ -279,20 +279,17 @@ export default function BookActions({
                 ) : (
                   <span className="text-3xl font-bold">R$ {price.toFixed(2)}</span>
                 )}
-                {originalPrice && originalPrice > price && (
+                {price && originalPrice && price > originalPrice && (
                   <div className="text-center">
-                    <span className="text-lg text-muted-foreground line-through block">
-                      R$ {originalPrice.toFixed(2)}
-                    </span>
                     <Badge variant="destructive" className="text-xs">
                       {discount}% OFF
                     </Badge>
                   </div>
                 )}
               </div>
-              {originalPrice && originalPrice > price && (
+              {price && originalPrice && price > originalPrice && (
                 <p className="text-sm text-green-600 font-medium">
-                  Você economiza R$ {(originalPrice - price).toFixed(2)}
+                  Você economiza R$ {(price - originalPrice).toFixed(2)}
                 </p>
               )}
             </div>

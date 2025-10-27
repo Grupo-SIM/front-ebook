@@ -74,27 +74,38 @@ export default function CartItemCard({
             <div className="flex items-center justify-between">
               <div className="text-right">
                 <div className="flex items-center gap-2">
-                  {item.bookOriginalPrice && (
+                  {item.bookOriginalPrice && item.bookPrice && item.bookPrice > item.bookOriginalPrice && (
                     <span className="text-sm text-muted-foreground line-through">
-                      R$ {(item.bookOriginalPrice * item.quantity).toFixed(2)}
+                      R$ {(item.bookPrice * item.quantity).toFixed(2)}
                     </span>
                   )}
                   <span className="text-xl font-bold">
-                    R$ {(item.bookPrice * item.quantity).toFixed(2)}
+                    R$ {((item.bookOriginalPrice ? item.bookOriginalPrice : item.bookPrice) * item.quantity).toFixed(2)}
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  R$ {item.bookPrice.toFixed(2)} cada
+                  R$ {(item.bookOriginalPrice ? item.bookOriginalPrice : item.bookPrice).toFixed(2)} cada
                 </p>
               </div>
             </div>
-            {item.bookOriginalPrice && (
-              <div className="mt-2">
-                <Badge variant="destructive" className="text-xs">
-                  {Math.round(((item.bookOriginalPrice - item.bookPrice) / item.bookOriginalPrice) * 100)}% OFF
-                </Badge>
-              </div>
-            )}
+            {item.bookOriginalPrice && item.bookPrice && item.bookPrice > item.bookOriginalPrice && (() => {
+              const discount = Math.round(((item.bookPrice - item.bookOriginalPrice) / item.bookPrice) * 100);
+              console.log('🔍 CartItemCard - Cálculo de desconto:', {
+                bookId: item.bookId,
+                bookTitle: item.bookTitle,
+                bookOriginalPrice: `R$ ${item.bookOriginalPrice} (preço com desconto)`,
+                bookPrice: `R$ ${item.bookPrice} (preço original)`,
+                discount: `${discount}%`,
+                formula: `((${item.bookPrice} - ${item.bookOriginalPrice}) / ${item.bookPrice}) * 100 = ${discount}%`
+              });
+              return (
+                <div className="mt-2">
+                  <Badge variant="destructive" className="text-xs">
+                    {discount}% OFF
+                  </Badge>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </CardContent>
