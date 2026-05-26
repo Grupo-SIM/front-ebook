@@ -234,12 +234,6 @@ export default function GlobalHeader() {
                                         >
                                             Entrar
                                         </Button>
-                                        <Button
-                                            size="sm"
-                                            onClick={() => router.push('/auth/register')}
-                                        >
-                                            Cadastrar
-                                        </Button>
                                     </div>
                                     <Button
                                         variant="outline"
@@ -267,15 +261,6 @@ export default function GlobalHeader() {
                                                 }}
                                             >
                                                 Entrar
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem
-                                                className="cursor-pointer"
-                                                onClick={() => {
-                                                    router.push('/auth/register')
-                                                    setIsMobileMenuOpen(false)
-                                                }}
-                                            >
-                                                Cadastrar
                                             </DropdownMenuItem>
                                             <DropdownMenuItem
                                                 className="cursor-pointer"

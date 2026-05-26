@@ -273,23 +273,34 @@ export default function BookActions({
 
   return (
     <>
+      {/* Card de cashback */}
+      {!isActuallyFree && (
+        <div className="rounded-xl border border-green-500/40 bg-green-950/30 dark:bg-green-900/20 p-4 flex items-center gap-3 mb-3">
+          <span className="text-2xl">💸</span>
+          <div>
+            <p className="text-green-400 font-bold text-sm leading-tight">100% de Cashback</p>
+            <p className="text-green-300/80 text-xs leading-tight">Ganhe o valor total de volta na sua compra</p>
+          </div>
+        </div>
+      )}
+
       <Card className="sticky top-8">
         <CardContent className="p-6 space-y-6">
           {/* Seção de preço */}
           {!isActuallyFree && (
             <div className="text-center space-y-2">
-              <div className="flex items-center justify-center space-x-3">
+              <div className="flex items-center justify-center gap-2 flex-wrap">
                 {hasDiscount && price > originalPrice ? (
                   <>
-                    <span className="text-3xl font-bold">R$ {originalPrice.toFixed(2)}</span>
+                    <span className="text-3xl font-bold whitespace-nowrap">R$ {originalPrice.toFixed(2)}</span>
                     <div className="text-center">
-                      <span className="text-lg text-muted-foreground line-through block">
+                      <span className="text-lg text-muted-foreground line-through block whitespace-nowrap">
                         R$ {price.toFixed(2)}
                       </span>
                     </div>
                   </>
                 ) : (
-                  <span className="text-3xl font-bold">R$ {price.toFixed(2)}</span>
+                  <span className="text-3xl font-bold whitespace-nowrap">R$ {price.toFixed(2)}</span>
                 )}
                 {price && originalPrice && price > originalPrice && (
                   <div className="text-center">

@@ -102,9 +102,13 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div 
+      className="min-h-screen flex items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: 'url("/large-collection-old-books-wooden-shelves-generated-by-ai.jpg")' }}
+    >
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
   
-      <div className="absolute top-10 left-16">
+      <div className="absolute top-10 left-16 z-10">
         <Image
           src="/logonewwhite.svg"
           width={260}
@@ -115,27 +119,24 @@ export default function Login() {
         />
       </div>
 
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold text-center">
-            Fazer Login
-          </CardTitle>
-          <CardDescription className="text-center">
-            Entre com seu email e senha para acessar sua conta
-          </CardDescription>
-        </CardHeader>
+      <div className="w-full max-w-[1200px] min-h-[700px] bg-white rounded-3xl overflow-hidden relative z-10 flex shadow-2xl mx-4">
+        
+        {/* Lado Esquerdo: Formulário */}
+        <div className="w-full md:w-1/2 p-8 md:p-16 lg:p-24 flex flex-col justify-center bg-white">
+          <div className="mb-8 text-center">
+            <h1 className="text-3xl font-bold text-black mb-2">Login</h1>
+            <p className="text-gray-500 text-sm">Entre com seu email e senha para acessar</p>
+          </div>
 
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-black font-medium">Email</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
                   placeholder="seu@email.com"
-                  className="pl-10"
+                  className="bg-gray-50 border border-gray-300 text-black placeholder:text-gray-500 focus:border-black focus:ring-black shadow-sm"
                   {...register('email', {
                     required: 'Email é obrigatório',
                     pattern: {
@@ -146,19 +147,18 @@ export default function Login() {
                 />
               </div>
               {errors.email && (
-                <p className="text-sm text-destructive">{errors.email.message}</p>
+                <p className="text-sm text-red-500">{errors.email.message}</p>
               )}
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Senha</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-black font-medium">Senha</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="Digite sua senha"
-                  className="pl-10 pr-10"
+                  placeholder="••••••••"
+                  className="bg-gray-50 border border-gray-300 text-black placeholder:text-gray-500 focus:border-black focus:ring-black shadow-sm pr-10"
                   {...register('password', {
                     required: 'Senha é obrigatória',
                     minLength: {
@@ -172,83 +172,93 @@ export default function Login() {
                   variant="ghost"
                   size="icon"
                   onClick={togglePasswordVisibility}
-                  className="absolute right-1 top-1 h-7 w-7"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-gray-400 hover:text-gray-600 cursor-pointer"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
               </div>
               {errors.password && (
-                <p className="text-sm text-destructive">{errors.password.message}</p>
+                <p className="text-sm text-red-500">{errors.password.message}</p>
               )}
             </div>
 
+            <div className="flex justify-end pb-2">
+              <Button
+                type="button"
+                variant="link"
+                onClick={handleForgotPasswordRedirect}
+                className="px-0 font-medium text-gray-500 hover:text-black cursor-pointer h-auto"
+              >
+                Esqueci minha senha
+              </Button>
+            </div>
+
             {error && (
-              <div className="flex items-center space-x-2 p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
+              <div className="flex items-center space-x-2 p-3 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg">
                 <AlertCircle className="h-4 w-4" />
                 <span>{error}</span>
               </div>
             )}
 
             {success && (
-              <div className="flex items-center space-x-2 p-3 text-sm text-green-600 bg-green-50 border border-green-200 rounded-md dark:text-green-400 dark:bg-green-950 dark:border-green-800">
+              <div className="flex items-center space-x-2 p-3 text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>Login realizado com sucesso! Redirecionando...</span>
               </div>
             )}
 
-            <div className="flex items-center justify-end pb-4">
-              <Button
-                type="button"
-                variant="link"
-                onClick={handleForgotPasswordRedirect}
-                className="h-auto p-0 text-sm cursor-pointer"
-              >
-                Esqueci minha senha
-              </Button>
-            </div>
-          </CardContent>
-
-          <CardFooter className="flex flex-col space-y-4">
             <Button
               type="submit"
-              className="w-full cursor-pointer"
+              className="w-full bg-black text-white hover:bg-gray-900 rounded-xl h-11 cursor-pointer font-medium"
               disabled={isSubmitting || success}
             >
               {success ? (
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center justify-center space-x-2">
                   <CheckCircle2 className="h-4 w-4" />
                   <span>Logado!</span>
                 </div>
               ) : isSubmitting ? (
-                <div className="flex items-center space-x-2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
+                <div className="flex items-center justify-center space-x-2">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
                   <span>Entrando...</span>
                 </div>
               ) : (
-                'Entrar'
+                'Login'
               )}
             </Button>
 
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-            </div>
-            <p className="text-center text-sm text-muted-foreground">
-              Não tem uma conta?{" "}
+            <div className="text-center pt-2">
+              <span className="text-sm text-gray-500">
+                Não tem uma conta?{" "}
+              </span>
               <Button
                 type="button"
                 variant="link"
                 onClick={handleRegisterRedirect}
-                className="h-auto p-0 text-sm font-medium cursor-pointer"
+                className="h-auto p-0 text-sm font-bold text-black hover:underline cursor-pointer"
               >
                 Criar conta
               </Button>
-            </p>
-          </CardFooter>
-        </form>
-      </Card>
+            </div>
+          </form>
+        </div>
+
+        {/* Lado Direito: Imagem */}
+        <div className="hidden md:flex md:w-1/2 p-2 bg-white">
+           <div 
+             className="w-full h-full rounded-2xl bg-cover bg-center relative overflow-hidden flex items-end p-10"
+             style={{ backgroundImage: 'url("/large-collection-old-books-wooden-shelves-generated-by-ai.jpg")' }}
+           >
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <div className="relative z-10">
+                <p className="text-white/90 text-2xl font-light leading-tight">Faça parte de</p>
+                <p className="text-white text-3xl font-bold leading-tight">Algo Incrível</p>
+              </div>
+           </div>
+        </div>
+
+      </div>
     </div>
   )
 }

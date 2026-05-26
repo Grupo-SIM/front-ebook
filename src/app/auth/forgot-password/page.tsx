@@ -83,28 +83,43 @@ export default function ForgotPassword() {
 
   return (
     <>
-      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold text-center">
-              Recuperar Senha
-            </CardTitle>
-            <CardDescription className="text-center">
-              Digite seu email para receber as instruções de recuperação de senha
-            </CardDescription>
-          </CardHeader>
+      <div 
+        className="min-h-screen flex items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: 'url("/large-collection-old-books-wooden-shelves-generated-by-ai.jpg")' }}
+      >
+        <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+        <div className="w-full max-w-[1200px] min-h-[700px] bg-white rounded-3xl overflow-hidden relative z-10 flex shadow-2xl mx-4">
+          
+          {/* Lado Esquerdo: Formulário */}
+          <div className="w-full md:w-1/2 p-8 md:p-16 lg:p-24 flex flex-col justify-center bg-white relative">
+            
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleBackToLogin}
+              className="absolute top-4 left-4 cursor-pointer text-gray-500 hover:text-black hover:bg-gray-100"
+              size="sm"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Voltar
+            </Button>
 
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+            <div className="mb-8 mt-4 text-center">
+              <h1 className="text-3xl font-bold text-black mb-2">Recuperar Senha</h1>
+              <p className="text-gray-500 text-sm">
+                Digite seu email para receber as instruções de recuperação
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="text-black font-medium">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="email"
                     type="email"
                     placeholder="seu@email.com"
-                    className="pl-10"
+                    className="bg-gray-50 border border-gray-300 text-black placeholder:text-gray-500 focus:border-black focus:ring-black shadow-sm"
                     {...register('email', {
                       required: 'Email é obrigatório',
                       pattern: {
@@ -115,71 +130,70 @@ export default function ForgotPassword() {
                   />
                 </div>
                 {errors.email && (
-                  <p className="text-sm text-destructive">{errors.email.message}</p>
+                  <p className="text-xs text-red-500">{errors.email.message}</p>
                 )}
               </div>
 
               {error && (
-                <div className="flex items-center space-x-2 p-3 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md">
+                <div className="flex items-center space-x-2 p-3 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg mt-2">
                   <AlertCircle className="h-4 w-4" />
                   <span>{error}</span>
                 </div>
               )}
 
               {success && (
-                <div className="flex items-center space-x-2 p-3 text-sm text-green-600 bg-green-50 border border-green-200 rounded-md dark:text-green-400 dark:bg-green-950 dark:border-green-800">
+                <div className="flex items-center space-x-2 p-3 text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg mt-2">
                   <CheckCircle2 className="h-4 w-4" />
                   <span>Email de recuperação enviado com sucesso!</span>
                 </div>
               )}
 
-              <div className="bg-muted/50 p-4 rounded-md mb-4">
-                <p className="text-sm text-muted-foreground">
+              <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <p className="text-sm text-gray-500">
                   Você receberá um email com instruções para criar uma nova senha.
                   Verifique também sua caixa de spam.
                 </p>
               </div>
-            </CardContent>
 
-            <CardFooter className="flex flex-col space-y-4">
-              <Button
-                type="submit"
-                className="w-full cursor-pointer"
-                disabled={isSubmitting || success}
-              >
-                {success ? (
-                  <div className="flex items-center space-x-2">
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>Email Enviado!</span>
-                  </div>
-                ) : isSubmitting ? (
-                  <div className="flex items-center space-x-2">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
-                    <span>Enviando...</span>
-                  </div>
-                ) : (
-                  'Enviar Instruções'
-                )}
-              </Button>
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
+              <div className="pt-2">
+                <Button
+                  type="submit"
+                  className="w-full bg-black text-white hover:bg-gray-900 rounded-xl h-11 cursor-pointer font-medium"
+                  disabled={isSubmitting || success}
+                >
+                  {success ? (
+                    <div className="flex items-center justify-center space-x-2">
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span>Email Enviado!</span>
+                    </div>
+                  ) : isSubmitting ? (
+                    <div className="flex items-center justify-center space-x-2">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                      <span>Enviando...</span>
+                    </div>
+                  ) : (
+                    'Enviar Instruções'
+                  )}
+                </Button>
               </div>
+            </form>
+          </div>
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleBackToLogin}
-                className="w-full flex items-center gap-2 cursor-pointer"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Voltar para Login
-              </Button>
-            </CardFooter>
-          </form>
-        </Card>
+          {/* Lado Direito: Imagem */}
+          <div className="hidden md:flex md:w-1/2 p-2 bg-white">
+             <div 
+               className="w-full h-full rounded-2xl bg-cover bg-center relative overflow-hidden flex items-end p-10 min-h-[600px]"
+               style={{ backgroundImage: 'url("/large-collection-old-books-wooden-shelves-generated-by-ai.jpg")' }}
+             >
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="relative z-10">
+                  <p className="text-white/90 text-2xl font-light leading-tight">Faça parte de</p>
+                  <p className="text-white text-3xl font-bold leading-tight">Algo Incrível</p>
+                </div>
+             </div>
+          </div>
+          
+        </div>
       </div>
 
       <EmailSentModal
