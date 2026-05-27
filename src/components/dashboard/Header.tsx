@@ -262,7 +262,7 @@ export default function Header({
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => window.open('https://admin.ebooksim.com/auth/register', '_blank')}
+                                        onClick={() => window.location.href = 'https://admin.ebooksim.com/auth/register'}
                                         className="cursor-pointer"
                                     >
                                         Ser um vendedor
@@ -290,7 +290,7 @@ export default function Header({
                                             <DropdownMenuItem
                                                 className="cursor-pointer"
                                                 onClick={() => {
-                                                    window.open('https://admin.ebooksim.com/auth/register', '_blank')
+                                                    window.location.href = 'https://admin.ebooksim.com/auth/register'
                                                     setIsMobileMenuOpen(false)
                                                 }}
                                             >

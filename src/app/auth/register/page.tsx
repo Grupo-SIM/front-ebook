@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/Input'
 import { Label } from '@/components/ui/Label'
 import type { RegisterFormData } from '@/types/auth/auth.types'
 import { registerUser, type RegisterInputDTO, type ApiError } from '@/api/auth/register'
+import Image from 'next/image'
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState<boolean>(false)
@@ -79,7 +80,7 @@ export default function Register() {
   return (
     <div 
       className="min-h-screen flex items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: 'url("/large-collection-old-books-wooden-shelves-generated-by-ai.jpg")' }}
+      style={{ backgroundImage: 'url("/woman-using-digital-tablet-technology%202.svg")' }}
     >
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
       <div className="w-full max-w-[1200px] min-h-[700px] bg-white rounded-3xl overflow-hidden relative z-10 flex shadow-2xl mx-4 my-8 md:my-0">
@@ -99,7 +100,16 @@ export default function Register() {
             Voltar
           </Button>
 
-          <div className="mb-6 mt-4 text-center">
+          <div className="mb-6 mt-4 text-center flex flex-col items-center">
+            <a href="https://ebooksim.com/dashboard" className="block cursor-pointer hover:opacity-90 transition-opacity mb-6">
+              <Image
+                src="/4.svg"
+                width={200}
+                height={200}
+                alt="Logo da Empresa"
+                className="w-48 object-contain"
+              />
+            </a>
             <h1 className="text-3xl font-bold text-black mb-2">Criar Conta</h1>
             <p className="text-gray-500 text-sm">Preencha os dados abaixo para criar sua conta</p>
           </div>
@@ -300,7 +310,7 @@ export default function Register() {
         <div className="hidden md:flex md:w-1/2 p-2 bg-white">
            <div 
              className="w-full h-full rounded-2xl bg-cover bg-center relative overflow-hidden flex items-end p-10 min-h-[600px]"
-             style={{ backgroundImage: 'url("/large-collection-old-books-wooden-shelves-generated-by-ai.jpg")' }}
+             style={{ backgroundImage: 'url("/woman-using-digital-tablet-technology%202.svg")' }}
            >
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
               <div className="relative z-10">

@@ -104,26 +104,26 @@ export default function Login() {
   return (
     <div 
       className="min-h-screen flex items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: 'url("/large-collection-old-books-wooden-shelves-generated-by-ai.jpg")' }}
+      style={{ backgroundImage: 'url("/woman-using-digital-tablet-technology%202.svg")' }}
     >
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
   
-      <div className="absolute top-10 left-16 z-10">
-        <Image
-          src="/logonewwhite.svg"
-          width={260}
-          height={260}
-          alt="Logo da Empresa"
-          className="h-8 w-auto cursor-pointer"
-          onClick={() => router.push('/dashboard')}
-        />
-      </div>
+
 
       <div className="w-full max-w-[1200px] min-h-[700px] bg-white rounded-3xl overflow-hidden relative z-10 flex shadow-2xl mx-4">
         
         {/* Lado Esquerdo: Formulário */}
         <div className="w-full md:w-1/2 p-8 md:p-16 lg:p-24 flex flex-col justify-center bg-white">
-          <div className="mb-8 text-center">
+          <div className="mb-8 text-center flex flex-col items-center">
+            <a href="https://ebooksim.com/dashboard" className="block cursor-pointer hover:opacity-90 transition-opacity mb-4">
+              <Image
+                src="/4.svg"
+                width={200}
+                height={200}
+                alt="Logo da Empresa"
+                className="w-48 object-contain"
+              />
+            </a>
             <h1 className="text-3xl font-bold text-black mb-2">Login</h1>
             <p className="text-gray-500 text-sm">Entre com seu email e senha para acessar</p>
           </div>
@@ -248,7 +248,7 @@ export default function Login() {
         <div className="hidden md:flex md:w-1/2 p-2 bg-white">
            <div 
              className="w-full h-full rounded-2xl bg-cover bg-center relative overflow-hidden flex items-end p-10"
-             style={{ backgroundImage: 'url("/large-collection-old-books-wooden-shelves-generated-by-ai.jpg")' }}
+             style={{ backgroundImage: 'url("/woman-using-digital-tablet-technology%202.svg")' }}
            >
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
               <div className="relative z-10">

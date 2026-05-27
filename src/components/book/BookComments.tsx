@@ -198,29 +198,6 @@ export default function BookComments({
         </div>
       )}
 
-      {!isAuthenticated && (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <p className="text-muted-foreground">
-                Faça login para avaliar este Ebook
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {isAuthenticated && !canReview && !isCheckingPurchase && (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <p className="text-muted-foreground">
-                Apenas usuários que compraram este Ebook podem avaliá-lo
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {isCheckingPurchase && (
         <Card>
@@ -238,9 +215,21 @@ export default function BookComments({
       {/* Lista de comentários */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">
-            Comentários ({comments.length.toLocaleString()})
-          </CardTitle>
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <CardTitle className="text-lg">
+              Comentários ({comments.length.toLocaleString()})
+            </CardTitle>
+            {!isAuthenticated && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-yellow-500/40 bg-yellow-500/10 text-yellow-400 text-xs font-medium">
+                Faça login para avaliar
+              </span>
+            )}
+            {isAuthenticated && !canReview && !isCheckingPurchase && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-yellow-500/40 bg-yellow-500/10 text-yellow-400 text-xs font-medium">
+                Apenas compradores podem avaliar
+              </span>
+            )}
+          </div>
         </CardHeader>
         <CardContent className="space-y-6">
           {isLoadingReviews ? (

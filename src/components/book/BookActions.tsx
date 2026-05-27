@@ -293,21 +293,17 @@ export default function BookActions({
                 {hasDiscount && price > originalPrice ? (
                   <>
                     <span className="text-3xl font-bold whitespace-nowrap">R$ {originalPrice.toFixed(2)}</span>
-                    <div className="text-center">
-                      <span className="text-lg text-muted-foreground line-through block whitespace-nowrap">
-                        R$ {price.toFixed(2)}
-                      </span>
-                    </div>
+                    <span className="text-lg text-muted-foreground line-through whitespace-nowrap">
+                      R$ {price.toFixed(2)}
+                    </span>
                   </>
                 ) : (
                   <span className="text-3xl font-bold whitespace-nowrap">R$ {price.toFixed(2)}</span>
                 )}
                 {price && originalPrice && price > originalPrice && (
-                  <div className="text-center">
-                    <Badge variant="destructive" className="text-xs">
-                      {discount}% OFF
-                    </Badge>
-                  </div>
+                  <Badge className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-md shadow-red-900/40">
+                    {discount}% OFF
+                  </Badge>
                 )}
               </div>
               {price && originalPrice && price > originalPrice && (
@@ -400,21 +396,21 @@ export default function BookActions({
           {/* Informações do produto */}
           <div className="pt-4 border-t border-border">
             <div className="space-y-2 text-sm text-muted-foreground">
-              <div className="flex justify-between">
-                <span>📱 Formato:</span>
+              <div className="flex items-center gap-1">
+                <span className="font-medium text-foreground">Formato:</span>
                 <span>Ebook Digital</span>
               </div>
-              <div className="flex justify-between">
-                <span>⚡ Entrega:</span>
+              <div className="flex items-center gap-1">
+                <span className="font-medium text-foreground">Entrega:</span>
                 <span>Instantânea</span>
               </div>
-              <div className="flex justify-between">
-                <span>📖 Compatibilidade:</span>
+              <div className="flex items-center gap-1">
+                <span className="font-medium text-foreground">Compatibilidade:</span>
                 <span>Todos os dispositivos</span>
               </div>
               {isActuallyFree && (
-                <div className="flex justify-between">
-                  <span>💰 Custo:</span>
+                <div className="flex items-center gap-1">
+                  <span className="font-medium text-foreground">Custo:</span>
                   <span className="text-green-600 font-medium">Gratuito</span>
                 </div>
               )}

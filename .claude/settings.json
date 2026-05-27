@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/breno/Desktop/JB/**)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\breno\\Desktop\\JB\\back-ebook\\src\\auth\\dto",
+      "c:\\Users\\breno\\Desktop\\JB\\back-ebook\\src\\auth"
+    ]
+  }
+}

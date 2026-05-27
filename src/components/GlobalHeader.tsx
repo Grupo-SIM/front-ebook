@@ -230,6 +230,7 @@ export default function GlobalHeader() {
                                         <Button
                                             variant="ghost"
                                             size="sm"
+                                            className="cursor-pointer"
                                             onClick={() => router.push('/auth/login')}
                                         >
                                             Entrar
@@ -238,7 +239,8 @@ export default function GlobalHeader() {
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => window.open('https://admin.ebooksim.com/auth/register', '_blank')}
+                                        className="cursor-pointer"
+                                        onClick={() => window.location.href = 'https://admin.ebooksim.com/auth/register'}
                                     >
                                         Ser um vendedor
                                     </Button>
@@ -265,7 +267,7 @@ export default function GlobalHeader() {
                                             <DropdownMenuItem
                                                 className="cursor-pointer"
                                                 onClick={() => {
-                                                    window.open('https://admin.ebooksim.com/auth/register', '_blank')
+                                                    window.location.href = 'https://admin.ebooksim.com/auth/register'
                                                     setIsMobileMenuOpen(false)
                                                 }}
                                             >

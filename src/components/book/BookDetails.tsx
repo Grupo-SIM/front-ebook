@@ -34,7 +34,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-      <div className="flex justify-center lg:justify-start">
+      <div className="flex justify-center">
         <div className="relative">
           <img
             src={book.cover}
@@ -42,7 +42,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
             className="w-80 h-auto object-cover rounded-lg shadow-lg"
           />
           {!isActuallyFree && book.originalPrice && book.originalPrice > book.price && (
-            <Badge className="absolute top-4 left-4 bg-red-500 hover:bg-red-600 text-white">
+            <Badge className="absolute top-4 left-4 bg-red-600 hover:bg-red-700 text-white font-bold shadow-md shadow-red-900/50">
               -{Math.round(((book.originalPrice - book.price) / book.originalPrice) * 100)}% OFF
             </Badge>
           )}
