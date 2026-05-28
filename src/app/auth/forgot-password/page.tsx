@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/Input'
 import { Label } from '@/components/ui/Label'
 import EmailSentModal from '@/components/EmailSentModal'
 import { requestPasswordRecovery, type ApiError } from '@/api/auth/recovery-password'
+import Image from 'next/image'
 
 interface ForgotPasswordFormData {
   email: string
@@ -83,11 +84,15 @@ export default function ForgotPassword() {
 
   return (
     <>
-      <div 
-        className="min-h-screen flex items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: 'url("/large-collection-old-books-wooden-shelves-generated-by-ai.jpg")' }}
-      >
-        <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+      <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+        <Image
+          src="/woman-using-digital-tablet-technology 2.svg"
+          alt="Background"
+          fill
+          className="object-cover object-center z-0"
+          priority
+        />
+        <div className="absolute inset-0 bg-black/80 backdrop-blur-sm z-0" />
         <div className="w-full max-w-[1200px] min-h-[700px] bg-white rounded-3xl overflow-hidden relative z-10 flex shadow-2xl mx-4">
           
           {/* Lado Esquerdo: Formulário */}
@@ -180,13 +185,17 @@ export default function ForgotPassword() {
           </div>
 
           {/* Lado Direito: Imagem */}
-          <div className="hidden md:flex md:w-1/2 p-2 bg-white">
-             <div 
-               className="w-full h-full rounded-2xl bg-cover bg-center relative overflow-hidden flex items-end p-10 min-h-[600px]"
-               style={{ backgroundImage: 'url("/large-collection-old-books-wooden-shelves-generated-by-ai.jpg")' }}
-             >
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <div className="relative z-10">
+          <div className="hidden md:flex md:w-1/2 p-2 bg-white relative z-10">
+             <div className="w-full h-full rounded-2xl relative overflow-hidden flex items-end p-10">
+                <Image
+                  src="/woman-using-digital-tablet-technology 2.svg"
+                  alt="Background details"
+                  fill
+                  className="object-cover object-center z-0"
+                  priority
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10" />
+                <div className="relative z-20">
                   <p className="text-white/90 text-2xl font-light leading-tight">Faça parte de</p>
                   <p className="text-white text-3xl font-bold leading-tight">Algo Incrível</p>
                 </div>
