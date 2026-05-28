@@ -10,12 +10,14 @@ import type { UserProfile } from '@/types/settings/settings.types'
 import { changePassword } from '@/api/settings/change-password'
 import { updateUserProfile } from '@/api/settings/update-profile'
 import { getUserProfile } from '@/api/settings/get-profile'
+import { useAuth } from '@/app/contexts/AuthContext'
 
 export default function SettingsPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
+  const { updateUser } = useAuth()
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -60,6 +62,10 @@ export default function SettingsPage() {
           updatedAt: new Date(updatedUser.updatedAt)
         }
         setProfile(updatedProfile)
+        updateUser({
+          name: updatedProfile.name,
+          avatarUrl: updatedProfile.avatar,
+        })
       }
     } catch (error: any) {
       console.error('Erro ao atualizar perfil:', error)

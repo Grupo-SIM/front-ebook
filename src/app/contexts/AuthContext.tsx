@@ -18,6 +18,7 @@ interface AuthContextType {
   logout: () => void
   checkAuth: () => void
   requireAuth: (onAuthRequired?: () => void) => boolean
+  updateUser: (updatedData: Partial<User>) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -168,6 +169,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true
   }
 
+  const updateUser = (updatedData: Partial<User>) => {
+    if (!user) return
+    const newUser = { ...user, ...updatedData }
+    setUser(newUser)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('user', JSON.stringify(newUser))
+    }
+  }
+
   return (
     <AuthContext.Provider value={{
       user,
@@ -176,7 +186,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       logout,
       checkAuth,
-      requireAuth
+      requireAuth,
+      updateUser
     }}>
       {children}
     </AuthContext.Provider>

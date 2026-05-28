@@ -204,7 +204,7 @@ export default function GlobalHeader() {
                                     <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/library')}>
                                         Minha Biblioteca
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem className='cursor-pointer' onClick={() => window.open('https://admin.ebooksim.com/financeiro', '_blank')}>
+                                    <DropdownMenuItem className='cursor-pointer' onClick={() => window.location.href = 'https://admin.ebooksim.com/financeiro'}>
                                         Minhas vendas
                                     </DropdownMenuItem>
                                     <DropdownMenuItem className='cursor-pointer' onClick={() => router.push('/settings')}>

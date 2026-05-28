@@ -102,12 +102,15 @@ export default function Login() {
   }
 
   return (
-    <div 
-      className="min-h-screen flex items-center justify-center p-4 relative bg-cover bg-center bg-no-repeat"
-      style={{ backgroundImage: 'url("/woman-using-digital-tablet-technology%202.svg")' }}
-    >
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
-  
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+      <Image
+        src="/woman-using-digital-tablet-technology 2.svg"
+        alt="Background login"
+        fill
+        className="object-cover object-center z-0"
+        priority
+      />
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm z-0" />
 
 
       <div className="w-full max-w-[1200px] min-h-[700px] bg-white rounded-3xl overflow-hidden relative z-10 flex shadow-2xl mx-4">
@@ -122,6 +125,7 @@ export default function Login() {
                 height={200}
                 alt="Logo da Empresa"
                 className="w-48 object-contain"
+                priority
               />
             </a>
             <h1 className="text-3xl font-bold text-black mb-2">Login</h1>
@@ -244,14 +248,17 @@ export default function Login() {
           </form>
         </div>
 
-        {/* Lado Direito: Imagem */}
-        <div className="hidden md:flex md:w-1/2 p-2 bg-white">
-           <div 
-             className="w-full h-full rounded-2xl bg-cover bg-center relative overflow-hidden flex items-end p-10"
-             style={{ backgroundImage: 'url("/woman-using-digital-tablet-technology%202.svg")' }}
-           >
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              <div className="relative z-10">
+        <div className="hidden md:flex md:w-1/2 p-2 bg-white relative z-10">
+           <div className="w-full h-full rounded-2xl relative overflow-hidden flex items-end p-10">
+              <Image
+                src="/woman-using-digital-tablet-technology 2.svg"
+                alt="Background details"
+                fill
+                className="object-cover object-center z-0"
+                priority
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10" />
+              <div className="relative z-20">
                 <p className="text-white/90 text-2xl font-light leading-tight">Faça parte de</p>
                 <p className="text-white text-3xl font-bold leading-tight">Algo Incrível</p>
               </div>
