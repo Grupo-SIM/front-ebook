@@ -280,6 +280,7 @@ export default function BookActions({
           <div>
             <p className="text-green-400 font-bold text-sm leading-tight">100% de Cashback</p>
             <p className="text-green-300/80 text-xs leading-tight">Ganhe o valor total de volta na sua compra</p>
+            <p className="text-green-300/50 text-[10px] leading-tight mt-1">* até R$ 250 por transação</p>
           </div>
         </div>
       )}
