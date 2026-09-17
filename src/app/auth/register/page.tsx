@@ -1,7 +1,7 @@
 "use client"
 import { useForm, type SubmitHandler } from 'react-hook-form'
 import { Eye, EyeOff, Mail, Lock, User, UserPlus, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/Card'
@@ -12,6 +12,14 @@ import { registerUser, type RegisterInputDTO, type ApiError } from '@/api/auth/r
 import Image from 'next/image'
 
 export default function Register() {
+  return (
+    <Suspense fallback={null}>
+      <RegisterForm />
+    </Suspense>
+  )
+}
+
+function RegisterForm() {
   const [showPassword, setShowPassword] = useState<boolean>(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false)
   const [error, setError] = useState<string>('')

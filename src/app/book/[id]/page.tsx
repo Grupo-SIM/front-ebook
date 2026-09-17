@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
 import { useState, useEffect, use } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import BookDetails from '@/components/book/BookDetails'
@@ -30,17 +30,17 @@ interface BookPageProps {
 export default function BookPage({ params }: BookPageProps) {
   const resolvedParams = use(params)
   const bookId = resolvedParams.id
-  const searchParams = useSearchParams()
   const { isAuthenticated, isLoading: authLoading, user } = useAuth()
   const { addToCart, removeFromCart: removeFromCartHook } = useCart()
 
   // Captura ?refp=CODE (link de afiliado por-produto) e associa ao livro desta página
   useEffect(() => {
-    const refp = searchParams.get('refp')
+    if (typeof window === 'undefined') return
+    const refp = new URLSearchParams(window.location.search).get('refp')
     if (refp && refp.trim().length > 0) {
       setProductAffiliateRef(Number(bookId), refp)
     }
-  }, [bookId, searchParams])
+  }, [bookId])
 
   const [book, setBook] = useState<BookDetail | null>(null)
   const [isFavorite, setIsFavorite] = useState(false)
