@@ -2,7 +2,7 @@
 import { useForm, type SubmitHandler } from 'react-hook-form'
 import { Eye, EyeOff, Mail, Lock, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
@@ -17,7 +17,11 @@ export default function Login() {
   const [error, setError] = useState<string>('')
   const [success, setSuccess] = useState<boolean>(false)
   const router = useRouter()
-  const { login } = useAuth() 
+  const searchParams = useSearchParams()
+  const { login } = useAuth()
+
+  const rawRedirect = searchParams.get('redirect')
+  const redirectTo = rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/'
 
   const {
     register,
@@ -53,7 +57,7 @@ export default function Login() {
     setSuccess(true)
 
     setTimeout(() => {
-      router.push('/')
+      router.push(redirectTo)
     }, 1500)
 
   } catch (error) {
@@ -94,7 +98,7 @@ export default function Login() {
   }
 
   const handleRegisterRedirect = (): void => {
-    router.push('/auth/register')
+    router.push(rawRedirect ? `/auth/register?redirect=${encodeURIComponent(redirectTo)}` : '/auth/register')
   }
 
   const handleForgotPasswordRedirect = (): void => {

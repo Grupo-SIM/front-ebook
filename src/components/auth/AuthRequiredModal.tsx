@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unescaped-entities */
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { 
   Dialog, 
   DialogContent, 
@@ -24,6 +24,8 @@ export default function AuthRequiredModal({
   bookTitle
 }: AuthRequiredModalProps) {
   const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
 
   const getActionText = () => {
     switch (action) {
@@ -49,13 +51,18 @@ export default function AuthRequiredModal({
     }
   }
 
+  const getCurrentUrl = () => {
+    const qs = searchParams.toString()
+    return qs ? `${pathname}?${qs}` : pathname
+  }
+
   const handleLogin = () => {
-    router.push('/auth/login')
+    router.push(`/auth/login?redirect=${encodeURIComponent(getCurrentUrl())}`)
     onClose()
   }
 
   const handleRegister = () => {
-    router.push('/auth/register')
+    router.push(`/auth/register?redirect=${encodeURIComponent(getCurrentUrl())}`)
     onClose()
   }
 

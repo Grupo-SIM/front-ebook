@@ -9,6 +9,11 @@ export interface AddressDTO {
   phone: string;
 }
 
+export interface CartItemAffiliateDTO {
+  cartItemId: number;
+  affiliateCode: string;
+}
+
 export interface CreateOrderDTO {
   paymentMethod: 'credit_card' | 'pix' | 'bank_transfer' | 'paypal';
   shippingAddress: AddressDTO;
@@ -16,11 +21,13 @@ export interface CreateOrderDTO {
   notes?: string;
   cartItemIds: number[];
   affiliateCode?: string;
+  itemAffiliateCodes?: CartItemAffiliateDTO[];
 }
 
 export interface SimpleOrderDTO {
   cartItemIds: number[];
   affiliateCode?: string;
+  itemAffiliateCodes?: CartItemAffiliateDTO[];
 }
 
 const AFFILIATE_COOKIE = 'affiliate_ref';

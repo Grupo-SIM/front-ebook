@@ -13,6 +13,7 @@ import { createBookOrder } from '@/api/orders/create-order'
 import { getOrderById } from '@/api/orders/get-order-by-id'
 import { downloadBook } from '@/api/books/books-details'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
+import { getProductAffiliateRef } from '@/lib/affiliate-product-ref'
 
 interface ExtendedBookActionsProps extends BookActionsProps {
   bookTitle?: string
@@ -155,7 +156,7 @@ export default function BookActions({
 
     try {
       // Cria o pedido direto do livro
-      const order = await createBookOrder({ bookId, quantity: 1 })
+      const order = await createBookOrder({ bookId, quantity: 1, affiliateCode: getProductAffiliateRef(bookId) })
       // Busca o pedido pelo ID para pegar o checkoutUrl
       const orderData = await getOrderById(order.id)
       if (orderData.checkoutUrl) {

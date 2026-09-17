@@ -10,6 +10,7 @@ import type { CheckoutItem } from '@/types/checkout'
 import { getCartItems } from '@/api/cart/get-cart'
 import { removeFromCart } from '@/api/cart/remove-from-cart'
 import { createSimpleOrder } from '@/api/orders/create-order'
+import { getProductAffiliateRef } from '@/lib/affiliate-product-ref'
 
 export default function CartPage() {
   const [items, setItems] = useState<CheckoutItem[]>([])
@@ -93,8 +94,12 @@ export default function CartPage() {
     try {
       console.log('🔥 Criando pedido...')
       // Usar o endpoint simplificado conforme a nova API
+      const productCode = getProductAffiliateRef(selectedItem.bookId)
       const order = await createSimpleOrder({
-        cartItemIds: [selectedItem.id]
+        cartItemIds: [selectedItem.id],
+        itemAffiliateCodes: productCode
+          ? [{ cartItemId: selectedItem.id, affiliateCode: productCode }]
+          : undefined,
       })
 
       console.log('🔥 Pedido criado:', order)

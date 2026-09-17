@@ -2,7 +2,7 @@
 import { useForm, type SubmitHandler } from 'react-hook-form'
 import { Eye, EyeOff, Mail, Lock, User, UserPlus, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
@@ -17,6 +17,10 @@ export default function Register() {
   const [error, setError] = useState<string>('')
   const [success, setSuccess] = useState<boolean>(false)
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const rawRedirect = searchParams.get('redirect')
+  const safeRedirect = rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : null
+  const loginRedirectUrl = safeRedirect ? `/auth/login?redirect=${encodeURIComponent(safeRedirect)}` : '/auth/login'
 
   const {
     register,
@@ -55,7 +59,7 @@ export default function Register() {
       setSuccess(true)
 
       setTimeout(() => {
-        router.push('/auth/login')
+        router.push(loginRedirectUrl)
       }, 2000)
 
     } catch (error) {
@@ -74,7 +78,7 @@ export default function Register() {
   }
 
   const handleLoginRedirect = (): void => {
-    router.push('/auth/login')
+    router.push(loginRedirectUrl)
   }
 
   return (
