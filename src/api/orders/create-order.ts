@@ -15,10 +15,20 @@ export interface CreateOrderDTO {
   billingAddress?: AddressDTO;
   notes?: string;
   cartItemIds: number[];
+  affiliateCode?: string;
 }
 
 export interface SimpleOrderDTO {
   cartItemIds: number[];
+  affiliateCode?: string;
+}
+
+const AFFILIATE_COOKIE = 'affiliate_ref';
+
+function getAffiliateCodeFromCookie(): string | undefined {
+  if (typeof document === 'undefined') return undefined;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${AFFILIATE_COOKIE}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : undefined;
 }
 
 export interface OrderItemDTO {
@@ -74,7 +84,7 @@ export async function createOrder(data: CreateOrderDTO): Promise<OrderResponseDT
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, affiliateCode: data.affiliateCode ?? getAffiliateCodeFromCookie() }),
     });
 
     if (!response.ok) {
@@ -121,14 +131,15 @@ export async function createSimpleOrder(data: SimpleOrderDTO): Promise<OrderResp
       } as ApiError;
     }
 
-    console.log('🔥 Enviando dados para API:', data);
+    const payload = { ...data, affiliateCode: data.affiliateCode ?? getAffiliateCodeFromCookie() };
+    console.log('🔥 Enviando dados para API:', payload);
     const response = await fetch(`${API_BASE_URL}/checkout/orders`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
     });
 
     console.log('🔥 Response status:', response.status);
@@ -168,7 +179,7 @@ export async function createSimpleOrder(data: SimpleOrderDTO): Promise<OrderResp
   }
 }
 
-export async function createBookOrder(data: { bookId: number; quantity: number }): Promise<OrderResponseDTO> {
+export async function createBookOrder(data: { bookId: number; quantity: number; affiliateCode?: string }): Promise<OrderResponseDTO> {
   try {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -184,7 +195,7 @@ export async function createBookOrder(data: { bookId: number; quantity: number }
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, affiliateCode: data.affiliateCode ?? getAffiliateCodeFromCookie() }),
     });
 
     if (!response.ok) {
