@@ -53,6 +53,8 @@ function applyAffiliateCookie(request: NextRequest, response: NextResponse) {
       path: '/',
       sameSite: 'lax',
     })
+    // Impede que CDN/Next sirvam uma resposta cacheada sem o Set-Cookie desta request
+    response.headers.set('Cache-Control', 'private, no-store')
   }
 }
 
