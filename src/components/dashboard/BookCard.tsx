@@ -23,6 +23,11 @@ export default function BookCard({
   // Verificar se é livro gratuito
   const isFreeBook = book.price === 0 || book.price === null || book.price === undefined
 
+  // API é inconsistente sobre qual campo é o maior; usar min/max em vez de confiar no nome do campo
+  const currentPrice = book.originalPrice ? Math.min(book.price, book.originalPrice) : book.price
+  const strikePrice = book.originalPrice ? Math.max(book.price, book.originalPrice) : null
+  const hasDiscount = !!strikePrice && strikePrice > currentPrice
+
   const handleToggleFavorite = async (e: React.MouseEvent) => {
     e.stopPropagation()
     setFavoriteLoading(true)
@@ -65,8 +70,8 @@ export default function BookCard({
               GRÁTIS
             </Badge>
           ) : (
-            book.originalPrice && book.price && book.price > book.originalPrice && (() => {
-              const discount = Math.round(((book.price - book.originalPrice) / book.price) * 100);
+            hasDiscount && (() => {
+              const discount = Math.round(((strikePrice! - currentPrice) / strikePrice!) * 100);
               return (
                 <Badge className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-red-500 hover:bg-red-600 text-white border-0 z-10 text-xs">
                   -{discount}% OFF
@@ -126,7 +131,7 @@ export default function BookCard({
               {book.title}
             </h3>
             <p className="text-xs sm:text-sm text-muted-foreground line-clamp-1">
-              {book.author}
+              {book.publisher || book.author}
             </p>
           </div>
 
@@ -142,18 +147,12 @@ export default function BookCard({
             {/* Preço - só mostrar se não for gratuito */}
             {!isFreeBook ? (
               <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2">
-                {book.originalPrice && book.price && book.price > book.originalPrice ? (
-                  <>
-                    <span className="text-sm sm:text-lg font-bold">
-                      R$ {book.originalPrice.toFixed(2)}
-                    </span>
-                    <span className="text-xs sm:text-sm text-muted-foreground line-through">
-                      R$ {book.price.toFixed(2)}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-sm sm:text-lg font-bold">
-                    R$ {book.price.toFixed(2)}
+                <span className="text-sm sm:text-lg font-bold">
+                  R$ {currentPrice.toFixed(2)}
+                </span>
+                {hasDiscount && (
+                  <span className="text-xs sm:text-sm text-muted-foreground line-through">
+                    R$ {strikePrice!.toFixed(2)}
                   </span>
                 )}
               </div>

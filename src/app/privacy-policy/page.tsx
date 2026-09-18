@@ -164,7 +164,7 @@ export default function PrivacyPolicyPage() {
                                 <li>Retirar seu consentimento a qualquer momento.</li>
                             </ul>
                             <p className="text-muted-foreground leading-relaxed mt-4">
-                                Para exercer seus direitos, entre em contato pelo e-mail: <strong>jbmidiadigital@gmail.com</strong>.
+                                Para exercer seus direitos, entre em contato pelo e-mail: <strong>contatosimintermediacoes@gmail.com</strong>.
                             </p>
                         </section>
 
@@ -194,7 +194,7 @@ export default function PrivacyPolicyPage() {
                         <section>
                             <h2 className="text-2xl font-semibold mb-4">Contato</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                Se tiver dúvidas, solicitações ou preocupações sobre esta Política de Privacidade, fale conosco em: <strong>jbmidiadigital@gmail.com</strong>
+                                Se tiver dúvidas, solicitações ou preocupações sobre esta Política de Privacidade, fale conosco em: <strong>contatosimintermediacoes@gmail.com</strong>
                             </p>
                         </section>
 

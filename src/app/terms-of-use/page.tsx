@@ -87,7 +87,7 @@ export default function TermsOfUsePage() {
                                 Após este prazo, não haverá reembolso, salvo em casos excepcionais, como defeitos técnicos comprovados.
                             </p>
                             <p className="text-muted-foreground leading-relaxed mt-4">
-                                Para solicitar cancelamentos ou suporte, entre em contato pelo e-mail: <strong>jbmidiadigital@gmail.com</strong>.
+                                Para solicitar cancelamentos ou suporte, entre em contato pelo e-mail: <strong>contatosimintermediacoes@gmail.com</strong>.
                             </p>
                         </section>
 
@@ -187,7 +187,7 @@ export default function TermsOfUsePage() {
                         <section>
                             <h2 className="text-2xl font-semibold mb-4">Contato</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                Em caso de dúvidas, solicitações ou suporte, entre em contato: <strong>jbmidiadigital@gmail.com</strong>
+                                Em caso de dúvidas, solicitações ou suporte, entre em contato: <strong>contatosimintermediacoes@gmail.com</strong>
                             </p>
                         </section>
 

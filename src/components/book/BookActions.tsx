@@ -32,7 +32,6 @@ export default function BookActions({
   onPurchase,
   bookTitle
 }: ExtendedBookActionsProps) {
-  console.log('🔧 BookActions renderizado:', { bookId, price, isAuthenticated: true }) // <- Log de renderização
   const { isAuthenticated } = useAuth()
   const { toast } = useSimpleToast()
   const [cartLoading, setCartLoading] = useState(false)
@@ -45,22 +44,14 @@ export default function BookActions({
   // Dupla verificação: se price é 0/null/undefined, é gratuito
   const isActuallyFree = isFreeBook || price === 0 || price === null || price === undefined
 
-  // Lógica: se existir originalPrice, ele é o preço principal e price fica riscado
-  const hasDiscount = typeof originalPrice === 'number';
+  // API é inconsistente sobre qual campo é o maior; usar min/max em vez de confiar no nome do campo
+  const currentPrice = typeof originalPrice === 'number' ? Math.min(price, originalPrice) : price
+  const strikePrice = typeof originalPrice === 'number' ? Math.max(price, originalPrice) : null
+  const hasDiscount = !!strikePrice && strikePrice > currentPrice
 
-  // ✅ CORRIGIDO: price = preço original, originalPrice = preço com desconto
-  const discount = price && originalPrice && price > originalPrice 
-    ? Math.round(((price - originalPrice) / price) * 100) 
+  const discount = hasDiscount
+    ? Math.round(((strikePrice! - currentPrice) / strikePrice!) * 100)
     : 0
-  
-  // 🔍 DEBUG - Log do cálculo de desconto
-  console.log('🔍 BookActions - Cálculo de desconto:', {
-    bookId,
-    originalPrice: `R$ ${originalPrice} (preço com desconto)`,
-    price: `R$ ${price} (preço original)`,
-    discount: `${discount}%`,
-    formula: price && originalPrice ? `((${price} - ${originalPrice}) / ${price}) * 100 = ${discount}%` : 'N/A'
-  })
 
   const handleToggleCart = () => {
     // Para livros gratuitos, não adicionar ao carrinho
@@ -280,7 +271,7 @@ export default function BookActions({
           <span className="text-2xl">💸</span>
           <div>
             <p className="text-green-400 font-bold text-sm leading-tight">100% de Cashback</p>
-            <p className="text-green-300/80 text-xs leading-tight">Ganhe o valor total de volta na sua compra</p>
+            <p className="text-green-300/80 text-xs leading-tight">Ganhe o valor total de volta na sua compra através do <a href="https://www.valebonus.com.br/" className="underline " target="_blank" rel="noopener noreferrer">Vale Bônus</a></p>
             <p className="text-green-300/50 text-[10px] leading-tight mt-1">* até R$ 250 por transação</p>
           </div>
         </div>
@@ -292,25 +283,21 @@ export default function BookActions({
           {!isActuallyFree && (
             <div className="text-center space-y-2">
               <div className="flex items-center justify-center gap-2 flex-wrap">
-                {hasDiscount && price > originalPrice ? (
-                  <>
-                    <span className="text-3xl font-bold whitespace-nowrap">R$ {originalPrice.toFixed(2)}</span>
-                    <span className="text-lg text-muted-foreground line-through whitespace-nowrap">
-                      R$ {price.toFixed(2)}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-3xl font-bold whitespace-nowrap">R$ {price.toFixed(2)}</span>
+                <span className="text-3xl font-bold whitespace-nowrap">R$ {currentPrice.toFixed(2)}</span>
+                {hasDiscount && (
+                  <span className="text-lg text-muted-foreground line-through whitespace-nowrap">
+                    R$ {strikePrice!.toFixed(2)}
+                  </span>
                 )}
-                {price && originalPrice && price > originalPrice && (
+                {hasDiscount && (
                   <Badge className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-md shadow-red-900/40">
                     {discount}% OFF
                   </Badge>
                 )}
               </div>
-              {price && originalPrice && price > originalPrice && (
+              {hasDiscount && (
                 <p className="text-sm text-green-600 font-medium">
-                  Você economiza R$ {(price - originalPrice).toFixed(2)}
+                  Você economiza R$ {(strikePrice! - currentPrice).toFixed(2)}
                 </p>
               )}
             </div>

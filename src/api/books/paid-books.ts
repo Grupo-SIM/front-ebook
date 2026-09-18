@@ -16,6 +16,7 @@ export interface BookResponseDTO {
   id: number;
   title: string;
   author: string;
+  publisher?: string | null;
   price: number;
   originalPrice: number | null;
   rating: number;

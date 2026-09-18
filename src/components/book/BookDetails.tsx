@@ -32,6 +32,11 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
 
   const isActuallyFree = isFreeBook || book.price === 0 || book.price === null || book.price === undefined
 
+  // API é inconsistente sobre qual campo é o maior; usar min/max em vez de confiar no nome do campo
+  const currentPrice = book.originalPrice ? Math.min(book.price, book.originalPrice) : book.price
+  const strikePrice = book.originalPrice ? Math.max(book.price, book.originalPrice) : null
+  const hasDiscount = !!strikePrice && strikePrice > currentPrice
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <div className="flex justify-center">
@@ -41,9 +46,9 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
             alt={book.title}
             className="w-80 h-auto object-cover rounded-lg shadow-lg"
           />
-          {!isActuallyFree && book.originalPrice && book.originalPrice > book.price && (
+          {!isActuallyFree && hasDiscount && (
             <Badge className="absolute top-4 left-4 bg-red-600 hover:bg-red-700 text-white font-bold shadow-md shadow-red-900/50">
-              -{Math.round(((book.originalPrice - book.price) / book.originalPrice) * 100)}% OFF
+              -{Math.round(((strikePrice! - currentPrice) / strikePrice!) * 100)}% OFF
             </Badge>
           )}
           {isActuallyFree && (
@@ -58,15 +63,15 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
         <div>
 
           <h1 className="text-3xl font-bold mb-2">{book.title}</h1>
-          <p className="text-xl text-muted-foreground mb-4">por {book.author}</p>
+          <p className="text-xl text-muted-foreground mb-4">por {book.publisher}</p>
 
           {!isActuallyFree && (
             <div className="flex items-center space-x-4 mb-6">
               <div className="flex items-center space-x-2">
-                <span className="text-2xl font-bold">R$ {book.originalPrice?.toFixed(2)}</span>
-                {book.originalPrice && book.originalPrice > book.price && (
+                <span className="text-2xl font-bold">R$ {currentPrice?.toFixed(2)}</span>
+                {hasDiscount && (
                   <span className="text-lg text-muted-foreground line-through">
-                    R$ {book.originalPrice.toFixed(2)}
+                    R$ {strikePrice!.toFixed(2)}
                   </span>
                 )}
               </div>

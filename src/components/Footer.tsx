@@ -21,11 +21,6 @@ export default function Footer() {
                         <div className="grid grid-cols-1 mt-10 gap-12 md:flex md:items-center md:justify-center md:space-x-11 md:gap-0">
                             <div className="flex flex-col md:gap-16 md:flex-row items-center justify-center space-y-8 md:space-y-0 md:space-x-0">
                                 <img
-                                    src="/1.svg"
-                                    alt="JB MÍDIA"
-                                    className="h-14 w-400 md:w-auto md:h-20"
-                                />
-                                <img
                                     src="/3.svg"
                                     alt="SIMINT"
                                     className="h-14 w-400 md:w-auto md:h-20"
@@ -46,7 +41,7 @@ export default function Footer() {
                             <ul className="space-y-2">
                                 <li>
                                     <a href="mailto:contato@ebooksim.com" className="text-gray-400 hover:text-white transition-colors">
-                                        jbmidiadigital@gmail.com
+                                        contatosimintermediacoes@gmail.com
                                     </a>
                                 </li>
 
