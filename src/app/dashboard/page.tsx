@@ -293,6 +293,13 @@ function DashboardContent() {
 
   const categories = ['all', ...Array.from(new Set(books.map(book => book.category)))]
 
+  const topSellerIds = new Set(
+    [...books]
+      .sort((a, b) => (b.sales ?? 0) - (a.sales ?? 0))
+      .slice(0, 3)
+      .map(book => book.id)
+  )
+
   const filteredAndSortedBooks = books
     .filter(book => {
       const matchesSearch = book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -386,6 +393,7 @@ function DashboardContent() {
             <BooksGrid
               books={filteredAndSortedBooks}
               favoriteBooks={favoriteBooks}
+              topSellerIds={topSellerIds}
               onBookClick={handleBookClick}
               onToggleFavorite={toggleFavorite}
               onAddToCart={handleAddToCart}

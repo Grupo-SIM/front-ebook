@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Star, Heart, ShoppingCart } from 'lucide-react'
+import { Star, Heart, ShoppingCart, Flame } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
@@ -13,6 +13,7 @@ interface ExtendedBookCardProps extends BookCardProps {
 export default function BookCard({
   book,
   isFavorite,
+  isTopSeller,
   onBookClick,
   onToggleFavorite,
   onAddToCart
@@ -63,6 +64,13 @@ export default function BookCard({
           />
 
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
+
+          {isTopSeller && (
+            <Badge className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-black/70 hover:bg-black/70 text-white border-0 z-10 text-xs px-2 py-1 gap-1">
+              <Flame className="h-4 w-4 fill-orange-500 text-orange-500" />
+              Mais vendido
+            </Badge>
+          )}
 
           {/* Badge de desconto ou gratuito */}
           {isFreeBook ? (
