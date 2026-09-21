@@ -1,4 +1,5 @@
-import { Star, Download, BookOpen, Calendar } from 'lucide-react'
+import { useState, type MouseEvent } from 'react'
+import { Star, Download, BookOpen, Calendar, LoaderCircle } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
@@ -10,6 +11,8 @@ export default function LibraryCard({
     onBookClick,
 }: LibraryCardProps) {
     const categoryStyle = getCategoryStyle(item.book.category)
+    const [isDownloading, setIsDownloading] = useState(false)
+    const [showExternalBrowserNotice, setShowExternalBrowserNotice] = useState(false)
 
     const formatDate = (date: Date) => {
         return date.toLocaleDateString('pt-BR', {
@@ -19,8 +22,12 @@ export default function LibraryCard({
         })
     }
 
-    const handleDownload = async (e: React.MouseEvent) => {
+    const handleDownload = async (e: MouseEvent) => {
         e.stopPropagation()
+        if (isDownloading) return
+
+        setIsDownloading(true)
+
         try {
             const blob = await downloadBook(item.book.id)
             const url = window.URL.createObjectURL(blob)
@@ -31,8 +38,11 @@ export default function LibraryCard({
             a.click()
             a.remove()
             window.URL.revokeObjectURL(url)
+            setShowExternalBrowserNotice(true)
         } catch (err) {
             console.error('Erro ao baixar o PDF:', err)
+        } finally {
+            setIsDownloading(false)
         }
     }
 
@@ -58,9 +68,11 @@ export default function LibraryCard({
                             size="icon"
                             className="h-8 w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
                             onClick={handleDownload}
-                            title="Baixar livro"
+                            disabled={isDownloading}
+                            title={isDownloading ? 'Preparando e-book...' : 'Baixar livro'}
+                            aria-label={isDownloading ? 'Preparando e-book...' : 'Baixar livro'}
                         >
-                            <Download className="h-4 w-4" />
+                            {isDownloading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                         </Button>
                     </div>
                 </div>
@@ -128,12 +140,19 @@ export default function LibraryCard({
                             variant="ghost"
                             size="sm"
                             onClick={handleDownload}
-                            className='cursor-pointer'
-                            title="Baixar livro"
+                            className="cursor-pointer"
+                            disabled={isDownloading}
+                            title={isDownloading ? 'Preparando e-book...' : 'Baixar livro'}
+                            aria-label={isDownloading ? 'Preparando e-book...' : 'Baixar livro'}
                         >
-                            <Download className="h-4 w-4" />
+                            {isDownloading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                         </Button>
                     </div>
+                    {showExternalBrowserNotice && (
+                        <p className="text-xs text-muted-foreground">
+                            Em uma rede social? Toque nos três pontinhos e abra no navegador externo para baixar.
+                        </p>
+                    )}
                 </div>
             </div>
         </Card>
