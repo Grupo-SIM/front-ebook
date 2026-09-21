@@ -226,7 +226,7 @@ export default function GlobalHeader() {
                             <>
                                 {/* Desktop - Botões normais */}
                                 <div className="hidden sm:flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
-                                    <div className="flex items-center space-x-1">
+                                    <div className="relative group">
                                         <Button
                                             variant="ghost"
                                             size="sm"
@@ -235,6 +235,24 @@ export default function GlobalHeader() {
                                         >
                                             Entrar
                                         </Button>
+                                        <div className="absolute left-0 top-full pt-1 hidden group-hover:block z-50">
+                                            <div className="inline-flex flex-col rounded-md border bg-popover text-popover-foreground p-1 shadow-md">
+                                                <button
+                                                    type="button"
+                                                    className="whitespace-nowrap text-left cursor-pointer rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground"
+                                                    onClick={() => router.push('/auth/login')}
+                                                >
+                                                    Acessar minhas compras
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="whitespace-nowrap text-left cursor-pointer rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground"
+                                                    onClick={() => window.location.href = 'https://admin.ebooksim.com/auth/login'}
+                                                >
+                                                    Gerenciar meus negócios
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                     <Button
                                         variant="outline"
@@ -242,7 +260,7 @@ export default function GlobalHeader() {
                                         className="cursor-pointer"
                                         onClick={() => window.location.href = 'https://admin.ebooksim.com/auth/register'}
                                     >
-                                        Ser um vendedor
+                                        Cadastre-se
                                     </Button>
                                 </div>
 
@@ -267,11 +285,21 @@ export default function GlobalHeader() {
                                             <DropdownMenuItem
                                                 className="cursor-pointer"
                                                 onClick={() => {
+                                                    window.location.href = 'https://admin.ebooksim.com/auth/login'
+                                                    setIsMobileMenuOpen(false)
+                                                }}
+                                            >
+                                                Gerenciar meus negócios
+                                            </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem
+                                                className="cursor-pointer"
+                                                onClick={() => {
                                                     window.location.href = 'https://admin.ebooksim.com/auth/register'
                                                     setIsMobileMenuOpen(false)
                                                 }}
                                             >
-                                                Ser um vendedor
+                                                Cadastre-se
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>

@@ -86,7 +86,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
             </div>
           )}
 
-          <p className="text-muted-foreground leading-relaxed mb-6">
+          <p className="text-muted-foreground leading-relaxed mb-6 whitespace-pre-line">
             {book.description}
           </p>
         </div>
