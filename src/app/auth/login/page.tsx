@@ -1,6 +1,6 @@
 "use client"
 import { useForm, type SubmitHandler } from 'react-hook-form'
-import { Eye, EyeOff, Mail, Lock, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
@@ -128,7 +128,14 @@ function LoginForm() {
       <div className="w-full max-w-[1200px] min-h-[700px] bg-white rounded-3xl overflow-hidden relative z-10 flex shadow-2xl mx-4">
         
         {/* Lado Esquerdo: Formulário */}
-        <div className="w-full md:w-1/2 p-8 md:p-16 lg:p-24 flex flex-col justify-center bg-white">
+        <div className="w-full md:w-1/2 p-8 md:p-16 lg:p-24 flex flex-col justify-center bg-white relative">
+          <a
+            href="https://ebooksim.com/"
+            className="absolute top-4 left-4 inline-flex h-9 items-center rounded-md border border-gray-200 px-3 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-black"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Voltar
+          </a>
           <div className="mb-8 text-center flex flex-col items-center">
             <a href="https://ebooksim.com/dashboard" className="block cursor-pointer hover:opacity-90 transition-opacity mb-4">
               <Image
