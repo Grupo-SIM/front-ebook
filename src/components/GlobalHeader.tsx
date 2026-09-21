@@ -231,7 +231,6 @@ export default function GlobalHeader() {
                                             variant="ghost"
                                             size="sm"
                                             className="cursor-pointer"
-                                            onClick={() => router.push('/auth/login')}
                                         >
                                             Entrar
                                         </Button>
