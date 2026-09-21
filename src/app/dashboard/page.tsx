@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from 'next/navigation'
 
 import BooksGrid from '@/components/dashboard/BooksGrid'
 import EmptyState from '@/components/dashboard/EmptyState'
-import FreeBooksSection from '@/components/dashboard/FreeBooksSection'
 import FiltersPopover from '@/components/dashboard/FiltersPopover'
 import ImageSlider from '@/components/dashboard/ImageSlider'
 import { sliderImages } from '@/lib/carousel-images'
@@ -85,7 +84,7 @@ function DashboardContent() {
             page: 1,
             limit: 50,
             categoryId: selectedCategory !== 'all' ? undefined : undefined,
-            sortOption: sortBy === 'default' ? undefined : sortBy as any
+            sortOption: sortBy === 'default' || sortBy === 'free' ? undefined : sortBy as any
           }),
           getFreeBooks({
             page: 1,
@@ -137,44 +136,6 @@ function DashboardContent() {
 
   const handleBookClick = (bookId: number) => {
     router.push(`/book/${bookId}`)
-  }
-
-  const handleFreeBookDownload = async (bookId: number) => {
-    const book = freeBooks.find(b => b.id === bookId)
-    if (!book) return
-
-    try {
-      toast({
-        title: "Iniciando download! 📥",
-        description: `O download de "${book.title}" começará em instantes.`,
-        variant: "default",
-      })
-
-      // Aqui você pode implementar a lógica real de download
-      // Por exemplo, usando a função downloadBook da API
-      console.log('Baixando livro gratuito:', book.title)
-
-      // Simular delay de download
-      setTimeout(() => {
-        toast({
-          title: "Download concluído! ✅",
-          description: `"${book.title}" foi baixado com sucesso.`,
-          variant: "default",
-        })
-      }, 2000)
-
-    } catch (error) {
-      console.error('Erro ao baixar livro:', error)
-      toast({
-        title: "Erro no download! ⚠️",
-        description: "Não foi possível baixar o arquivo. Tente novamente.",
-        variant: "destructive",
-      })
-    }
-  }
-
-  const handleViewAllFreeBooks = () => {
-    router.push('/free-books')
   }
 
   // Função para favoritos com verificação de auth
@@ -291,16 +252,18 @@ function DashboardContent() {
     setShowAuthModal(true)
   }
 
-  const categories = ['all', ...Array.from(new Set(books.map(book => book.category)))]
+  const allBooks: Book[] = [...books, ...freeBooks]
+
+  const categories = ['all', ...Array.from(new Set(allBooks.map(book => book.category)))]
 
   const topSellerIds = new Set(
-    [...books]
+    books
       .sort((a, b) => (b.sales ?? 0) - (a.sales ?? 0))
       .slice(0, 3)
       .map(book => book.id)
   )
 
-  const filteredAndSortedBooks = books
+  const filteredAndSortedBooks = allBooks
     .filter(book => {
       const matchesSearch = book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         book.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -308,16 +271,9 @@ function DashboardContent() {
 
       const matchesCategory = selectedCategory === 'all' || book.category === selectedCategory
 
-      return matchesSearch && matchesCategory
-    })
+      const matchesFree = sortBy !== 'free' || book.isFree
 
-  const filteredFreeBooks = freeBooks
-    .filter(book => {
-      const matchesSearch = book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        book.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        book.category.toLowerCase().includes(searchTerm.toLowerCase())
-
-      return matchesSearch
+      return matchesSearch && matchesCategory && matchesFree
     })
 
   const clearFilters = () => {
@@ -347,15 +303,6 @@ function DashboardContent() {
           images={sliderImages}
           autoPlay={true}
           interval={6000}
-        />
-
-        <FreeBooksSection
-          books={filteredFreeBooks}
-          favoriteBooks={favoriteBooks}
-          onBookClick={handleBookClick}
-          onToggleFavorite={toggleFavorite}
-          onDownload={handleFreeBookDownload}
-          onViewAll={handleViewAllFreeBooks}
         />
 
         <section className="space-y-6">
