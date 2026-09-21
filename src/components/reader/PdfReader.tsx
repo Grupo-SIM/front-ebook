@@ -235,7 +235,7 @@ export default function PdfReader({
                     {documentLoaded && numPages > 0 && (
                         <>
                                 {/* BOTÕES DE ZOOM - TEMA DARK */}
-                                <div className="absolute top-4 right-4 z-10 flex items-center gap-1 bg-gray-800 rounded-lg shadow-lg p-2">
+                                <div className="fixed top-8 right-4 z-50 flex items-center gap-1 bg-gray-800 rounded-lg p-2 shadow-lg">
                                     <button
                                         onClick={() => setScale(prev => Math.max(0.5, prev - 0.1))}
                                         className="w-8 h-8 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 disabled:opacity-50 text-sm font-medium"
