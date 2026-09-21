@@ -2,6 +2,7 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import { Document, Page, pdfjs } from 'react-pdf'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { ArrowUp } from 'lucide-react'
 import 'react-pdf/dist/esm/Page/AnnotationLayer.css'
 import 'react-pdf/dist/esm/Page/TextLayer.css'
 
@@ -261,6 +262,16 @@ export default function PdfReader({
                                         +
                                     </button>
                                 </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                                    className="fixed right-4 bottom-4 z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-gray-600 bg-gray-800 text-gray-200 shadow-lg transition-colors hover:bg-gray-700"
+                                    aria-label="Voltar ao topo"
+                                    title="Voltar ao topo"
+                                >
+                                    <ArrowUp className="size-5" />
+                                </button>
 
                                 <div className="flex flex-col items-center gap-4">
                                     {Array.from({ length: numPages }, (_, index) => {

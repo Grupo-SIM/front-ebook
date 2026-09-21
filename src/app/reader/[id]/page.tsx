@@ -403,7 +403,7 @@ export default function ReaderPage({ params }: ReaderPageProps) {
 
     return (
         <div className="min-h-screen bg-gray-900">
-            <div className={`relative w-full ${book.fileType === 'epub' ? 'h-screen' : 'min-h-screen'}`}>
+            <div className={`relative w-full ${book.fileType === 'epub' ? 'h-screen' : 'h-auto min-h-screen'}`}>
                 {book && book.fileUrl ? (
                     <>
                         {book.fileType === 'epub' ? (
