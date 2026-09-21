@@ -200,7 +200,7 @@ export default function PdfReader({
     return (
         <div
             ref={containerRef}
-            className="h-full overflow-auto bg-gray-900"
+            className="min-h-screen bg-gray-900"
             style={{
                 userSelect: 'none'
             }}
