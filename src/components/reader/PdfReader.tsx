@@ -28,7 +28,7 @@ interface PdfReaderProps {
 
 export default function PdfReader({
     book,
-    currentPage,
+    onPageChange,
     onLoadSuccess
 }: PdfReaderProps) {
     const [pageWidth, setPageWidth] = useState<number>(600)
@@ -40,15 +40,15 @@ export default function PdfReader({
 
     const containerRef = useRef<HTMLDivElement>(null)
     const documentRef = useRef<PDFDocumentProxy | null>(null)
+    const pageRefs = useRef(new Map<number, HTMLDivElement>())
 
     const calculatePageWidth = useCallback(() => {
         if (containerRef.current) {
             const containerWidth = containerRef.current.clientWidth
-            const margin = 80 // Mais margem para centralizar
-            const availableWidth = containerWidth - margin
-            setPageWidth(Math.max(300, Math.min(availableWidth * scale, 1000)))
+            const horizontalPadding = 24
+            setPageWidth(Math.max(1, Math.min(containerWidth - horizontalPadding, 1000)))
         }
-    }, [scale])
+    }, [])
 
     useEffect(() => {
         calculatePageWidth()
@@ -145,6 +145,27 @@ export default function PdfReader({
         }
     }, [book?.fileUrl])
 
+    useEffect(() => {
+        const container = containerRef.current
+        if (!container || !documentLoaded || numPages === 0) return
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const mostVisiblePage = entries
+                    .filter(entry => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+
+                if (mostVisiblePage) {
+                    onPageChange(Number(mostVisiblePage.target.getAttribute('data-page-number')))
+                }
+            },
+            { root: container, threshold: [0.5, 0.75] }
+        )
+
+        pageRefs.current.forEach(page => observer.observe(page))
+        return () => observer.disconnect()
+    }, [documentLoaded, numPages, onPageChange])
+
     if (!book?.fileUrl) {
         return (
             <div className="flex items-center justify-center h-full bg-gray-900">
@@ -185,17 +206,15 @@ export default function PdfReader({
             }}
             tabIndex={0}
         >
-            {/* Centralizar o conteúdo */}
-            <div className="min-h-full flex items-center justify-center py-8">
-                <div className="flex flex-col items-center">
-                    {isDocumentLoading && (
-                        <div className="flex items-center justify-center py-8">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-300 mr-3"></div>
-                            <span className="text-gray-300">Carregando documento...</span>
-                        </div>
-                    )}
+            <div className="min-h-full px-3 md:px-5">
+                {isDocumentLoading && (
+                    <div className="flex items-center justify-center py-8">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-300 mr-3"></div>
+                        <span className="text-gray-300">Carregando documento...</span>
+                    </div>
+                )}
 
-                    <Document
+                <Document
                         file={book.fileUrl}
                         onLoadSuccess={onDocumentLoadSuccess}
                         onLoadError={onDocumentLoadError}
@@ -211,10 +230,10 @@ export default function PdfReader({
                             disableStream: false,
                             disableRange: false,
                         }}
-                        className="w-full"
-                    >
-                        {documentLoaded && numPages > 0 && (
-                            <div className="relative">
+                    className="relative block w-full"
+                >
+                    {documentLoaded && numPages > 0 && (
+                        <>
                                 {/* BOTÕES DE ZOOM - TEMA DARK */}
                                 <div className="absolute top-4 right-4 z-10 flex items-center gap-1 bg-gray-800 rounded-lg shadow-lg p-2">
                                     <button
@@ -238,23 +257,38 @@ export default function PdfReader({
                                     </button>
                                 </div>
 
-                                <Page
-                                    key={`page_${currentPage}_${scale}_${book.id}`}
-                                    pageNumber={currentPage}
-                                    width={pageWidth}
-                                    scale={scale}
-                                    renderTextLayer={true}
-                                    renderAnnotationLayer={false}
-                                    loading=""
-                                    error=""
-                                    noData=""
-                                    className="shadow-2xl"
-                                    canvasBackground="white"
-                                />
-                            </div>
+                                <div className="flex flex-col items-center gap-4">
+                                    {Array.from({ length: numPages }, (_, index) => {
+                                        const pageNumber = index + 1
+
+                                        return (
+                                            <div
+                                                key={`page_${pageNumber}_${scale}_${book.id}`}
+                                                ref={(element) => {
+                                                    if (element) pageRefs.current.set(pageNumber, element)
+                                                    else pageRefs.current.delete(pageNumber)
+                                                }}
+                                                data-page-number={pageNumber}
+                                            >
+                                                <Page
+                                                    pageNumber={pageNumber}
+                                                    width={pageWidth}
+                                                    scale={scale}
+                                                    renderTextLayer={true}
+                                                    renderAnnotationLayer={false}
+                                                    loading=""
+                                                    error=""
+                                                    noData=""
+                                                    className="shadow-2xl"
+                                                    canvasBackground="white"
+                                                />
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            </>
                         )}
                     </Document>
-                </div>
             </div>
         </div>
     )

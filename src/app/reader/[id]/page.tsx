@@ -420,7 +420,7 @@ export default function ReaderPage({ params }: ReaderPageProps) {
                             />
                         )}
 
-                        {/* Controles minimalistas dark */}
+                        {book.fileType === 'epub' && (
                         <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20">
                             <div className="bg-gray-800/90 backdrop-blur-sm rounded-full shadow-lg px-4 py-2 flex items-center gap-3">
                                 <button
@@ -446,6 +446,7 @@ export default function ReaderPage({ params }: ReaderPageProps) {
                                 </button>
                             </div>
                         </div>
+                        )}
                     </>
                 ) : (
                     <div className="flex items-center justify-center h-full bg-gray-900">
