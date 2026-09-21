@@ -1,0 +1,79 @@
+import { NextRequest, NextResponse } from 'next/server'
+
+const DOWNLOAD_HOST = process.env.STORJ_DOWNLOAD_HOST ?? 'link.storjshare.io'
+const API_BASE_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
+
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
+function downloadError(status: number, message: string) {
+  return NextResponse.json({ message }, { status })
+}
+
+function isTrustedDownloadUrl(value: string) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname === DOWNLOAD_HOST
+  } catch {
+    return false
+  }
+}
+
+export async function GET(request: NextRequest, { params }: { params: Promise<{ bookId: string }> }) {
+  const { bookId } = await params
+  const authorization = request.headers.get('authorization')
+
+  if (!/^\d+$/.test(bookId)) return downloadError(400, 'Identificador de livro inválido.')
+  if (!authorization?.startsWith('Bearer ')) {
+    return downloadError(401, 'Autenticação necessária para baixar este livro.')
+  }
+
+  let authorizationResponse: Response
+  try {
+    authorizationResponse = await fetch(`${API_BASE_URL}/books/${bookId}/download`, {
+      headers: { authorization, accept: 'application/pdf' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15_000),
+    })
+  } catch {
+    return downloadError(502, 'Não foi possível preparar o download.')
+  }
+
+  if (!authorizationResponse.ok && ![301, 302, 303, 307, 308].includes(authorizationResponse.status)) {
+    const contentType = authorizationResponse.headers.get('content-type')
+    const body = contentType?.includes('application/json')
+      ? await authorizationResponse.text()
+      : JSON.stringify({ message: 'Não foi possível preparar o download.' })
+    return new NextResponse(body, {
+      status: authorizationResponse.status,
+      headers: { 'content-type': contentType ?? 'application/json' },
+    })
+  }
+
+  const location = authorizationResponse.headers.get('location')
+  if (!location || !isTrustedDownloadUrl(location)) {
+    return downloadError(502, 'Origem de download inválida.')
+  }
+
+  let fileResponse: Response
+  try {
+    fileResponse = await fetch(location, {
+      headers: { accept: 'application/pdf' },
+      signal: AbortSignal.timeout(60_000),
+    })
+  } catch {
+    return downloadError(502, 'Não foi possível baixar o arquivo.')
+  }
+
+  if (!fileResponse.ok || !fileResponse.body) return downloadError(502, 'Não foi possível baixar o arquivo.')
+
+  const headers = new Headers({
+    'content-type': fileResponse.headers.get('content-type') ?? 'application/pdf',
+    'content-disposition': `attachment; filename="ebook-${bookId}.pdf"`,
+    'x-content-type-options': 'nosniff',
+  })
+  const contentLength = fileResponse.headers.get('content-length')
+  if (contentLength) headers.set('content-length', contentLength)
+
+  return new NextResponse(fileResponse.body, { headers })
+}

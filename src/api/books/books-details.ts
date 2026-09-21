@@ -67,23 +67,13 @@ export async function downloadBook(bookId: number): Promise<Blob> {
       throw new Error('Token de autenticação não encontrado');
     }
     
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-    const downloadUrl = `${apiUrl}/books/${bookId}/download`;
-    
-    console.log('Iniciando download do livro:', bookId);
-    console.log('URL da API de download:', downloadUrl);
-    console.log('Token presente:', !!token);
-    
-    const response = await fetch(downloadUrl, {
+    const response = await fetch(`/api/books/${bookId}/download`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
-        'Accept': '*/*',
+        'Accept': 'application/pdf',
       },
     });
-    
-    console.log('Resposta da API de download:', response.status, response.statusText);
-    console.log('Headers da resposta:', Object.fromEntries(response.headers.entries()));
     
     if (!response.ok) {
       let errorMessage = 'Erro ao baixar o arquivo do livro';
@@ -114,9 +104,6 @@ export async function downloadBook(bookId: number): Promise<Blob> {
       throw new Error('Arquivo recebido está vazio ou corrompido');
     }
     
-    console.log('Download concluído. Tamanho do arquivo:', blob.size, 'bytes');
-    console.log('Tipo MIME do arquivo:', blob.type);
-    
     // Validação específica para PDFs
     if (blob.type === 'application/pdf' || blob.type === '') {
       // Verificar se o arquivo começa com a assinatura PDF válida
@@ -128,11 +115,9 @@ export async function downloadBook(bookId: number): Promise<Blob> {
       const isValidPdf = pdfSignature.every((byte, index) => uint8Array[index] === byte);
       
       if (!isValidPdf) {
-        console.error('Arquivo não é um PDF válido. Primeiros bytes:', uint8Array.slice(0, 10));
         throw new Error('Arquivo PDF inválido ou corrompido');
       }
       
-      console.log('PDF validado com sucesso. Assinatura válida.');
     }
     
     return blob;
