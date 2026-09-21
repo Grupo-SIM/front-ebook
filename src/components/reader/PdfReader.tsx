@@ -1,5 +1,5 @@
 'use client'
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import { Document, Page, pdfjs } from 'react-pdf'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import 'react-pdf/dist/esm/Page/AnnotationLayer.css'
@@ -41,6 +41,19 @@ export default function PdfReader({
     const containerRef = useRef<HTMLDivElement>(null)
     const documentRef = useRef<PDFDocumentProxy | null>(null)
     const pageRefs = useRef(new Map<number, HTMLDivElement>())
+
+    // react-pdf recarrega o documento quando a referência de `options` muda.
+    // O leitor atualiza o estado da página durante o scroll, portanto manter
+    // estas opções estáveis evita desmontar os canvases e exibir páginas brancas.
+    const documentOptions = useMemo(() => ({
+        cMapUrl: `//unpkg.com/pdfjs-dist@${pdfjs.version}/cmaps/`,
+        cMapPacked: true,
+        standardFontDataUrl: `//unpkg.com/pdfjs-dist@${pdfjs.version}/standard_fonts/`,
+        verbosity: 0,
+        disableAutoFetch: false,
+        disableStream: false,
+        disableRange: false,
+    }), [])
 
     const calculatePageWidth = useCallback(() => {
         if (containerRef.current) {
@@ -221,15 +234,7 @@ export default function PdfReader({
                         loading=""
                         error=""
                         noData=""
-                        options={{
-                            cMapUrl: `//unpkg.com/pdfjs-dist@${pdfjs.version}/cmaps/`,
-                            cMapPacked: true,
-                            standardFontDataUrl: `//unpkg.com/pdfjs-dist@${pdfjs.version}/standard_fonts/`,
-                            verbosity: 0,
-                            disableAutoFetch: false,
-                            disableStream: false,
-                            disableRange: false,
-                        }}
+                        options={documentOptions}
                     className="relative block w-full"
                 >
                     {documentLoaded && numPages > 0 && (
