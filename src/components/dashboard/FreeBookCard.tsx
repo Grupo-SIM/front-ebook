@@ -23,6 +23,8 @@ export default function FreeBookCard({
 }: FreeBookCardProps) {
   const categoryStyle = getCategoryStyle(book.category)
   const [favoriteLoading, setFavoriteLoading] = useState(false)
+  const [isDownloading, setIsDownloading] = useState(false)
+  const [downloadProgress, setDownloadProgress] = useState(0)
 
   const handleToggleFavorite = async (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -39,8 +41,11 @@ export default function FreeBookCard({
 
   const handleDownload = async (e: React.MouseEvent) => {
     e.stopPropagation()
+    if (isDownloading) return
+    setIsDownloading(true)
+    setDownloadProgress(0)
     try {
-      const blob = await downloadBook(book.id)
+      const blob = await downloadBook(book.id, setDownloadProgress)
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -51,6 +56,9 @@ export default function FreeBookCard({
       window.URL.revokeObjectURL(url)
     } catch (err) {
       console.error('Erro ao baixar o PDF:', err)
+    } finally {
+      setIsDownloading(false)
+      setDownloadProgress(0)
     }
   }
 
@@ -97,9 +105,10 @@ export default function FreeBookCard({
               size="icon"
               className="h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-green-600"
               onClick={handleDownload}
-              title="Download grátis"
+              disabled={isDownloading}
+              title={isDownloading ? `Baixando ${downloadProgress}%` : 'Download grátis'}
             >
-              <Download className="h-3 w-3 sm:h-4 sm:w-4" />
+              {isDownloading ? <span className="text-[10px] font-semibold">{downloadProgress}%</span> : <Download className="h-3 w-3 sm:h-4 sm:w-4" />}
             </Button>
           </div>
         </div>
@@ -148,9 +157,10 @@ export default function FreeBookCard({
               variant="default"
               size="sm"
               onClick={handleDownload}
+              disabled={isDownloading}
               className="cursor-pointer h-8 px-3 bg-green-600 hover:bg-green-700"
             >
-              <Download className="h-3 w-3" />
+              {isDownloading ? <span className="text-xs font-semibold">{downloadProgress}%</span> : <Download className="h-3 w-3" />}
             </Button>
 
             {/* Botão de favorito para mobile */}
@@ -173,6 +183,17 @@ export default function FreeBookCard({
               </Button>
             </div>
           </div>
+          {isDownloading && (
+            <div className="space-y-1" aria-live="polite">
+              <div className="flex justify-between text-[11px] text-muted-foreground">
+                <span>Baixando e-book...</span>
+                <span>{downloadProgress}%</span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-green-600 transition-[width] duration-200" style={{ width: `${Math.max(downloadProgress, 3)}%` }} />
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </Card>

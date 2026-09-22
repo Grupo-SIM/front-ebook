@@ -60,7 +60,9 @@ export async function getBookDetail(bookId: string): Promise<BookDetail> {
   }
 }
 
-export async function downloadBook(bookId: number): Promise<Blob> {
+export type DownloadProgressCallback = (progress: number) => void;
+
+export async function downloadBook(bookId: number, onProgress?: DownloadProgressCallback): Promise<Blob> {
   try {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -98,7 +100,34 @@ export async function downloadBook(bookId: number): Promise<Blob> {
       throw new Error(errorMessage);
     }
     
-    const blob = await response.blob();
+    let blob: Blob;
+    const totalBytes = Number(response.headers.get('content-length')) || 0;
+
+    if (response.body) {
+      const reader = response.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let receivedBytes = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          chunks.push(value);
+          receivedBytes += value.byteLength;
+          if (totalBytes > 0) {
+            onProgress?.(Math.min(99, Math.round((receivedBytes / totalBytes) * 100)));
+          } else {
+            onProgress?.(Math.min(95, Math.max(5, Math.round(receivedBytes / 1024 / 1024) * 5)));
+          }
+        }
+      }
+
+      blob = new Blob(chunks, { type: response.headers.get('content-type') || 'application/pdf' });
+    } else {
+      blob = await response.blob();
+    }
+
+    onProgress?.(100);
     
     if (!blob || blob.size === 0) {
       throw new Error('Arquivo recebido está vazio ou corrompido');

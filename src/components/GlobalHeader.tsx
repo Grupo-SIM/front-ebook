@@ -16,10 +16,19 @@ import CartPopover from '@/components/cart/CartPopover'
 import NotificationsPopover from '@/components/notifications/NotificationsPopover'
 import { useRouter, usePathname } from 'next/navigation'
 import { useAuth } from '@/app/contexts/AuthContext'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getUserProfile } from '@/api/settings/get-profile'
 import { useCart } from '@/app/contexts/CartContext'
 import { useFavorites } from '@/app/hooks/useFavorites'
+import PurchaseEmailModal from '@/components/PurchaseEmailModal'
+import { useSimpleToast } from '@/components/ui/SimpleToast'
+import type { Notification } from '@/types/notifications/notifications.types'
+import {
+    clearNotifications,
+    getNotificationsState,
+    markAllNotificationsAsRead,
+    markNotificationAsRead,
+} from '@/api/notifications/notifications'
 
 export default function GlobalHeader() {
     const { isAuthenticated, user: authUser, logout } = useAuth()
@@ -31,6 +40,13 @@ export default function GlobalHeader() {
     const pathname = usePathname()
     const { cartState, removeFromCart, clearCart } = useCart()
     const { favorites, favoriteIds, removeFavorite, loadFavorites } = useFavorites()
+    const { toast } = useSimpleToast()
+    const [notifications, setNotifications] = useState<Notification[]>([])
+    const [purchaseModal, setPurchaseModal] = useState<{ open: boolean; notificationId: string | null }>({
+        open: false,
+        notificationId: null,
+    })
+    const seenNotificationIds = useRef(new Set<string>())
 
 
 
@@ -56,6 +72,103 @@ export default function GlobalHeader() {
     const handleLogout = () => {
         logout()
         router.push('/dashboard')
+    }
+
+    const handleNotificationAction = useCallback((action?: string) => {
+        if (action === 'view_library' || action === 'view_order') {
+            router.push('/library')
+        }
+    }, [router])
+
+    const loadNotifications = useCallback(async () => {
+        if (!isAuthenticated) {
+            setNotifications([])
+            seenNotificationIds.current.clear()
+            return
+        }
+
+        try {
+            const state = await getNotificationsState()
+            const mappedNotifications: Notification[] = state.items.map((item) => ({
+                ...item,
+                createdAt: new Date(item.createdAt),
+                action: item.action
+                    ? {
+                        label: item.action.label,
+                        onClick: () => handleNotificationAction(item.action?.onClick),
+                    }
+                    : undefined,
+            }))
+
+            const purchaseNotification = state.items.find((item) =>
+                !item.read && (item.title === 'Compra confirmada' || item.action?.onClick === 'view_library')
+            )
+            const isNewPurchase = purchaseNotification && !seenNotificationIds.current.has(purchaseNotification.id)
+
+            state.items.forEach((item) => seenNotificationIds.current.add(item.id))
+            setNotifications(mappedNotifications)
+
+            if (isNewPurchase && purchaseNotification) {
+                const email = user?.email || authUser?.email
+                toast({
+                    title: 'Ebook enviado por e-mail',
+                    description: `O arquivo foi enviado para ${email || 'seu e-mail cadastrado'}.`,
+                })
+                setPurchaseModal({ open: true, notificationId: purchaseNotification.id })
+            }
+        } catch (error) {
+            console.error('Erro ao carregar notificações:', error)
+        }
+    }, [authUser?.email, handleNotificationAction, isAuthenticated, toast, user?.email])
+
+    useEffect(() => {
+        loadNotifications()
+        if (!isAuthenticated) return
+
+        const intervalId = window.setInterval(loadNotifications, 15000)
+        const handleFocus = () => loadNotifications()
+        window.addEventListener('focus', handleFocus)
+
+        return () => {
+            window.clearInterval(intervalId)
+            window.removeEventListener('focus', handleFocus)
+        }
+    }, [isAuthenticated, loadNotifications])
+
+    const handleMarkAsRead = async (notificationId: string) => {
+        setNotifications((current) => current.map((item) => item.id === notificationId ? { ...item, read: true } : item))
+        try {
+            await markNotificationAsRead(notificationId)
+        } catch (error) {
+            console.error('Erro ao marcar notificação como lida:', error)
+            loadNotifications()
+        }
+    }
+
+    const handleMarkAllAsRead = async () => {
+        setNotifications((current) => current.map((item) => ({ ...item, read: true })))
+        try {
+            await markAllNotificationsAsRead()
+        } catch (error) {
+            console.error('Erro ao marcar notificações como lidas:', error)
+            loadNotifications()
+        }
+    }
+
+    const handleClearNotifications = async () => {
+        setNotifications([])
+        try {
+            await clearNotifications()
+        } catch (error) {
+            console.error('Erro ao limpar notificações:', error)
+            loadNotifications()
+        }
+    }
+
+    const closePurchaseModal = () => {
+        const notificationId = purchaseModal.notificationId
+        setPurchaseModal({ open: false, notificationId: null })
+        if (notificationId) handleMarkAsRead(notificationId)
     }
 
     const handleSearch = (value: string) => {
@@ -145,10 +258,10 @@ export default function GlobalHeader() {
                     <div className="flex items-center space-x-1 sm:space-x-2">
                         {isAuthenticated && (
                             <NotificationsPopover
-                                notifications={[]}
-                                onMarkAsRead={() => {}}
-                                onMarkAllAsRead={() => {}}
-                                onClearAll={() => {}}
+                                notifications={notifications}
+                                onMarkAsRead={handleMarkAsRead}
+                                onMarkAllAsRead={handleMarkAllAsRead}
+                                onClearAll={handleClearNotifications}
                             />
                         )}
 
@@ -357,6 +470,15 @@ export default function GlobalHeader() {
                     )}
                 </div>
             </div>
+            <PurchaseEmailModal
+                isOpen={purchaseModal.open}
+                onClose={closePurchaseModal}
+                onGoToLibrary={() => {
+                    closePurchaseModal()
+                    router.push('/library')
+                }}
+                email={user?.email || authUser?.email}
+            />
         </header>
     )
 } 

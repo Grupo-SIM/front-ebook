@@ -40,6 +40,8 @@ export default function BookActions({
   const [favoriteLoading, setFavoriteLoading] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
   const [authAction, setAuthAction] = useState<'purchase' | 'add-to-cart' | 'favorite'>('purchase')
+  const [isDownloading, setIsDownloading] = useState(false)
+  const [downloadProgress, setDownloadProgress] = useState(0)
 
   // Dupla verificação: se price é 0/null/undefined, é gratuito
   const isActuallyFree = isFreeBook || price === 0 || price === null || price === undefined
@@ -187,13 +189,16 @@ export default function BookActions({
   }
 
   const handleDownload = async () => {
+    if (isDownloading) return
+    setIsDownloading(true)
+    setDownloadProgress(0)
     try {
       toast({
         title: "Iniciando download! 📥",
         description: `O download de "${bookTitle || 'Ebook'}" começará em instantes.`,
         variant: "default",
       })
-      const blob = await downloadBook(bookId)
+      const blob = await downloadBook(bookId, setDownloadProgress)
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -214,6 +219,9 @@ export default function BookActions({
         description: "Não foi possível baixar o arquivo. Tente novamente.",
         variant: "destructive",
       })
+    } finally {
+      setIsDownloading(false)
+      setDownloadProgress(0)
     }
   }
 
@@ -330,11 +338,11 @@ export default function BookActions({
               type="button"
               role="button"
               tabIndex={0}
+              disabled={isActuallyFree && isDownloading}
             >
               {isActuallyFree ? (
                 <>
-                  <Download className="h-5 w-5 mr-2" />
-                  Baixar Agora
+                  {isDownloading ? <span className="text-sm">Baixando {downloadProgress}%</span> : <><Download className="h-5 w-5 mr-2" />Baixar Agora</>}
                 </>
               ) : (
                 <>
@@ -343,6 +351,17 @@ export default function BookActions({
                 </>
               )}
             </Button>
+            {isActuallyFree && isDownloading && (
+              <div className="space-y-1" aria-live="polite">
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>Baixando e-book...</span>
+                  <span>{downloadProgress}%</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${Math.max(downloadProgress, 3)}%` }} />
+                </div>
+              </div>
+            )}
 
             {/* Botão do carrinho - só para livros pagos */}
             {!isActuallyFree && (

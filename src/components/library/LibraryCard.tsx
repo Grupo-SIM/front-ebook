@@ -12,6 +12,7 @@ export default function LibraryCard({
 }: LibraryCardProps) {
     const categoryStyle = getCategoryStyle(item.book.category)
     const [isDownloading, setIsDownloading] = useState(false)
+    const [downloadProgress, setDownloadProgress] = useState(0)
     const [showExternalBrowserNotice, setShowExternalBrowserNotice] = useState(false)
 
     const formatDate = (date: Date) => {
@@ -27,9 +28,10 @@ export default function LibraryCard({
         if (isDownloading) return
 
         setIsDownloading(true)
+        setDownloadProgress(0)
 
         try {
-            const blob = await downloadBook(item.book.id)
+            const blob = await downloadBook(item.book.id, setDownloadProgress)
             const url = window.URL.createObjectURL(blob)
             const a = document.createElement('a')
             a.href = url
@@ -43,6 +45,7 @@ export default function LibraryCard({
             console.error('Erro ao baixar o PDF:', err)
         } finally {
             setIsDownloading(false)
+            setDownloadProgress(0)
         }
     }
 
@@ -152,6 +155,17 @@ export default function LibraryCard({
                         <p className="text-xs text-muted-foreground">
                             Em uma rede social? Toque nos três pontinhos e abra no navegador externo para baixar.
                         </p>
+                    )}
+                    {isDownloading && (
+                        <div className="mt-2 space-y-1" aria-live="polite">
+                            <div className="flex justify-between text-[11px] text-muted-foreground">
+                                <span>Baixando e-book...</span>
+                                <span>{downloadProgress}%</span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                                <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${Math.max(downloadProgress, 3)}%` }} />
+                            </div>
+                        </div>
                     )}
                 </div>
             </div>
