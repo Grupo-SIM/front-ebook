@@ -105,14 +105,14 @@ export async function downloadBook(bookId: number, onProgress?: DownloadProgress
 
     if (response.body) {
       const reader = response.body.getReader();
-      const chunks: Uint8Array[] = [];
+      const chunks: Uint8Array<ArrayBuffer>[] = [];
       let receivedBytes = 0;
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         if (value) {
-          chunks.push(value);
+          chunks.push(Uint8Array.from(value));
           receivedBytes += value.byteLength;
           if (totalBytes > 0) {
             onProgress?.(Math.min(99, Math.round((receivedBytes / totalBytes) * 100)));
