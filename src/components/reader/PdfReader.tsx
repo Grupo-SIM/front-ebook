@@ -27,6 +27,10 @@ interface PdfReaderProps {
     onLoadSuccess: (totalPages: number) => void
 }
 
+const MIN_SCALE = 0.5
+const MAX_SCALE = 3
+const SCALE_STEP = 0.1
+
 export default function PdfReader({
     book,
     onPageChange,
@@ -42,6 +46,9 @@ export default function PdfReader({
     const containerRef = useRef<HTMLDivElement>(null)
     const documentRef = useRef<PDFDocumentProxy | null>(null)
     const pageRefs = useRef(new Map<number, HTMLDivElement>())
+    const updateScale = useCallback((delta: number) => {
+        setScale(currentScale => Math.min(MAX_SCALE, Math.max(MIN_SCALE, currentScale + delta)))
+    }, [])
 
     // react-pdf recarrega o documento quando a referência de `options` muda.
     // O leitor atualiza o estado da página durante o scroll, portanto manter
@@ -79,8 +86,7 @@ export default function PdfReader({
         const handleWheel = (e: WheelEvent) => {
             if (e.ctrlKey || e.metaKey) {
                 e.preventDefault()
-                const delta = e.deltaY > 0 ? -0.1 : 0.1
-                setScale(prevScale => Math.max(0.5, Math.min(3.0, prevScale + delta)))
+                updateScale(e.deltaY > 0 ? -SCALE_STEP : SCALE_STEP)
             }
         }
 
@@ -89,7 +95,7 @@ export default function PdfReader({
             container.addEventListener('wheel', handleWheel, { passive: false })
             return () => container.removeEventListener('wheel', handleWheel)
         }
-    }, [])
+    }, [updateScale])
 
     const onDocumentLoadSuccess = useCallback((pdf: PDFDocumentProxy) => {
         console.log('PDF carregado com sucesso:', pdf.numPages, 'páginas')
@@ -240,27 +246,32 @@ export default function PdfReader({
                 >
                     {documentLoaded && numPages > 0 && (
                         <>
-                                {/* BOTÕES DE ZOOM - TEMA DARK */}
-                                <div className="fixed top-8 right-4 z-50 flex items-center gap-1 bg-gray-800 rounded-lg p-2 shadow-lg">
-                                    <button
-                                        onClick={() => setScale(prev => Math.max(0.5, prev - 0.1))}
-                                        className="w-8 h-8 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 disabled:opacity-50 text-sm font-medium"
-                                        disabled={scale <= 0.5}
-                                        title="Diminuir zoom"
-                                    >
-                                        -
-                                    </button>
-                                    <span className="text-xs text-gray-400 min-w-[40px] text-center font-mono">
-                                        {Math.round(scale * 100)}%
-                                    </span>
-                                    <button
-                                        onClick={() => setScale(prev => Math.min(3.0, prev + 0.1))}
-                                        className="w-8 h-8 bg-gray-700 text-gray-300 rounded hover:bg-gray-600 disabled:opacity-50 text-sm font-medium"
-                                        disabled={scale >= 3.0}
-                                        title="Aumentar zoom"
-                                    >
-                                        +
-                                    </button>
+                                <div className="mb-4 flex justify-end">
+                                    <div className="flex items-center gap-1 rounded-lg bg-gray-800 p-2 shadow-lg">
+                                        <button
+                                            type="button"
+                                            onClick={() => updateScale(-SCALE_STEP)}
+                                            className="h-8 w-8 cursor-pointer rounded bg-gray-700 text-sm font-medium text-gray-300 hover:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                            disabled={scale <= MIN_SCALE}
+                                            title="Diminuir zoom"
+                                            aria-label="Diminuir zoom"
+                                        >
+                                            -
+                                        </button>
+                                        <span className="min-w-[40px] text-center font-mono text-xs text-gray-400">
+                                            {Math.round(scale * 100)}%
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => updateScale(SCALE_STEP)}
+                                            className="h-8 w-8 cursor-pointer rounded bg-gray-700 text-sm font-medium text-gray-300 hover:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                            disabled={scale >= MAX_SCALE}
+                                            title="Aumentar zoom"
+                                            aria-label="Aumentar zoom"
+                                        >
+                                            +
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <button
@@ -279,17 +290,18 @@ export default function PdfReader({
 
                                         return (
                                             <div
-                                                key={`page_${pageNumber}_${scale}_${book.id}`}
+                                                key={`page_${pageNumber}_${book.id}`}
                                                 ref={(element) => {
                                                     if (element) pageRefs.current.set(pageNumber, element)
                                                     else pageRefs.current.delete(pageNumber)
                                                 }}
                                                 data-page-number={pageNumber}
+                                                className="transition-[zoom] duration-150 ease-out"
+                                                style={{ zoom: scale }}
                                             >
                                                 <Page
                                                     pageNumber={pageNumber}
                                                     width={pageWidth}
-                                                    scale={scale}
                                                     renderTextLayer={true}
                                                     renderAnnotationLayer={false}
                                                     loading=""
