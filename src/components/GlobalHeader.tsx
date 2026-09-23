@@ -392,7 +392,7 @@ export default function GlobalHeader() {
                                                     setIsMobileMenuOpen(false)
                                                 }}
                                             >
-                                                Entrar
+                                                Acessar minhas compras
                                             </DropdownMenuItem>
                                             <DropdownMenuItem
                                                 className="cursor-pointer"
