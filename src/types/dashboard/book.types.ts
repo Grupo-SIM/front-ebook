@@ -21,4 +21,4 @@ export interface BookFilters {
   sortBy: string
 }
 
-export type SortOption = 'default' | 'bestsellers' | 'toprated' | 'price-low' | 'price-high' | 'free'
+export type SortOption = 'default' | 'bestsellers' | 'toprated' | 'price-low' | 'price-high' | 'free' | 'promo'

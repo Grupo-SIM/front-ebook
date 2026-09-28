@@ -84,7 +84,7 @@ function DashboardContent() {
             page: 1,
             limit: 50,
             categoryId: selectedCategory !== 'all' ? undefined : undefined,
-            sortOption: sortBy === 'default' || sortBy === 'free' ? undefined : sortBy as any
+            sortOption: sortBy === 'default' || sortBy === 'free' || sortBy === 'promo' ? undefined : sortBy as any
           }),
           getFreeBooks({
             page: 1,
@@ -273,7 +273,10 @@ function DashboardContent() {
 
       const matchesFree = sortBy !== 'free' || book.isFree
 
-      return matchesSearch && matchesCategory && matchesFree
+      const isPromo = book.originalPrice != null && book.originalPrice > book.price
+      const matchesPromo = sortBy !== 'promo' || isPromo
+
+      return matchesSearch && matchesCategory && matchesFree && matchesPromo
     })
 
   const clearFilters = () => {

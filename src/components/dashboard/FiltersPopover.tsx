@@ -107,6 +107,10 @@ export default function FiltersPopover({
                   <RadioGroupItem value="free" id="free" />
                   <Label htmlFor="free" className="cursor-pointer">Gratuitos</Label>
                 </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="promo" id="promo" />
+                  <Label htmlFor="promo" className="cursor-pointer">Em promoção</Label>
+                </div>
               </RadioGroup>
             </div>
           </div>
