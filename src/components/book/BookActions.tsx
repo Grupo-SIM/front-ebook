@@ -11,7 +11,7 @@ import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { createBookOrder } from '@/api/orders/create-order'
 import { getOrderById } from '@/api/orders/get-order-by-id'
-import { downloadBook } from '@/api/books/books-details'
+import { downloadBookFile } from '@/api/books/books-details'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
 import { getProductAffiliateRef } from '@/lib/affiliate-product-ref'
 
@@ -39,7 +39,7 @@ export default function BookActions({
   const [cartAction, setCartAction] = useState<'added' | 'removed'>('added')
   const [favoriteLoading, setFavoriteLoading] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
-  const [authAction, setAuthAction] = useState<'purchase' | 'add-to-cart' | 'favorite'>('purchase')
+  const [authAction, setAuthAction] = useState<'purchase' | 'add-to-cart' | 'favorite' | 'download'>('purchase')
   const [isDownloading, setIsDownloading] = useState(false)
   const [downloadProgress, setDownloadProgress] = useState(0)
 
@@ -190,6 +190,16 @@ export default function BookActions({
 
   const handleDownload = async () => {
     if (isDownloading) return
+    if (!isAuthenticated) {
+      toast({
+        title: "Faça login para baixar ⚠️",
+        description: "Entre na sua conta para baixar este ebook gratuito.",
+        variant: "warning",
+      })
+      setAuthAction('download')
+      setShowAuthModal(true)
+      return
+    }
     setIsDownloading(true)
     setDownloadProgress(0)
     try {
@@ -198,11 +208,11 @@ export default function BookActions({
         description: `O download de "${bookTitle || 'Ebook'}" começará em instantes.`,
         variant: "default",
       })
-      const blob = await downloadBook(bookId, setDownloadProgress)
+      const { blob, fileName } = await downloadBookFile(bookId, setDownloadProgress)
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `${bookTitle || 'ebook'}.pdf`
+      a.download = `${fileName || bookTitle || 'ebook'}.pdf`
       document.body.appendChild(a)
       a.click()
       a.remove()

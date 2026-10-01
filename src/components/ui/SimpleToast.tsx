@@ -7,7 +7,7 @@ interface ToastMessage {
   id: string
   title: string
   description?: string
-  variant?: 'default' | 'destructive'
+  variant?: 'default' | 'destructive' | 'warning'
 }
 
 let toastMessages: ToastMessage[] = []
@@ -63,6 +63,7 @@ export function SimpleToaster() {
           key={message.id}
           className={`
             pointer-events-auto relative flex w-80 items-start space-x-4 overflow-hidden rounded-md border bg-popover text-popover-foreground p-4 shadow-md animate-in slide-in-from-top-2 duration-300
+            ${message.variant === 'warning' ? 'border-yellow-500/60' : ''}
           `}
         >
           <div className="flex-1 space-y-1">

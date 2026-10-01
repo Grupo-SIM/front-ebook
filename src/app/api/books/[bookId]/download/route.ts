@@ -19,6 +19,17 @@ function isTrustedDownloadUrl(value: string) {
   }
 }
 
+// Key do upload: uploads/{timestamp}-{8 hex}-{nome-original}.pdf (arquivos antigos não têm o nome)
+function extractFileName(value: string) {
+  try {
+    const last = decodeURIComponent(new URL(value).pathname.split('/').pop() ?? '')
+    const match = last.match(/^\d+-[0-9a-f]{8}-(.+)\.pdf$/i)
+    return match ? match[1] : null
+  } catch {
+    return null
+  }
+}
+
 export async function GET(request: NextRequest, { params }: { params: Promise<{ bookId: string }> }) {
   const { bookId } = await params
   const authorization = request.headers.get('authorization')
@@ -67,11 +78,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   if (!fileResponse.ok || !fileResponse.body) return downloadError(502, 'Não foi possível baixar o arquivo.')
 
+  const fileName = extractFileName(location)
   const headers = new Headers({
     'content-type': fileResponse.headers.get('content-type') ?? 'application/pdf',
-    'content-disposition': `attachment; filename="ebook-${bookId}.pdf"`,
+    'content-disposition': `attachment; filename="${fileName ?? `ebook-${bookId}`}.pdf"; filename*=UTF-8''${encodeURIComponent(`${fileName ?? `ebook-${bookId}`}.pdf`)}`,
     'x-content-type-options': 'nosniff',
+    'access-control-expose-headers': 'x-file-name',
   })
+  if (fileName) headers.set('x-file-name', encodeURIComponent(fileName))
   const contentLength = fileResponse.headers.get('content-length')
   if (contentLength) headers.set('content-length', contentLength)
 

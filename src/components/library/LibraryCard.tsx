@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { LibraryCardProps } from '@/types/library/library.types'
-import { downloadBook } from '@/api/books/books-details'
+import { downloadBookFile } from '@/api/books/books-details'
 
 export default function LibraryCard({
     item,
@@ -31,11 +31,11 @@ export default function LibraryCard({
         setDownloadProgress(0)
 
         try {
-            const blob = await downloadBook(item.book.id, setDownloadProgress)
+            const { blob, fileName } = await downloadBookFile(item.book.id, setDownloadProgress)
             const url = window.URL.createObjectURL(blob)
             const a = document.createElement('a')
             a.href = url
-            a.download = `${item.book.title || 'ebook'}.pdf`
+            a.download = `${fileName || item.book.title || 'ebook'}.pdf`
             document.body.appendChild(a)
             a.click()
             a.remove()

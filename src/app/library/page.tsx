@@ -10,7 +10,7 @@ import LibraryHeader from '@/components/library/LibraryHeader'
 import LibraryGrid from '@/components/library/LibraryGrid'
 import type { LibraryItem } from '@/types/library/library.types'
 import { getPurchasedBooks } from '@/api/library/get-purchased-books'
-import { downloadBook } from '@/api/books/books-details'
+import { downloadBookFile } from '@/api/books/books-details'
 
 export default function LibraryPage() {
   const [books, setBooks] = useState<LibraryItem[]>([])
@@ -66,11 +66,11 @@ export default function LibraryPage() {
 
   const handleDownload = async (bookId: number) => {
     try {
-      const blob = await downloadBook(bookId)
+      const { blob, fileName } = await downloadBookFile(bookId)
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `ebook-${bookId}.pdf`
+      a.download = `${fileName || `ebook-${bookId}`}.pdf`
       document.body.appendChild(a)
       a.click()
       a.remove()

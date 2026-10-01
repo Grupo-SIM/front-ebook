@@ -8,7 +8,7 @@ import {
   DialogTitle 
 } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
-import { ShoppingCart, User, UserPlus } from 'lucide-react'
+import { Download, ShoppingCart, User, UserPlus } from 'lucide-react'
 
 interface AuthRequiredModalProps {
   isOpen: boolean
@@ -32,6 +32,8 @@ export default function AuthRequiredModal({
         return "adicionar ao carrinho"
       case "favorite":
         return "favoritar"
+      case "download":
+        return "baixar"
       case "purchase":
       default:
         return "comprar"
@@ -44,6 +46,8 @@ export default function AuthRequiredModal({
         return <ShoppingCart className="h-12 w-12 text-primary mx-auto mb-4" />
       case "favorite":
         return <User className="h-12 w-12 text-primary mx-auto mb-4" />
+      case "download":
+        return <Download className="h-12 w-12 text-primary mx-auto mb-4" />
       case "purchase":
       default:
         return <ShoppingCart className="h-12 w-12 text-primary mx-auto mb-4" />

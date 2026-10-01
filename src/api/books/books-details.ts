@@ -63,6 +63,14 @@ export async function getBookDetail(bookId: string): Promise<BookDetail> {
 export type DownloadProgressCallback = (progress: number) => void;
 
 export async function downloadBook(bookId: number, onProgress?: DownloadProgressCallback): Promise<Blob> {
+  return (await downloadBookFile(bookId, onProgress)).blob;
+}
+
+/** Baixa o PDF e devolve também o nome do arquivo enviado (sem extensão), quando disponível. */
+export async function downloadBookFile(
+  bookId: number,
+  onProgress?: DownloadProgressCallback
+): Promise<{ blob: Blob; fileName: string | null }> {
   try {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -149,8 +157,9 @@ export async function downloadBook(bookId: number, onProgress?: DownloadProgress
       
     }
     
-    return blob;
-    
+    const rawName = response.headers.get('x-file-name');
+    return { blob, fileName: rawName ? decodeURIComponent(rawName) : null };
+
   } catch (error) {
     console.error('Erro ao baixar o livro:', error);
     

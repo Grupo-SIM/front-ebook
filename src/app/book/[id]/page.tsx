@@ -19,7 +19,7 @@ import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { getBookDetail } from '@/api/books/books-details'
 import { useAuth } from '@/app/contexts/AuthContext'
-import { downloadBook } from '@/api/books/books-details'
+import { downloadBookFile } from '@/api/books/books-details'
 import { useCart } from '@/app/contexts/CartContext'
 import { setProductAffiliateRef } from '@/lib/affiliate-product-ref'
 
@@ -214,11 +214,11 @@ export default function BookPage({ params }: BookPageProps) {
 
   const handleDownload = async (bookId: number) => {
     try {
-      const blob = await downloadBook(bookId)
+      const { blob, fileName } = await downloadBookFile(bookId)
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `ebook-${bookId}.pdf`
+      a.download = `${fileName || `ebook-${bookId}`}.pdf`
       document.body.appendChild(a)
       a.click()
       a.remove()
