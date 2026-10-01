@@ -129,13 +129,18 @@ function LoginForm() {
         
         {/* Lado Esquerdo: Formulário */}
         <div className="w-full md:w-1/2 p-8 md:p-16 lg:p-24 flex flex-col justify-center bg-white relative">
-          <a
-            href="https://ebooksim.com/"
-            className="absolute top-4 left-4 inline-flex h-9 items-center rounded-md border border-gray-200 px-3 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-black"
+          <Button
+            variant="outline"
+            size="icon"
+            className="absolute left-6 top-6 z-20 border-gray-300 bg-white text-black hover:bg-gray-100 cursor-pointer"
+            aria-label="Voltar"
+            title="Voltar"
+            asChild
           >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Voltar
-          </a>
+            <a href="https://ebooksim.com/">
+              <ArrowLeft className="h-5 w-5" />
+            </a>
+          </Button>
           <div className="mb-8 text-center flex flex-col items-center">
             <a href="https://ebooksim.com/dashboard" className="block cursor-pointer hover:opacity-90 transition-opacity mb-4">
               <Image
