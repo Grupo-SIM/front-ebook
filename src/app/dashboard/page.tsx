@@ -257,7 +257,8 @@ function DashboardContent() {
   const categories = ['all', ...Array.from(new Set(allBooks.map(book => book.category)))]
 
   const topSellerIds = new Set(
-    books
+    [...books]
+      .filter(book => (book.sales ?? 0) > 0)
       .sort((a, b) => (b.sales ?? 0) - (a.sales ?? 0))
       .slice(0, 3)
       .map(book => book.id)
