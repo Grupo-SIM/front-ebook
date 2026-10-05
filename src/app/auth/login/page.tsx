@@ -132,13 +132,13 @@ function LoginForm() {
           <Button
             variant="outline"
             size="icon"
-            className="absolute left-6 top-6 z-20 border-gray-300 bg-white text-black hover:bg-gray-100 cursor-pointer"
+            className="absolute left-6 top-6 z-20 border-gray-300 bg-white text-black hover:bg-gray-100 hover:text-black cursor-pointer"
             aria-label="Voltar"
             title="Voltar"
             asChild
           >
             <a href="https://ebooksim.com/">
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-5 w-5 text-black" />
             </a>
           </Button>
           <div className="mb-8 text-center flex flex-col items-center">
