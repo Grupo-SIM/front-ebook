@@ -175,22 +175,40 @@ export default function GlobalHeader() {
         setSearchTerm(value)
     }
 
+    // Na biblioteca, a busca filtra os livros do próprio cliente
+    const isLibraryPage = pathname.startsWith('/library')
+
+    // Ao entrar/sair da biblioteca, sincroniza o campo com o ?search da URL
+    useEffect(() => {
+        if (isLibraryPage) {
+            setSearchTerm(new URLSearchParams(window.location.search).get('search') ?? '')
+        }
+    }, [isLibraryPage])
+
     // Debounce para busca em tempo real
     useEffect(() => {
         const timeoutId = setTimeout(() => {
-            if (searchTerm.trim()) {
-                router.push(`/dashboard?search=${encodeURIComponent(searchTerm.trim())}`)
+            const term = searchTerm.trim()
+            if (isLibraryPage) {
+                const current = new URLSearchParams(window.location.search).get('search') ?? ''
+                if (term !== current) {
+                    router.replace(term ? `/library?search=${encodeURIComponent(term)}` : '/library')
+                }
+                return
+            }
+            if (term) {
+                router.push(`/dashboard?search=${encodeURIComponent(term)}`)
             }
             // Removido o redirecionamento automático para dashboard quando searchTerm está vazio
         }, 500) // Aguarda 500ms após parar de digitar
 
         return () => clearTimeout(timeoutId)
-    }, [searchTerm, router])
+    }, [searchTerm, router, isLibraryPage])
 
     // Função para limpar busca imediatamente
     const clearSearch = () => {
         setSearchTerm('')
-        router.push('/dashboard')
+        router.push(isLibraryPage ? '/library' : '/dashboard')
     }
 
     const toggleSearch = () => {
@@ -202,8 +220,13 @@ export default function GlobalHeader() {
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault()
-        if (searchTerm.trim()) {
-            router.push(`/dashboard?search=${encodeURIComponent(searchTerm.trim())}`)
+        const term = searchTerm.trim()
+        if (isLibraryPage) {
+            router.replace(term ? `/library?search=${encodeURIComponent(term)}` : '/library')
+            return
+        }
+        if (term) {
+            router.push(`/dashboard?search=${encodeURIComponent(term)}`)
         }
     }
 
@@ -235,7 +258,7 @@ export default function GlobalHeader() {
                             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="text"
-                                placeholder="Buscar livros, autores..."
+                                placeholder={isLibraryPage ? "Buscar na sua biblioteca..." : "Buscar livros, autores..."}
                                 className="pl-10 pr-10 border-0 bg-muted/50"
                                 value={searchTerm}
                                 onChange={(e) => handleSearch(e.target.value)}
@@ -428,7 +451,7 @@ export default function GlobalHeader() {
                             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="text"
-                                placeholder="Buscar livros, autores..."
+                                placeholder={isLibraryPage ? "Buscar na sua biblioteca..." : "Buscar livros, autores..."}
                                 className="pl-10 pr-16 border-0 bg-muted/50 text-sm"
                                 value={searchTerm}
                                 onChange={(e) => handleSearch(e.target.value)}
