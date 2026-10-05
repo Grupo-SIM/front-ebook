@@ -80,7 +80,7 @@ export default function LibraryCard({
                     </div>
                 </div>
 
-                <div className="p-4 space-y-3 flex flex-col flex-grow">
+                <div className="p-4 space-y-2 flex flex-col flex-grow">
                     <div className="flex items-center justify-between">
                         <div
                             className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${categoryStyle.bgColor} ${categoryStyle.textColor} border-0`}
@@ -94,18 +94,18 @@ export default function LibraryCard({
                     </div>
 
                     <div
-                        className="cursor-pointer flex-grow"
+                        className="cursor-pointer space-y-0.5"
                         onClick={() => onBookClick(item.book.id)}
                     >
-                        <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-primary transition-colors leading-tight mb-1 h-10">
+                        <h3 className="font-semibold text-sm line-clamp-2 group-hover:text-primary transition-colors leading-tight">
                             {item.book.title}
                         </h3>
-                        <p className="text-sm text-muted-foreground line-clamp-1 h-5">
+                        <p className="text-xs text-muted-foreground line-clamp-1">
                             {item.book.author}
                         </p>
                     </div>
 
-                    <div className="flex items-center space-x-1 h-5">
+                    <div className="flex items-center space-x-1">
                         <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
                         <span className="text-xs font-medium">{item.book.rating}</span>
                         <span className="text-xs text-muted-foreground">
@@ -113,7 +113,7 @@ export default function LibraryCard({
                         </span>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 mt-auto">
+                    <div className="flex items-center justify-between pt-1 mt-auto">
                         <div className="flex flex-col flex-1 mr-2">
                             {typeof item.book.originalPrice === 'number' ? (
                                 <>
