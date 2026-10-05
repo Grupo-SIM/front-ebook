@@ -62,6 +62,45 @@ export async function getBookDetail(bookId: string): Promise<BookDetail> {
 
 export type DownloadProgressCallback = (progress: number) => void;
 
+async function getDownloadErrorMessage(response: Response): Promise<string> {
+  if (response.status === 401) return 'Sessão expirada. Faça login novamente.';
+  if (response.status === 403) return 'Você não tem permissão para baixar este livro.';
+  if (response.status === 404) return 'Arquivo do livro não encontrado. Verifique se a API está configurada corretamente.';
+  if (response.status === 500) return 'Erro interno do servidor. Tente novamente mais tarde.';
+  try {
+    const errorData = await response.json();
+    return errorData.message || 'Erro ao baixar o arquivo do livro';
+  } catch {
+    return `Erro HTTP ${response.status}: ${response.statusText}`;
+  }
+}
+
+async function readBodyWithProgress(response: Response, onProgress?: DownloadProgressCallback): Promise<Blob> {
+  const contentType = response.headers.get('content-type') || 'application/pdf';
+  if (!response.body) return response.blob();
+
+  const totalBytes = Number(response.headers.get('content-length')) || 0;
+  const reader = response.body.getReader();
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let receivedBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) {
+      chunks.push(Uint8Array.from(value));
+      receivedBytes += value.byteLength;
+      if (totalBytes > 0) {
+        onProgress?.(Math.min(99, Math.round((receivedBytes / totalBytes) * 100)));
+      } else {
+        onProgress?.(Math.min(95, Math.max(5, Math.round(receivedBytes / 1024 / 1024) * 5)));
+      }
+    }
+  }
+
+  return new Blob(chunks, { type: contentType });
+}
+
 export async function downloadBook(bookId: number, onProgress?: DownloadProgressCallback): Promise<Blob> {
   return (await downloadBookFile(bookId, onProgress)).blob;
 }
@@ -77,62 +116,40 @@ export async function downloadBookFile(
       throw new Error('Token de autenticação não encontrado');
     }
     
-    const response = await fetch(`/api/books/${bookId}/download`, {
+    const authHeaders = { 'Authorization': `Bearer ${token}` };
+
+    // 1) Autoriza e obtém a URL do arquivo (resposta pequena e rápida)
+    const authResponse = await fetch(`/api/books/${bookId}/download?mode=url`, {
       method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Accept': 'application/pdf',
-      },
+      headers: { ...authHeaders, 'Accept': 'application/json' },
     });
-    
-    if (!response.ok) {
-      let errorMessage = 'Erro ao baixar o arquivo do livro';
-      
-      if (response.status === 401) {
-        errorMessage = 'Sessão expirada. Faça login novamente.';
-      } else if (response.status === 403) {
-        errorMessage = 'Você não tem permissão para baixar este livro.';
-      } else if (response.status === 404) {
-        errorMessage = 'Arquivo do livro não encontrado. Verifique se a API está configurada corretamente.';
-      } else if (response.status === 500) {
-        errorMessage = 'Erro interno do servidor. Tente novamente mais tarde.';
-      } else {
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.message || errorMessage;
-        } catch {
-          errorMessage = `Erro HTTP ${response.status}: ${response.statusText}`;
-        }
-      }
-      
-      throw new Error(errorMessage);
+
+    if (!authResponse.ok) {
+      throw new Error(await getDownloadErrorMessage(authResponse));
     }
-    
-    let blob: Blob;
-    const totalBytes = Number(response.headers.get('content-length')) || 0;
 
-    if (response.body) {
-      const reader = response.body.getReader();
-      const chunks: Uint8Array<ArrayBuffer>[] = [];
-      let receivedBytes = 0;
+    const { url: directUrl, fileName } = (await authResponse.json()) as { url?: string; fileName?: string | null };
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (value) {
-          chunks.push(Uint8Array.from(value));
-          receivedBytes += value.byteLength;
-          if (totalBytes > 0) {
-            onProgress?.(Math.min(99, Math.round((receivedBytes / totalBytes) * 100)));
-          } else {
-            onProgress?.(Math.min(95, Math.max(5, Math.round(receivedBytes / 1024 / 1024) * 5)));
-          }
-        }
+    // 2) Baixa direto do Storj; se falhar (rede/CORS), usa o proxy do Next como fallback
+    let blob: Blob | null = null;
+    if (directUrl) {
+      try {
+        const directResponse = await fetch(directUrl, { headers: { 'Accept': 'application/pdf' } });
+        if (directResponse.ok) blob = await readBodyWithProgress(directResponse, onProgress);
+      } catch (directError) {
+        console.warn('Download direto falhou, usando proxy:', directError);
       }
+    }
 
-      blob = new Blob(chunks, { type: response.headers.get('content-type') || 'application/pdf' });
-    } else {
-      blob = await response.blob();
+    if (!blob) {
+      const response = await fetch(`/api/books/${bookId}/download`, {
+        method: 'GET',
+        headers: { ...authHeaders, 'Accept': 'application/pdf' },
+      });
+      if (!response.ok) {
+        throw new Error(await getDownloadErrorMessage(response));
+      }
+      blob = await readBodyWithProgress(response, onProgress);
     }
 
     onProgress?.(100);
@@ -157,8 +174,7 @@ export async function downloadBookFile(
       
     }
     
-    const rawName = response.headers.get('x-file-name');
-    return { blob, fileName: rawName ? decodeURIComponent(rawName) : null };
+    return { blob, fileName: fileName ?? null };
 
   } catch (error) {
     console.error('Erro ao baixar o livro:', error);

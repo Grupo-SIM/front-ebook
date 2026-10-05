@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const DOWNLOAD_HOST = process.env.STORJ_DOWNLOAD_HOST ?? 'link.storjshare.io'
+const DOWNLOAD_HOSTS = (process.env.STORJ_DOWNLOAD_HOSTS ?? 'gateway.storjshare.io,link.storjshare.io')
+  .split(',')
+  .map(host => host.trim())
+  .filter(Boolean)
 const API_BASE_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 
 export const runtime = 'nodejs'
@@ -13,7 +16,7 @@ function downloadError(status: number, message: string) {
 function isTrustedDownloadUrl(value: string) {
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' && url.hostname === DOWNLOAD_HOST
+    return url.protocol === 'https:' && DOWNLOAD_HOSTS.includes(url.hostname)
   } catch {
     return false
   }
@@ -66,19 +69,35 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return downloadError(502, 'Origem de download inválida.')
   }
 
+  const fileName = extractFileName(location)
+
+  // mode=url: só autoriza e devolve a URL; o navegador baixa direto do Storj (CORS liberado),
+  // evitando que o PDF inteiro passe pelo servidor Next.
+  if (request.nextUrl.searchParams.get('mode') === 'url') {
+    return NextResponse.json(
+      { url: location, fileName },
+      { headers: { 'cache-control': 'no-store' } },
+    )
+  }
+
+  // Timeout só até a resposta começar; AbortSignal.timeout abortaria o stream do corpo
+  // no meio de downloads grandes/lentos.
+  const controller = new AbortController()
+  const connectTimeout = setTimeout(() => controller.abort(), 30_000)
   let fileResponse: Response
   try {
     fileResponse = await fetch(location, {
       headers: { accept: 'application/pdf' },
-      signal: AbortSignal.timeout(60_000),
+      signal: controller.signal,
     })
   } catch {
     return downloadError(502, 'Não foi possível baixar o arquivo.')
+  } finally {
+    clearTimeout(connectTimeout)
   }
 
   if (!fileResponse.ok || !fileResponse.body) return downloadError(502, 'Não foi possível baixar o arquivo.')
 
-  const fileName = extractFileName(location)
   const headers = new Headers({
     'content-type': fileResponse.headers.get('content-type') ?? 'application/pdf',
     'content-disposition': `attachment; filename="${fileName ?? `ebook-${bookId}`}.pdf"; filename*=UTF-8''${encodeURIComponent(`${fileName ?? `ebook-${bookId}`}.pdf`)}`,

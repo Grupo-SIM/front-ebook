@@ -60,7 +60,9 @@ export default function ReaderPage({ params }: ReaderPageProps) {
         console.log('Processando livro:', bookDetail)
 
         try {
-            const blob = await downloadBook(bookDetail.id)
+            const blob = await downloadBook(bookDetail.id, (progress) =>
+                setLoadingStep(`Fazendo download do arquivo... ${progress}%`)
+            )
 
             if (!blob || blob.size === 0) {
                 throw new Error('Arquivo vazio ou inválido')
@@ -177,28 +179,8 @@ export default function ReaderPage({ params }: ReaderPageProps) {
             setIsLoading(true)
             setError(null)
 
-            // Timeout para evitar carregamento infinito
-            const timeoutId = setTimeout(() => {
-                setError('Tempo limite excedido. Verifique sua conexão e tente novamente.')
-                setIsLoading(false)
-            }, 30000) // 30 segundos
-
             try {
                 console.log('Carregando livro ID:', resolvedParams.id)
-
-                // Verificar conectividade da API primeiro
-                setLoadingStep('Verificando conectividade da API...')
-                const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
-
-                try {
-                    const healthCheck = await fetch(`${apiUrl}/health`, {
-                        method: 'GET',
-                        headers: { 'Content-Type': 'application/json' }
-                    })
-                    console.log('Health check da API:', healthCheck.status)
-                } catch (healthError) {
-                    console.warn('Health check falhou, mas continuando:', healthError)
-                }
 
                 // Primeiro verificar se o usuário comprou o livro
                 setLoadingStep('Verificando permissões de acesso...')
@@ -243,11 +225,8 @@ export default function ReaderPage({ params }: ReaderPageProps) {
                     setBookmarks(JSON.parse(savedBookmarks))
                 }
 
-                clearTimeout(timeoutId) // Limpar timeout se sucesso
-
             } catch (error: any) {
                 console.error('Erro ao carregar livro:', error)
-                clearTimeout(timeoutId) // Limpar timeout em caso de erro
                 setError(error.message || 'Erro ao carregar o livro')
             } finally {
                 setIsLoading(false)
