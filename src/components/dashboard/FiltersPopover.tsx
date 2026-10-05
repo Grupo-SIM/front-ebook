@@ -84,6 +84,10 @@ export default function FiltersPopover({
               <Label>Ordenar por</Label>
               <RadioGroup value={sortBy} onValueChange={onSortChange}>
                 <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="promo" id="promo" />
+                  <Label htmlFor="promo" className="cursor-pointer">Em promoção</Label>
+                </div>
+                <div className="flex items-center space-x-2">
                   <RadioGroupItem value="default" id="default" />
                   <Label htmlFor="default" className="cursor-pointer">Padrão</Label>
                 </div>
@@ -106,10 +110,6 @@ export default function FiltersPopover({
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="free" id="free" />
                   <Label htmlFor="free" className="cursor-pointer">Gratuitos</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="promo" id="promo" />
-                  <Label htmlFor="promo" className="cursor-pointer">Em promoção</Label>
                 </div>
               </RadioGroup>
             </div>
