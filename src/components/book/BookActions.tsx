@@ -315,7 +315,7 @@ export default function BookActions({
               </div>
               {hasDiscount && (
                 <p className="text-sm text-green-600 font-medium">
-                  Você economiza R$ {(strikePrice! - currentPrice).toFixed(2)}
+                  Você economiza R${(strikePrice! - currentPrice).toFixed(2)}
                 </p>
               )}
             </div>
