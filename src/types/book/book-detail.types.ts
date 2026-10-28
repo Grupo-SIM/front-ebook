@@ -20,6 +20,7 @@ export interface BookDetail {
   isFree?: boolean
   checkoutUrl?: string
   readingAge?: string
+  videoUrl?: string
   printLength?: number
   language?: string
   publisher?: string
