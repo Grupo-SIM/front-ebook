@@ -286,9 +286,10 @@ export default function BookActions({
 
   return (
     <>
+      <div className="sticky top-24 space-y-3">
       {/* Card de cashback */}
       {!isActuallyFree && (
-        <div className="rounded-xl border border-green-500/40 bg-green-950/30 dark:bg-green-900/20 p-4 flex items-center gap-3 mb-3">
+        <div className="rounded-xl border border-green-500/40 bg-green-950/30 dark:bg-green-900/20 p-4 flex items-center gap-3">
           <span className="text-2xl">💸</span>
           <div>
             <p className="text-green-400 font-bold text-sm leading-tight">100% de Cashback</p>
@@ -297,8 +298,6 @@ export default function BookActions({
           </div>
         </div>
       )}
-
-      <div className="sticky top-24 space-y-3">
       <Card>
         <CardContent className="p-6 space-y-6">
           {/* Seção de preço */}

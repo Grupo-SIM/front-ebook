@@ -63,20 +63,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
         <div>
 
           <h1 className="text-3xl font-bold mb-2">{book.title}</h1>
-          <p className="text-xl text-muted-foreground mb-4">por {book.publisher}</p>
-
-          {!isActuallyFree && (
-            <div className="flex items-center space-x-4 mb-6">
-              <div className="flex items-center space-x-2">
-                <span className="text-2xl font-bold">R$ {currentPrice?.toFixed(2)}</span>
-                {hasDiscount && (
-                  <span className="text-lg text-muted-foreground line-through">
-                    R$ {strikePrice!.toFixed(2)}
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
+          <p className="text-xl text-muted-foreground mb-6">por {book.publisher}</p>
 
           {isActuallyFree && (
             <div className="mb-6">
