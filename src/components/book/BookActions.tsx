@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { useAuth } from '@/app/contexts/AuthContext' // <- CORRIGIR: remover '/app'
+import BookVideo from '@/components/book/BookVideo'
 import AuthRequiredModal from '@/components/auth/AuthRequiredModal'
 import type { BookActionsProps } from '@/types/book/book-detail.types'
 import { addToFavorites } from '@/api/favorites/add-favorite'
@@ -17,6 +18,7 @@ import { getProductAffiliateRef } from '@/lib/affiliate-product-ref'
 
 interface ExtendedBookActionsProps extends BookActionsProps {
   bookTitle?: string
+  videoUrl?: string | null
 }
 
 export default function BookActions({
@@ -30,7 +32,8 @@ export default function BookActions({
   onAddToCart,
   onRemoveFromCart,
   onPurchase,
-  bookTitle
+  bookTitle,
+  videoUrl
 }: ExtendedBookActionsProps) {
   const { isAuthenticated } = useAuth()
   const { toast } = useSimpleToast()
@@ -295,7 +298,8 @@ export default function BookActions({
         </div>
       )}
 
-      <Card className="sticky top-8">
+      <div className="sticky top-24 space-y-3">
+      <Card>
         <CardContent className="p-6 space-y-6">
           {/* Seção de preço */}
           {!isActuallyFree && (
@@ -436,6 +440,9 @@ export default function BookActions({
           </div>
         </CardContent>
       </Card>
+
+      {videoUrl && <BookVideo videoUrl={videoUrl} bookTitle={bookTitle ?? ''} />}
+      </div>
 
       <AuthRequiredModal
         isOpen={showAuthModal}

@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
-import { Play, Video } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
+import { Play } from 'lucide-react'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/Dialog'
 
 interface BookVideoProps {
   videoUrl: string
@@ -42,65 +42,59 @@ function parseVideoUrl(raw: string): ParsedVideo | null {
 }
 
 export default function BookVideo({ videoUrl, bookTitle }: BookVideoProps) {
-  const [playing, setPlaying] = useState(false)
+  const [open, setOpen] = useState(false)
   const video = parseVideoUrl(videoUrl)
   if (!video) return null
 
   const embedSrc = video.provider === 'youtube'
-    ? `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=${playing ? 1 : 0}&rel=0&modestbranding=1`
-    : `https://player.vimeo.com/video/${video.id}?dnt=1&autoplay=${playing ? 1 : 0}`
-
-  // YouTube: mostra só a miniatura até o clique (não carrega o player pesado à toa).
-  // Vimeo não expõe miniatura sem API, então o player é carregado direto (lazy).
-  const showFacade = video.provider === 'youtube' && !playing
+    ? `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0&modestbranding=1`
+    : `https://player.vimeo.com/video/${video.id}?dnt=1&autoplay=1`
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader>
-        <CardTitle className="text-lg flex items-center gap-2">
-          <Video className="h-5 w-5 text-primary" />
-          Veja o vídeo deste ebook
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-lg ring-1 ring-border">
-          {showFacade ? (
-            <button
-              type="button"
-              onClick={() => setPlaying(true)}
-              aria-label={`Assistir ao vídeo de ${bookTitle}`}
-              className="group absolute inset-0 h-full w-full cursor-pointer"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
-                alt=""
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-              <span className="absolute inset-0 flex items-center justify-center">
-                <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white/95 text-black shadow-2xl transition-transform duration-300 group-hover:scale-110">
-                  <Play className="h-8 w-8 translate-x-0.5 fill-current" />
-                </span>
-              </span>
-            </button>
-          ) : (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={`Assistir ao vídeo de ${bookTitle}`}
+        className="group relative block aspect-video w-full cursor-pointer overflow-hidden rounded-xl border border-border bg-black"
+      >
+        {/* Vimeo não expõe miniatura sem API: fica só o fundo escuro com o play */}
+        {video.provider === 'youtube' && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        )}
+        <span className="absolute inset-0 bg-black/60 transition-colors group-hover:bg-black/50" />
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-black shadow-xl transition-transform duration-300 group-hover:scale-110">
+            <Play className="h-6 w-6 translate-x-0.5 fill-current" />
+          </span>
+        </span>
+      </button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          showCloseButton
+          className="w-[calc(100%-2rem)] max-w-4xl gap-0 overflow-hidden border-0 bg-black p-0 sm:max-w-4xl"
+        >
+          <DialogTitle className="sr-only">Vídeo de {bookTitle}</DialogTitle>
+          <DialogDescription className="sr-only">Vídeo de apresentação do ebook</DialogDescription>
+          <div className="aspect-video w-full">
             <iframe
               src={embedSrc}
               title={`Vídeo de ${bookTitle}`}
-              loading="lazy"
               allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
-              className="absolute inset-0 h-full w-full border-0"
+              className="h-full w-full border-0"
             />
-          )}
-        </div>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Conheça o conteúdo antes de comprar.
-        </p>
-      </CardContent>
-    </Card>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }

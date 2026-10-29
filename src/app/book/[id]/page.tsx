@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import BookDetails from '@/components/book/BookDetails'
-import BookVideo from '@/components/book/BookVideo'
 import BookRating from '@/components/book/BookRating'
 import BookComments from '@/components/book/BookComments'
 import BookActions from '@/components/book/BookActions'
@@ -291,8 +290,6 @@ export default function BookPage({ params }: BookPageProps) {
           <div className="xl:col-span-3 space-y-8">
             <BookDetails book={book} isFreeBook={isFreeBook} />
 
-            {book.videoUrl && <BookVideo videoUrl={book.videoUrl} bookTitle={book.title} />}
-
             <BookRating bookId={book.id} />
 
             <BookComments
@@ -317,6 +314,7 @@ export default function BookPage({ params }: BookPageProps) {
               onRemoveFromCart={handleRemoveFromCart}
               onPurchase={handlePurchase}
               bookTitle={book.title}
+              videoUrl={book.videoUrl}
             />
           </div>
         </div>
