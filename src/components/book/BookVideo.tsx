@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Play } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/Dialog'
 
@@ -43,8 +43,25 @@ function parseVideoUrl(raw: string): ParsedVideo | null {
 
 export default function BookVideo({ videoUrl, bookTitle }: BookVideoProps) {
   const [open, setOpen] = useState(false)
+  const [vimeoThumb, setVimeoThumb] = useState<string | null>(null)
   const video = parseVideoUrl(videoUrl)
+  const vimeoId = video?.provider === 'vimeo' ? video.id : null
+
+  useEffect(() => {
+    if (!vimeoId) return
+    const controller = new AbortController()
+    fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(`https://vimeo.com/${vimeoId}`)}&width=640`, { signal: controller.signal })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => setVimeoThumb(data?.thumbnail_url ?? null))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [vimeoId])
+
   if (!video) return null
+
+  const thumbnail = video.provider === 'youtube'
+    ? `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`
+    : vimeoThumb
 
   const embedSrc = video.provider === 'youtube'
     ? `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0&modestbranding=1`
@@ -58,17 +75,16 @@ export default function BookVideo({ videoUrl, bookTitle }: BookVideoProps) {
         aria-label={`Assistir ao vídeo de ${bookTitle}`}
         className="group relative block aspect-video w-full cursor-pointer overflow-hidden rounded-xl border border-border bg-black"
       >
-        {/* Vimeo não expõe miniatura sem API: fica só o fundo escuro com o play */}
-        {video.provider === 'youtube' && (
+        {thumbnail && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+            src={thumbnail}
             alt=""
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         )}
-        <span className="absolute inset-0 bg-black/60 transition-colors group-hover:bg-black/50" />
+        <span className="absolute inset-0 bg-black/40 transition-colors group-hover:bg-black/30" />
         <span className="absolute inset-0 flex items-center justify-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-black shadow-xl transition-transform duration-300 group-hover:scale-110">
             <Play className="h-6 w-6 translate-x-0.5 fill-current" />
