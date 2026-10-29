@@ -287,21 +287,11 @@ export default function BookPage({ params }: BookPageProps) {
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
-          <div className="xl:col-span-3 space-y-8">
+          <div className="xl:col-span-3 xl:col-start-1 xl:row-start-1">
             <BookDetails book={book} isFreeBook={isFreeBook} />
-
-            <BookRating bookId={book.id} />
-
-            <BookComments
-              bookId={book.id}
-              nextPageToken={undefined}
-              currentUserId={user?.id}
-              onEditComment={handleEditComment}
-              onDeleteComment={handleDeleteComment}
-            />
           </div>
 
-          <div className="xl:col-span-1">
+          <div className="xl:col-span-1 xl:col-start-4 xl:row-start-1 xl:row-span-2">
             <BookActions
               bookId={book.id}
               price={book.price}
@@ -317,6 +307,19 @@ export default function BookPage({ params }: BookPageProps) {
               videoUrl={book.videoUrl}
             />
           </div>
+
+          <div className="xl:col-span-3 xl:col-start-1 xl:row-start-2 space-y-8">
+            <BookRating bookId={book.id} />
+
+            <BookComments
+              bookId={book.id}
+              nextPageToken={undefined}
+              currentUserId={user?.id}
+              onEditComment={handleEditComment}
+              onDeleteComment={handleDeleteComment}
+            />
+          </div>
+
         </div>
       </div>
 
