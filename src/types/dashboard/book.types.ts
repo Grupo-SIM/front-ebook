@@ -13,6 +13,8 @@ export interface Book {
   sales: number
   checkoutUrl?: string
   isFree?: boolean
+  type?: 'SINGLE' | 'COMBO'
+  comboBooks?: Array<Pick<Book, 'id' | 'title' | 'author' | 'cover' | 'description' | 'price'>>
 }
 
 export interface BookFilters {

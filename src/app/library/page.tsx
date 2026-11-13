@@ -59,6 +59,7 @@ function LibraryContent() {
           sales: bookData.sales,
           purchaseDate: new Date(bookData.createdAt),
           downloadUrl: `/api/books/${bookData.id}/download`,
+          type: bookData.type,
         },
         purchasedAt: new Date(bookData.createdAt)
       }))
@@ -73,7 +74,8 @@ function LibraryContent() {
   }
 
   const handleBookClick = (bookId: number) => {
-    router.push(`/reader/${bookId}`)
+    const item = books.find(({ book }) => book.id === bookId)
+    router.push(item?.book.type === 'COMBO' ? `/book/${bookId}` : `/reader/${bookId}`)
   }
 
   const handleDownload = async (bookId: number) => {

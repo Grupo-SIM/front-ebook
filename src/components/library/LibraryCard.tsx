@@ -25,6 +25,7 @@ export default function LibraryCard({
 
     const handleDownload = async (e: MouseEvent) => {
         e.stopPropagation()
+        if (item.book.type === 'COMBO') return
         if (isDownloading) return
 
         setIsDownloading(true)
@@ -65,7 +66,7 @@ export default function LibraryCard({
 
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
 
-                    <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
+                    {item.book.type !== 'COMBO' && <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
                         <Button
                             variant="ghost"
                             size="icon"
@@ -77,7 +78,7 @@ export default function LibraryCard({
                         >
                             {isDownloading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                         </Button>
-                    </div>
+                    </div>}
                 </div>
 
                 <div className="p-4 space-y-2 flex flex-col flex-grow">
@@ -137,9 +138,9 @@ export default function LibraryCard({
                             className="flex-1 mr-2 cursor-pointer"
                         >
                             <BookOpen className="h-4 w-4 mr-2" />
-                            Ler
+                            {item.book.type === 'COMBO' ? 'Ver combo' : 'Ler'}
                         </Button>
-                        <Button
+                        {item.book.type !== 'COMBO' && <Button
                             variant="ghost"
                             size="sm"
                             onClick={handleDownload}
@@ -149,7 +150,7 @@ export default function LibraryCard({
                             aria-label={isDownloading ? 'Preparando e-book...' : 'Baixar livro'}
                         >
                             {isDownloading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                        </Button>
+                        </Button>}
                     </div>
                     {showExternalBrowserNotice && (
                         <p className="text-xs text-muted-foreground">

@@ -17,6 +17,7 @@ export interface PurchasedBookDTO {
   cartCount: number
   isFavorite?: boolean
   cartQuantity?: number
+  type?: 'SINGLE' | 'COMBO'
 }
 
 export interface PaginatedPurchasedBooksResponse {

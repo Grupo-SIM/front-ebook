@@ -25,6 +25,15 @@ export interface BookDetail {
   language?: string
   publisher?: string
   publishedDate?: string
+  type?: 'SINGLE' | 'COMBO'
+  comboBooks?: Array<{
+    id: number
+    title: string
+    author: string
+    cover: string
+    description?: string
+    price: number
+  }>
 }
 
 export interface BookDetailsProps {

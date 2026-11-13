@@ -271,6 +271,16 @@ export default function BookPage({ params }: BookPageProps) {
     )
   }
 
+  if (book.type === 'COMBO') {
+    return (
+      <div className="min-h-screen bg-background"><div className="container mx-auto max-w-4xl px-6 py-8">
+        <Button variant="ghost" size="sm" onClick={() => router.back()} className="mb-6 cursor-pointer"><ArrowLeft className="h-4 w-4 mr-2" />Voltar</Button>
+        <div className="grid gap-6 md:grid-cols-[220px_1fr]"><img src={book.cover} alt={book.title} className="w-full rounded-xl object-cover" /><div><p className="text-sm font-medium text-primary">COMBO</p><h1 className="text-3xl font-bold mt-1">{book.title}</h1><p className="mt-4 text-muted-foreground">{book.description}</p><p className="mt-5 text-2xl font-bold text-primary">R$ {book.price.toFixed(2)}</p><Button className="mt-5" onClick={() => handlePurchase(book.id)}>Comprar combo</Button></div></div>
+        <section className="mt-10"><h2 className="text-xl font-semibold mb-4">Ebooks incluídos</h2><div className="grid gap-3 sm:grid-cols-2">{book.comboBooks?.map(member => <button key={member.id} onClick={() => router.push(`/book/${member.id}`)} className="flex gap-3 rounded-lg border p-3 text-left hover:border-primary"><img src={member.cover} alt="" className="h-16 w-12 rounded object-cover"/><span><b className="block">{member.title}</b><small className="text-muted-foreground">{member.author}</small></span></button>)}</div></section>
+      </div></div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-6 py-8">
