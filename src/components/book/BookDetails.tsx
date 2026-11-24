@@ -1,4 +1,5 @@
 import { Badge } from '@/components/ui/Badge'
+import RichText from '@/components/ui/RichText'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Separator } from '@/components/ui/Separator'
 import type { BookDetailsProps } from '@/types/book/book-detail.types'
@@ -73,9 +74,7 @@ export default function BookDetails({ book, isFreeBook = false }: Pick<BookDetai
             </div>
           )}
 
-          <p className="text-muted-foreground leading-relaxed mb-6 whitespace-pre-line">
-            {book.description}
-          </p>
+          <RichText html={book.description} className="text-muted-foreground mb-6" />
         </div>
 
         <Separator />

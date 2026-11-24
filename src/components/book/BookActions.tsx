@@ -12,7 +12,7 @@ import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { createBookOrder } from '@/api/orders/create-order'
 import { getOrderById } from '@/api/orders/get-order-by-id'
-import { downloadBookFile } from '@/api/books/books-details'
+import { downloadAllBookFiles } from '@/api/books/books-details'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
 import { getProductAffiliateRef } from '@/lib/affiliate-product-ref'
 
@@ -211,15 +211,7 @@ export default function BookActions({
         description: `O download de "${bookTitle || 'Ebook'}" começará em instantes.`,
         variant: "default",
       })
-      const { blob, fileName } = await downloadBookFile(bookId, setDownloadProgress)
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${fileName || bookTitle || 'ebook'}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.URL.revokeObjectURL(url)
+      await downloadAllBookFiles(bookId, bookTitle || 'ebook', setDownloadProgress)
       toast({
         title: "Download concluído! ✅",
         description: `"${bookTitle || 'Ebook'}" foi baixado com sucesso.`,

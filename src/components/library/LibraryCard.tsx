@@ -1,10 +1,10 @@
 import { useState, type MouseEvent } from 'react'
-import { Star, Download, BookOpen, Calendar, LoaderCircle } from 'lucide-react'
+import { Star, Download, BookOpen, Calendar, LoaderCircle, Layers } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { LibraryCardProps } from '@/types/library/library.types'
-import { downloadBookFile } from '@/api/books/books-details'
+import { downloadAllBookFiles } from '@/api/books/books-details'
 
 export default function LibraryCard({
     item,
@@ -32,15 +32,7 @@ export default function LibraryCard({
         setDownloadProgress(0)
 
         try {
-            const { blob, fileName } = await downloadBookFile(item.book.id, setDownloadProgress)
-            const url = window.URL.createObjectURL(blob)
-            const a = document.createElement('a')
-            a.href = url
-            a.download = `${fileName || item.book.title || 'ebook'}.pdf`
-            document.body.appendChild(a)
-            a.click()
-            a.remove()
-            window.URL.revokeObjectURL(url)
+            await downloadAllBookFiles(item.book.id, item.book.title || 'ebook', setDownloadProgress)
             setShowExternalBrowserNotice(true)
         } catch (err) {
             console.error('Erro ao baixar o PDF:', err)
@@ -65,6 +57,13 @@ export default function LibraryCard({
                     />
 
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
+
+                    {item.book.type === 'COMBO' && (
+                        <div className="absolute left-2.5 bottom-2.5 z-10 flex items-center gap-1.5 rounded-[10px] bg-black/70 backdrop-blur-md px-2.5 py-1.5 text-xs font-semibold text-amber-200 ring-1 ring-inset ring-white/10">
+                            <Layers className="h-3.5 w-3.5" />
+                            Combo
+                        </div>
+                    )}
 
                     {item.book.type !== 'COMBO' && <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10">
                         <Button

@@ -14,7 +14,7 @@ export interface Book {
   checkoutUrl?: string
   isFree?: boolean
   type?: 'SINGLE' | 'COMBO'
-  comboBooks?: Array<Pick<Book, 'id' | 'title' | 'author' | 'cover' | 'description' | 'price'>>
+  comboBooks?: Array<Pick<Book, 'id' | 'title' | 'author' | 'cover' | 'price'> & Partial<Pick<Book, 'description'>>>
 }
 
 export interface BookFilters {

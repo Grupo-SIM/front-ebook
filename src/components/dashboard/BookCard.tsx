@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Star, Heart, ShoppingCart, Flame } from 'lucide-react'
+import { Star, Heart, ShoppingCart, Flame, Layers } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
@@ -29,6 +29,11 @@ export default function BookCard({
   const strikePrice = book.originalPrice ? Math.max(book.price, book.originalPrice) : null
   const hasDiscount = !!strikePrice && strikePrice > currentPrice
 
+  // Combo: destaque visual (pilha, selo e economia)
+  const isCombo = book.type === 'COMBO'
+  const members = book.comboBooks ?? []
+  const savings = hasDiscount ? strikePrice! - currentPrice : 0
+
   const handleToggleFavorite = async (e: React.MouseEvent) => {
     e.stopPropagation()
     setFavoriteLoading(true)
@@ -51,7 +56,14 @@ export default function BookCard({
   }
 
   return (
-    <Card className="group hover:shadow-lg transition-all duration-300 overflow-hidden p-0 border-0 w-full">
+    <div className="relative pt-3 w-full h-full">
+      {isCombo && (
+        <>
+          <div className="absolute top-0 left-5 right-5 h-6 rounded-t-xl border border-b-0 border-[oklch(0.83_0.11_80/0.14)] bg-muted/60" />
+          <div className="absolute top-1.5 left-2.5 right-2.5 h-6 rounded-t-xl border border-b-0 border-[oklch(0.83_0.11_80/0.2)] bg-muted/80" />
+        </>
+      )}
+    <Card className={`group hover:shadow-lg transition-all duration-300 overflow-hidden p-0 border-0 w-full h-full relative ${isCombo ? 'shadow-[inset_0_0_0_1px_oklch(0.83_0.11_80/0.32)]' : ''}`}>
       <div className="relative">
         <div
           className="relative overflow-hidden cursor-pointer aspect-[3/4]"
@@ -64,6 +76,20 @@ export default function BookCard({
           />
 
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
+
+          {isCombo && (
+            <div className="absolute left-2.5 right-2.5 bottom-2.5 z-10 flex items-center justify-between gap-2 rounded-[10px] bg-black/70 backdrop-blur-md py-1.5 pl-2.5 pr-1.5 ring-1 ring-inset ring-white/10">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-200 whitespace-nowrap">
+                <Layers className="h-3.5 w-3.5" />
+                Combo · {members.length} ebooks
+              </div>
+              <div className="flex">
+                {members.slice(0, 3).map((m, i) => (
+                  <img key={m.id} src={m.cover} alt="" className={`h-[27px] w-5 rounded-[3px] object-cover ring-[1.5px] ring-neutral-900 ${i > 0 ? '-ml-1.5' : ''}`} />
+                ))}
+              </div>
+            </div>
+          )}
 
           {isTopSeller && (
             <Badge className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-black/70 hover:bg-black/70 text-white border-0 z-10 text-xs px-2 py-1 gap-1">
@@ -135,34 +161,41 @@ export default function BookCard({
             className="cursor-pointer"
             onClick={() => onBookClick(book.id)}
           >
-            <h3 className="font-semibold text-xs sm:text-sm line-clamp-2 group-hover:text-primary transition-colors leading-tight mb-1">
+            <h3 className="font-semibold text-xs sm:text-sm line-clamp-1 group-hover:text-primary transition-colors leading-tight mb-1">
               {book.title}
             </h3>
             <p className="text-xs sm:text-sm text-muted-foreground line-clamp-1">
-              {book.publisher || book.author}
+              {isCombo && members.length > 0 ? members.map(m => m.title).join(' + ') : (book.publisher || book.author)}
             </p>
           </div>
 
-          <div className="flex items-center space-x-1">
-            <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-            <span className="text-xs font-medium">{book.rating}</span>
-            <span className="text-xs text-muted-foreground">
-              ({book.reviews.toLocaleString()})
-            </span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center space-x-1">
+              <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+              <span className="text-xs font-medium">{book.rating}</span>
+              <span className="text-xs text-muted-foreground">
+                ({book.reviews.toLocaleString()})
+              </span>
+            </div>
+            {isCombo && savings > 0 && (
+              <span className="text-xs font-medium text-green-500 truncate">Economize R$ {savings.toFixed(2)}</span>
+            )}
           </div>
 
           <div className="flex items-center justify-between pt-1 sm:pt-2">
             {/* Preço - só mostrar se não for gratuito */}
             {!isFreeBook ? (
-              <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2">
-                <span className="text-sm sm:text-lg font-bold">
+              <div className="flex flex-col gap-0.5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 sm:flex-nowrap">
+                <span className="text-sm sm:text-base xl:text-lg font-bold whitespace-nowrap">
                   R$ {currentPrice.toFixed(2)}
                 </span>
                 {hasDiscount && (
-                  <span className="text-xs sm:text-sm text-muted-foreground line-through">
+                  <span className="text-xs text-muted-foreground line-through whitespace-nowrap">
                     R$ {strikePrice!.toFixed(2)}
                   </span>
                 )}
+              </div>
               </div>
             ) : (
               <div className="flex items-center">
@@ -206,5 +239,6 @@ export default function BookCard({
         </div>
       </div>
     </Card>
+    </div>
   )
 }

@@ -101,6 +101,60 @@ async function readBodyWithProgress(response: Response, onProgress?: DownloadPro
   return new Blob(chunks, { type: contentType });
 }
 
+export interface BookExtraFile {
+  id: number;
+  name: string;
+}
+
+/** Arquivos adicionais do ebook (só para quem comprou ou ebook gratuito). */
+export async function getBookExtraFiles(bookId: number): Promise<BookExtraFile[]> {
+  const token = localStorage.getItem('token');
+  if (!token) return [];
+
+  const response = await fetch(`${API_BASE_URL}/books/${bookId}/files`, {
+    headers: { 'Authorization': `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error(await getDownloadErrorMessage(response));
+  return (await response.json()) as BookExtraFile[];
+}
+
+function saveBlob(blob: Blob, fileName: string) {
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${fileName}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(url);
+}
+
+/**
+ * Baixa o arquivo principal e todos os arquivos adicionais do ebook, um após o outro.
+ * O progresso (0-100) considera o conjunto inteiro.
+ */
+export async function downloadAllBookFiles(
+  bookId: number,
+  fallbackName: string,
+  onProgress?: DownloadProgressCallback
+): Promise<void> {
+  const extras = await getBookExtraFiles(bookId).catch((error) => {
+    console.warn('Não foi possível listar os arquivos adicionais:', error);
+    return [] as BookExtraFile[];
+  });
+  const total = extras.length + 1;
+  const stepProgress = (index: number): DownloadProgressCallback => (progress) =>
+    onProgress?.(Math.round(((index + progress / 100) / total) * 100));
+
+  const main = await downloadBookFile(bookId, stepProgress(0));
+  saveBlob(main.blob, main.fileName || fallbackName);
+
+  for (const [index, extra] of extras.entries()) {
+    const file = await downloadBookFile(bookId, stepProgress(index + 1), extra.id);
+    saveBlob(file.blob, file.fileName || `${fallbackName} - ${extra.name}`);
+  }
+}
+
 export async function downloadBook(bookId: number, onProgress?: DownloadProgressCallback): Promise<Blob> {
   return (await downloadBookFile(bookId, onProgress)).blob;
 }
@@ -108,9 +162,11 @@ export async function downloadBook(bookId: number, onProgress?: DownloadProgress
 /** Baixa o PDF e devolve também o nome do arquivo enviado (sem extensão), quando disponível. */
 export async function downloadBookFile(
   bookId: number,
-  onProgress?: DownloadProgressCallback
+  onProgress?: DownloadProgressCallback,
+  fileId?: number
 ): Promise<{ blob: Blob; fileName: string | null }> {
   try {
+    const fileQuery = fileId !== undefined ? `fileId=${fileId}` : '';
     const token = localStorage.getItem('token');
     if (!token) {
       throw new Error('Token de autenticação não encontrado');
@@ -119,7 +175,7 @@ export async function downloadBookFile(
     const authHeaders = { 'Authorization': `Bearer ${token}` };
 
     // 1) Autoriza e obtém a URL do arquivo (resposta pequena e rápida)
-    const authResponse = await fetch(`/api/books/${bookId}/download?mode=url`, {
+    const authResponse = await fetch(`/api/books/${bookId}/download?mode=url${fileQuery ? `&${fileQuery}` : ''}`, {
       method: 'GET',
       headers: { ...authHeaders, 'Accept': 'application/json' },
     });
@@ -142,7 +198,7 @@ export async function downloadBookFile(
     }
 
     if (!blob) {
-      const response = await fetch(`/api/books/${bookId}/download`, {
+      const response = await fetch(`/api/books/${bookId}/download${fileQuery ? `?${fileQuery}` : ''}`, {
         method: 'GET',
         headers: { ...authHeaders, 'Accept': 'application/pdf' },
       });

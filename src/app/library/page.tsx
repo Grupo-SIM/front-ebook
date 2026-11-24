@@ -10,7 +10,7 @@ import LibraryHeader from '@/components/library/LibraryHeader'
 import LibraryGrid from '@/components/library/LibraryGrid'
 import type { LibraryItem } from '@/types/library/library.types'
 import { getPurchasedBooks } from '@/api/library/get-purchased-books'
-import { downloadBookFile } from '@/api/books/books-details'
+import { downloadAllBookFiles } from '@/api/books/books-details'
 
 const normalize = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -75,20 +75,12 @@ function LibraryContent() {
 
   const handleBookClick = (bookId: number) => {
     const item = books.find(({ book }) => book.id === bookId)
-    router.push(item?.book.type === 'COMBO' ? `/book/${bookId}` : `/reader/${bookId}`)
+    router.push(item?.book.type === 'COMBO' ? `/library/combo/${bookId}` : `/reader/${bookId}`)
   }
 
   const handleDownload = async (bookId: number) => {
     try {
-      const { blob, fileName } = await downloadBookFile(bookId)
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${fileName || `ebook-${bookId}`}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.URL.revokeObjectURL(url)
+      await downloadAllBookFiles(bookId, `ebook-${bookId}`)
     } catch (err) {
       setError('Erro ao baixar o livro')
       console.error('Erro ao baixar o livro:', err)

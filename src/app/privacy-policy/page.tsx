@@ -37,7 +37,7 @@ export default function PrivacyPolicyPage() {
                         <section>
                             <h2 className="text-2xl font-semibold mb-4">Bem-vindo ao EbookSIM</h2>
                             <p className="text-muted-foreground leading-relaxed">
-                                O EbookSIM, produto da JB Mídia inscrita no CNPJ nº 37.778.392/0001-24, com sede na Rua Paulo V. Moreira Silva – Mangabeira, João Pessoa/PB – CEP 58056-212, valoriza e respeita a sua privacidade.
+                                O EbookSIM, produto da Sim Intermediações inscrita no CNPJ nº 38.486.051/0001-48, com sede no Beco Neutel Maia, nº 21 – Bosque, Rio Branco/AC – CEP 69900-430, valoriza e respeita a sua privacidade.
                             </p>
                             <p className="text-muted-foreground leading-relaxed mt-4">
                                 Esta Política de Privacidade descreve de forma clara como coletamos, utilizamos, armazenamos e protegemos seus dados pessoais ao interagir com nosso site, aplicativos, serviços digitais e demais plataformas sob nossa responsabilidade.

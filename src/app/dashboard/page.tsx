@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useMemo, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 import BooksGrid from '@/components/dashboard/BooksGrid'
+import BooksPagination, { DEFAULT_PAGE_SIZE } from '@/components/dashboard/BooksPagination'
 import EmptyState from '@/components/dashboard/EmptyState'
 import FiltersPopover from '@/components/dashboard/FiltersPopover'
 import ImageSlider from '@/components/dashboard/ImageSlider'
@@ -82,7 +83,7 @@ function DashboardContent() {
         const [paidBooksResponse, freeBooksResponse] = await Promise.all([
           getPaidBooks({
             page: 1,
-            limit: 50,
+            limit: 100,
             categoryId: selectedCategory !== 'all' ? undefined : undefined,
             sortOption: sortBy === 'default' || sortBy === 'free' || sortBy === 'promo' ? undefined : sortBy as any
           }),
@@ -104,7 +105,9 @@ function DashboardContent() {
           category: book.categoryName,
           cover: book.cover,
           description: book.description,
-          sales: book.sales
+          sales: book.sales,
+          type: book.type,
+          comboBooks: book.comboBooks
         })))
 
         setFreeBooks(freeBooksResponse.data.map(book => ({
@@ -252,7 +255,33 @@ function DashboardContent() {
     setShowAuthModal(true)
   }
 
-  const allBooks: Book[] = [...books, ...freeBooks]
+  const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
+
+  // Mudou o recorte da lista: volta para a primeira página
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [selectedCategory, sortBy, searchTerm, pageSize])
+
+  // Sem filtro, a vitrine aparece em ordem aleatória (fixa durante a visita, para não embaralhar a cada render)
+  const [shuffleSeed] = useState(() => Math.floor(Math.random() * 2 ** 32))
+  const allBooks: Book[] = useMemo(() => {
+    const list = [...books, ...freeBooks]
+    if (selectedCategory !== 'all' || sortBy !== 'default' || searchTerm) return list
+
+    let state = shuffleSeed
+    const random = () => {
+      state = (state + 0x6d2b79f5) | 0
+      let t = Math.imul(state ^ (state >>> 15), 1 | state)
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    }
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]]
+    }
+    return list
+  }, [books, freeBooks, selectedCategory, sortBy, searchTerm, shuffleSeed])
 
   const categories = ['all', ...Array.from(new Set(allBooks.map(book => book.category)))]
 
@@ -279,6 +308,15 @@ function DashboardContent() {
 
       return matchesSearch && matchesCategory && matchesFree && matchesPromo
     })
+
+  const totalPages = Math.max(1, Math.ceil(filteredAndSortedBooks.length / pageSize))
+  const safePage = Math.min(currentPage, totalPages)
+  const paginatedBooks = filteredAndSortedBooks.slice((safePage - 1) * pageSize, safePage * pageSize)
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page)
+    document.getElementById('books-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const clearFilters = () => {
     setSelectedCategory('all')
@@ -309,7 +347,7 @@ function DashboardContent() {
           interval={6000}
         />
 
-        <section className="space-y-6">
+        <section id="books-section" className="space-y-6 scroll-mt-24">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-3xl font-bold mb-2">Descubra novos livros</h2>
@@ -341,14 +379,23 @@ function DashboardContent() {
               </div>
             </div>
           ) : (
-            <BooksGrid
-              books={filteredAndSortedBooks}
-              favoriteBooks={favoriteBooks}
-              topSellerIds={topSellerIds}
-              onBookClick={handleBookClick}
-              onToggleFavorite={toggleFavorite}
-              onAddToCart={handleAddToCart}
-            />
+            <>
+              <BooksGrid
+                books={paginatedBooks}
+                favoriteBooks={favoriteBooks}
+                topSellerIds={topSellerIds}
+                onBookClick={handleBookClick}
+                onToggleFavorite={toggleFavorite}
+                onAddToCart={handleAddToCart}
+              />
+              <BooksPagination
+                page={safePage}
+                pageSize={pageSize}
+                totalItems={filteredAndSortedBooks.length}
+                onPageChange={handlePageChange}
+                onPageSizeChange={setPageSize}
+              />
+            </>
           )}
         </section>
       </main>

@@ -44,7 +44,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   let authorizationResponse: Response
   try {
-    authorizationResponse = await fetch(`${API_BASE_URL}/books/${bookId}/download`, {
+    const fileId = request.nextUrl.searchParams.get('fileId')
+    if (fileId !== null && !/^\d+$/.test(fileId)) return downloadError(400, 'Identificador de arquivo inválido.')
+    const fileQuery = fileId !== null ? `?fileId=${fileId}` : ''
+    authorizationResponse = await fetch(`${API_BASE_URL}/books/${bookId}/download${fileQuery}`, {
       headers: { authorization, accept: 'application/pdf' },
       redirect: 'manual',
       signal: AbortSignal.timeout(15_000),

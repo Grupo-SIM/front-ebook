@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import BookDetails from '@/components/book/BookDetails'
+import ComboDetail from '@/components/book/ComboDetail'
 import BookRating from '@/components/book/BookRating'
 import BookComments from '@/components/book/BookComments'
 import BookActions from '@/components/book/BookActions'
@@ -19,9 +20,12 @@ import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { getBookDetail } from '@/api/books/books-details'
 import { useAuth } from '@/app/contexts/AuthContext'
-import { downloadBookFile } from '@/api/books/books-details'
+import { downloadAllBookFiles } from '@/api/books/books-details'
 import { useCart } from '@/app/contexts/CartContext'
-import { setProductAffiliateRef } from '@/lib/affiliate-product-ref'
+import { setProductAffiliateRef, getProductAffiliateRef } from '@/lib/affiliate-product-ref'
+import { createBookOrder } from '@/api/orders/create-order'
+import { getOrderById } from '@/api/orders/get-order-by-id'
+import { useSimpleToast } from '@/components/ui/SimpleToast'
 
 interface BookPageProps {
   params: Promise<{ id: string }>
@@ -54,6 +58,7 @@ export default function BookPage({ params }: BookPageProps) {
   const [authAction, setAuthAction] = useState<'favorite' | 'add-to-cart' | 'purchase'>('favorite')
 
   const router = useRouter()
+  const { toast } = useSimpleToast()
 
   // Verificar se é livro gratuito
   const isFreeBook = book ? (book.price === 0 || book.price === null || book.isFree) : false
@@ -212,17 +217,41 @@ export default function BookPage({ params }: BookPageProps) {
     }
   }
 
+  // Combo: mesmo fluxo do ebook comum (pedido -> checkoutUrl do pedido)
+  const handleComboPurchase = async (comboId: number) => {
+    if (!isAuthenticated) {
+      setAuthAction('purchase')
+      setShowAuthModal(true)
+      return
+    }
+
+    try {
+      const order = await createBookOrder({ bookId: comboId, quantity: 1, affiliateCode: getProductAffiliateRef(comboId) })
+      const orderData = await getOrderById(order.id)
+      if (!orderData.checkoutUrl) throw new Error('checkoutUrl não encontrada no pedido')
+      toast({
+        title: 'Redirecionando para pagamento! 💳',
+        description: `Você será direcionado para finalizar a compra de "${book?.title || 'Combo'}".`,
+        variant: 'default',
+      })
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+        window.location.href = orderData.checkoutUrl
+      } else {
+        window.open(orderData.checkoutUrl, '_blank')
+      }
+    } catch (err) {
+      console.error('Erro ao comprar o combo:', err)
+      toast({
+        title: 'Erro na compra! ⚠️',
+        description: 'Não foi possível processar a compra. Tente novamente.',
+        variant: 'destructive',
+      })
+    }
+  }
+
   const handleDownload = async (bookId: number) => {
     try {
-      const { blob, fileName } = await downloadBookFile(bookId)
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${fileName || `ebook-${bookId}`}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.URL.revokeObjectURL(url)
+      await downloadAllBookFiles(bookId, `ebook-${bookId}`)
     } catch (err) {
       alert('Erro ao baixar o livro!')
       console.error('Erro ao baixar o livro:', err)
@@ -273,11 +302,32 @@ export default function BookPage({ params }: BookPageProps) {
 
   if (book.type === 'COMBO') {
     return (
-      <div className="min-h-screen bg-background"><div className="container mx-auto max-w-4xl px-6 py-8">
-        <Button variant="ghost" size="sm" onClick={() => router.back()} className="mb-6 cursor-pointer"><ArrowLeft className="h-4 w-4 mr-2" />Voltar</Button>
-        <div className="grid gap-6 md:grid-cols-[220px_1fr]"><img src={book.cover} alt={book.title} className="w-full rounded-xl object-cover" /><div><p className="text-sm font-medium text-primary">COMBO</p><h1 className="text-3xl font-bold mt-1">{book.title}</h1><p className="mt-4 text-muted-foreground">{book.description}</p><p className="mt-5 text-2xl font-bold text-primary">R$ {book.price.toFixed(2)}</p><Button className="mt-5" onClick={() => handlePurchase(book.id)}>Comprar combo</Button></div></div>
-        <section className="mt-10"><h2 className="text-xl font-semibold mb-4">Ebooks incluídos</h2><div className="grid gap-3 sm:grid-cols-2">{book.comboBooks?.map(member => <button key={member.id} onClick={() => router.push(`/book/${member.id}`)} className="flex gap-3 rounded-lg border p-3 text-left hover:border-primary"><img src={member.cover} alt="" className="h-16 w-12 rounded object-cover"/><span><b className="block">{member.title}</b><small className="text-muted-foreground">{member.author}</small></span></button>)}</div></section>
-      </div></div>
+      <>
+        <ComboDetail
+          book={book}
+          onBack={() => router.back()}
+          onPurchase={handleComboPurchase}
+          onOpenBook={id => router.push(`/book/${id}`)}
+        >
+          <div className="space-y-8">
+            <BookRating bookId={book.id} />
+
+            <BookComments
+              bookId={book.id}
+              nextPageToken={undefined}
+              currentUserId={user?.id}
+              onEditComment={handleEditComment}
+              onDeleteComment={handleDeleteComment}
+            />
+          </div>
+        </ComboDetail>
+        <AuthRequiredModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          action={authAction}
+          bookTitle={book.title}
+        />
+      </>
     )
   }
 

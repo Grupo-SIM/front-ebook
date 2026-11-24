@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { FreeBook } from '@/types/free-books/free-books.types'
-import { downloadBookFile } from '@/api/books/books-details'
+import { downloadAllBookFiles } from '@/api/books/books-details'
 
 interface FreeBookCardProps {
   book: FreeBook
@@ -45,15 +45,7 @@ export default function FreeBookCard({
     setIsDownloading(true)
     setDownloadProgress(0)
     try {
-      const { blob, fileName } = await downloadBookFile(book.id, setDownloadProgress)
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${fileName || book.title || 'ebook'}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.URL.revokeObjectURL(url)
+      await downloadAllBookFiles(book.id, book.title || 'ebook', setDownloadProgress)
     } catch (err) {
       console.error('Erro ao baixar o PDF:', err)
     } finally {
