@@ -19,7 +19,11 @@ export interface PurchasedComboDTO {
     title: string
     cover: string
     description: string
+    author?: string
     purchasedAt: string
+    /** Arquivos enviados no próprio combo, além dos ebooks selecionados. */
+    hasMainFile?: boolean
+    files?: Array<{ id: number; name: string }>
   }
   items: PurchasedComboItemDTO[]
 }

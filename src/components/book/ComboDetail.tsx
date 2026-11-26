@@ -59,7 +59,7 @@ export default function ComboDetail({ book, onBack, onPurchase, onOpenBook, chil
               <div className="flex flex-col gap-4 pt-3">
                 <div className="inline-flex self-start items-center gap-1.5 rounded-full bg-amber-400/10 px-2.5 py-1 text-xs font-semibold tracking-wide text-amber-700 dark:text-amber-200 ring-1 ring-inset ring-amber-300/30">
                   <Layers className="h-3.5 w-3.5" />
-                  Combo · {members.length} ebooks
+                  Combo{members.length > 0 && ` · ${members.length} ${members.length === 1 ? 'ebook' : 'ebooks'}`}
                 </div>
                 <h1 className="text-3xl sm:text-4xl font-bold leading-[1.15] text-balance">{book.title}</h1>
                 <p className="text-base leading-relaxed text-muted-foreground text-pretty whitespace-pre-line line-clamp-4">{htmlToPlainText(book.description)}</p>

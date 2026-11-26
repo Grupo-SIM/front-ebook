@@ -98,6 +98,28 @@ export default function ComboLibraryPage({ params }: ComboLibraryPageProps) {
     purchasedAt,
   }))
 
+  // Os arquivos do próprio combo aparecem como um item a mais, com Ler/Baixar.
+  const hasOwnFiles = Boolean(data.combo.hasMainFile || data.combo.files?.length)
+  const ownFilesItem: LibraryItem | null = hasOwnFiles ? {
+    book: {
+      id: data.combo.id,
+      title: data.combo.title,
+      author: data.combo.author ?? '',
+      price: 0,
+      originalPrice: null,
+      rating: 0,
+      reviews: 0,
+      category: '',
+      cover: data.combo.cover,
+      description: data.combo.description,
+      sales: 0,
+      purchaseDate: purchasedAt,
+      downloadUrl: `/api/books/${data.combo.id}/download`,
+    },
+    purchasedAt,
+  } : null
+  const ownFilesCount = (data.combo.hasMainFile ? 1 : 0) + (data.combo.files?.length ?? 0)
+
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-8">
@@ -115,13 +137,25 @@ export default function ComboLibraryPage({ params }: ComboLibraryPageProps) {
           <div className="min-w-0">
             <h1 className="text-xl sm:text-2xl font-bold truncate">{data.combo.title}</h1>
             <p className="text-sm text-muted-foreground">
-              Combo · {items.length} {items.length === 1 ? 'ebook' : 'ebooks'}
+              Combo
+              {items.length > 0 && ` · ${items.length} ${items.length === 1 ? 'ebook' : 'ebooks'}`}
+              {ownFilesCount > 0 && ` · ${ownFilesCount} ${ownFilesCount === 1 ? 'arquivo' : 'arquivos'}`}
             </p>
           </div>
         </div>
 
-        <div className="mt-6 sm:mt-8">
-          {items.length === 0 ? (
+        {ownFilesItem && (
+          <div className="mt-6 sm:mt-8 space-y-3">
+            <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Arquivos do combo</h2>
+            <LibraryGrid books={[ownFilesItem]} onBookClick={handleBookClick} onDownload={handleDownload} />
+          </div>
+        )}
+
+        <div className="mt-6 sm:mt-8 space-y-3">
+          {ownFilesItem && items.length > 0 && (
+            <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Ebooks do combo</h2>
+          )}
+          {items.length === 0 && ownFilesItem ? null : items.length === 0 ? (
             <Card>
               <CardContent className="py-12 sm:py-16">
                 <div className="text-center max-w-md mx-auto px-4">

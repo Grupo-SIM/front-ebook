@@ -81,7 +81,7 @@ export default function BookCard({
             <div className="absolute left-2.5 right-2.5 bottom-2.5 z-10 flex items-center justify-between gap-2 rounded-[10px] bg-black/70 backdrop-blur-md py-1.5 pl-2.5 pr-1.5 ring-1 ring-inset ring-white/10">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-200 whitespace-nowrap">
                 <Layers className="h-3.5 w-3.5" />
-                Combo · {members.length} ebooks
+                Combo{members.length > 0 && ` · ${members.length} ${members.length === 1 ? 'ebook' : 'ebooks'}`}
               </div>
               <div className="flex">
                 {members.slice(0, 3).map((m, i) => (
