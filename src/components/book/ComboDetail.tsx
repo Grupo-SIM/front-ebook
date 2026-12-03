@@ -1,5 +1,8 @@
 'use client'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '@/app/contexts/AuthContext'
+import { checkUserPurchase } from '@/api/books/check-purchase'
 import { ArrowLeft, Check, ChevronDown, ChevronUp, Layers, Star } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import RichText, { htmlToPlainText } from '@/components/ui/RichText'
@@ -22,6 +25,18 @@ const perks = [
 ]
 
 export default function ComboDetail({ book, onBack, onPurchase, onOpenBook, children }: ComboDetailProps) {
+  // Quem já comprou o combo vai direto para ele na biblioteca, em vez de comprar de novo.
+  const router = useRouter()
+  const { isAuthenticated } = useAuth()
+  const [hasPurchased, setHasPurchased] = useState(false)
+  useEffect(() => {
+    if (!isAuthenticated) return setHasPurchased(false)
+    let active = true
+    checkUserPurchase(book.id)
+      .then(status => { if (active) setHasPurchased(status.hasPurchased) })
+      .catch(() => { /* sem status, mantém o fluxo de compra */ })
+    return () => { active = false }
+  }, [book.id, isAuthenticated])
   const members = book.comboBooks ?? []
   const [open, setOpen] = useState<Record<number, boolean>>({ 0: true })
 
@@ -144,7 +159,13 @@ export default function ComboDetail({ book, onBack, onPurchase, onOpenBook, chil
                 </span>
               )}
             </div>
-            <Button className="h-10 w-full cursor-pointer" onClick={() => onPurchase(book.id)}>Comprar combo</Button>
+            {hasPurchased ? (
+              <Button className="h-10 w-full cursor-pointer" onClick={() => router.push(`/library/combo/${book.id}`)}>
+                <Check className="h-4 w-4 mr-1.5" /> Você já tem este combo · Abrir
+              </Button>
+            ) : (
+              <Button className="h-10 w-full cursor-pointer" onClick={() => onPurchase(book.id)}>Comprar combo</Button>
+            )}
             <div className="h-px bg-border" />
             <div className="flex flex-col gap-3">
               <span className="text-[13px] font-semibold">Você recebe</span>

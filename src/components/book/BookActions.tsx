@@ -1,6 +1,7 @@
 'use client'
-import { useState } from 'react'
-import { Heart, ShoppingCart, CreditCard, Check, X, Download } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Heart, ShoppingCart, CreditCard, Check, X, Download, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -13,6 +14,7 @@ import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { createBookOrder } from '@/api/orders/create-order'
 import { getOrderById } from '@/api/orders/get-order-by-id'
 import { downloadAllBookFiles } from '@/api/books/books-details'
+import { checkUserPurchase } from '@/api/books/check-purchase'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
 import { getProductAffiliateRef } from '@/lib/affiliate-product-ref'
 
@@ -48,6 +50,22 @@ export default function BookActions({
 
   // Dupla verificação: se price é 0/null/undefined, é gratuito
   const isActuallyFree = isFreeBook || price === 0 || price === null || price === undefined
+
+  // Quem já comprou um ebook pago baixa/lê direto daqui, em vez de ver "Comprar" de novo.
+  const router = useRouter()
+  const [hasPurchased, setHasPurchased] = useState(false)
+  useEffect(() => {
+    if (!isAuthenticated || isActuallyFree) {
+      setHasPurchased(false)
+      return
+    }
+    let active = true
+    checkUserPurchase(bookId)
+      .then(status => { if (active) setHasPurchased(status.hasPurchased) })
+      .catch(() => { /* sem status, mantém o fluxo de compra */ })
+    return () => { active = false }
+  }, [bookId, isAuthenticated, isActuallyFree])
+  const canDownload = isActuallyFree || hasPurchased
 
   // API é inconsistente sobre qual campo é o maior; usar min/max em vez de confiar no nome do campo
   const currentPrice = typeof originalPrice === 'number' ? Math.min(price, originalPrice) : price
@@ -329,9 +347,14 @@ export default function BookActions({
           )}
 
           <div className="space-y-3">
+            {hasPurchased && (
+              <p className="flex items-center justify-center gap-1.5 text-sm font-medium text-green-600 dark:text-green-400">
+                <Check className="h-4 w-4" /> Você já comprou este ebook
+              </p>
+            )}
             {/* Botão principal - Comprar/Baixar */}
             <Button
-              onClick={isActuallyFree ? handleDownload : handlePurchase}
+              onClick={canDownload ? handleDownload : handlePurchase}
               onTouchStart={handleTouchStart}
               className="w-full h-12 text-lg font-semibold cursor-pointer touch-manipulation active:scale-95"
               style={{ 
@@ -343,9 +366,9 @@ export default function BookActions({
               type="button"
               role="button"
               tabIndex={0}
-              disabled={isActuallyFree && isDownloading}
+              disabled={canDownload && isDownloading}
             >
-              {isActuallyFree ? (
+              {canDownload ? (
                 <>
                   {isDownloading ? <span className="text-sm">Baixando {downloadProgress}%</span> : <><Download className="h-5 w-5 mr-2" />Baixar Agora</>}
                 </>
@@ -356,7 +379,7 @@ export default function BookActions({
                 </>
               )}
             </Button>
-            {isActuallyFree && isDownloading && (
+            {canDownload && isDownloading && (
               <div className="space-y-1" aria-live="polite">
                 <div className="flex justify-between text-xs text-muted-foreground">
                   <span>Baixando e-book...</span>
@@ -368,8 +391,20 @@ export default function BookActions({
               </div>
             )}
 
-            {/* Botão do carrinho - só para livros pagos */}
-            {!isActuallyFree && (
+            {hasPurchased && (
+              <Button
+                variant="outline"
+                onClick={() => router.push(`/reader/${bookId}`)}
+                className="w-full h-12 cursor-pointer"
+                size="lg"
+              >
+                <BookOpen className="h-5 w-5 mr-2" />
+                Ler online
+              </Button>
+            )}
+
+            {/* Botão do carrinho - só para livros pagos ainda não comprados */}
+            {!isActuallyFree && !hasPurchased && (
               <Button
                 variant={isInCart && !cartLoading && !cartSuccess ? "default" : "outline"}
                 onClick={handleToggleCart}
