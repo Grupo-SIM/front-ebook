@@ -1,6 +1,7 @@
 // src/contexts/AuthContext.tsx
 'use client'
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { isPreservedCookie, isPreservedStorageKey } from '@/lib/tracking/constants'
 
 interface User {
   id: string
@@ -78,6 +79,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated])
 
   // Função para limpar todos os cookies
+  const clearStorageKeepingTracking = (storage: Storage) => {
+    Object.keys(storage)
+      .filter((key) => !isPreservedStorageKey(key))
+      .forEach((key) => storage.removeItem(key))
+  }
+
   const clearAllCookies = () => {
     // Verificar se estamos no cliente
     if (typeof window === 'undefined') return
@@ -86,16 +93,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     document.cookie.split(";").forEach((c) => {
       const eqPos = c.indexOf("=")
       const name = eqPos > -1 ? c.substr(0, eqPos) : c
+      // Preserva consentimento e identificadores de rastreamento (nunca o token)
+      if (isPreservedCookie(name.trim())) return
       document.cookie = `${name.trim()}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`
       document.cookie = `${name.trim()}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=${window.location.hostname}`
       document.cookie = `${name.trim()}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.${window.location.hostname}`
     })
 
     // Limpar localStorage
-    localStorage.clear()
+    clearStorageKeepingTracking(localStorage)
 
     // Limpar sessionStorage
-    sessionStorage.clear()
+    clearStorageKeepingTracking(sessionStorage)
   }
 
   const checkAuth = () => {
