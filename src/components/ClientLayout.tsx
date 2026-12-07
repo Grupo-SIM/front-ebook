@@ -4,6 +4,8 @@ import { CartProvider } from '@/app/contexts/CartContext'
 import GlobalHeader from './GlobalHeader'
 import Footer from './Footer'
 import { SimpleToaster } from '@/components/ui/SimpleToast'
+import ConsentBanner from '@/components/tracking/ConsentBanner'
+import PageViewTracker from '@/components/tracking/PageViewTracker'
 
 export default function ClientLayout({
   children,
@@ -17,6 +19,8 @@ export default function ClientLayout({
         {children}
         <Footer />
         <SimpleToaster />
+        <PageViewTracker />
+        <ConsentBanner />
       </CartProvider>
     </AuthProvider>
   )

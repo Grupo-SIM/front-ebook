@@ -1,5 +1,6 @@
 'use client'
 import { usePathname } from 'next/navigation'
+import { CONSENT_OPEN_EVENT } from '@/lib/tracking/constants'
 
 export default function Footer() {
     const pathname = usePathname()
@@ -34,6 +35,13 @@ export default function Footer() {
                             <a href="/terms-of-use" className="text-gray-200 hover:text-white transition-colors pl-4">
                                 Termos de Uso
                             </a>
+                            <button
+                                type="button"
+                                onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}
+                                className="text-gray-200 hover:text-white transition-colors pl-4 cursor-pointer"
+                            >
+                                Preferências de privacidade
+                            </button>
                         </div>
                     </div>
                 </div>
