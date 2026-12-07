@@ -30,6 +30,8 @@ export interface SimpleOrderDTO {
   itemAffiliateCodes?: CartItemAffiliateDTO[];
 }
 
+import { getOrderTrackingFields } from '@/lib/tracking/client';
+
 const AFFILIATE_COOKIE = 'affiliate_ref';
 
 function getAffiliateCodeFromCookie(): string | undefined {
@@ -91,7 +93,7 @@ export async function createOrder(data: CreateOrderDTO): Promise<OrderResponseDT
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify({ ...data, affiliateCode: data.affiliateCode ?? getAffiliateCodeFromCookie() }),
+      body: JSON.stringify({ ...data, affiliateCode: data.affiliateCode ?? getAffiliateCodeFromCookie(), ...getOrderTrackingFields() }),
     });
 
     if (!response.ok) {
@@ -138,7 +140,7 @@ export async function createSimpleOrder(data: SimpleOrderDTO): Promise<OrderResp
       } as ApiError;
     }
 
-    const payload = { ...data, affiliateCode: data.affiliateCode ?? getAffiliateCodeFromCookie() };
+    const payload = { ...data, affiliateCode: data.affiliateCode ?? getAffiliateCodeFromCookie(), ...getOrderTrackingFields() };
     console.log('🔥 Enviando dados para API:', payload);
     const response = await fetch(`${API_BASE_URL}/checkout/orders`, {
       method: 'POST',
@@ -186,7 +188,7 @@ export async function createSimpleOrder(data: SimpleOrderDTO): Promise<OrderResp
   }
 }
 
-export async function createBookOrder(data: { bookId: number; quantity: number; affiliateCode?: string }): Promise<OrderResponseDTO> {
+export async function createBookOrder(data: { bookId: number; quantity: number; affiliateCode?: string; bumpBookIds?: number[] }): Promise<OrderResponseDTO> {
   try {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -202,7 +204,7 @@ export async function createBookOrder(data: { bookId: number; quantity: number; 
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify({ ...data, affiliateCode: data.affiliateCode ?? getAffiliateCodeFromCookie() }),
+      body: JSON.stringify({ ...data, affiliateCode: data.affiliateCode ?? getAffiliateCodeFromCookie(), ...getOrderTrackingFields() }),
     });
 
     if (!response.ok) {
