@@ -151,3 +151,10 @@ function send(path: string, body: string) {
     }).catch(() => {})
   } catch {}
 }
+
+// InitiateCheckout: o front só abre a checkoutUrl; disparado logo antes do window.open, após pedido criado.
+// Dedupe por orderNumber (reabrir/atualizar a mesma sessão não conta outro). O backend também registra a abertura real.
+export function trackInitiateCheckout(orderNumber: string | undefined, bookId: number | undefined): boolean {
+  if (!orderNumber) return false
+  return track('InitiateCheckout', { bookId, dedupeKey: `order:${orderNumber}` })
+}

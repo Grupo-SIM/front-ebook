@@ -7,15 +7,16 @@ import { captureFromLocation, track } from '@/lib/tracking/client'
 let lastPageViewPath: string | null = null
 
 // PageView uma vez por navegação real (mudança de rota ou reload). Re-render/atualização de dados não repete.
-// Páginas de livro enviam PageView pelo próprio componente (com bookId) via useBookTracking.
+// Em /book/<id> o bookId vai junto; nas demais páginas (vitrine geral) vai sem bookId e o backend decide o destino.
 export default function PageViewTracker() {
   const pathname = usePathname()
 
   useEffect(() => {
-    if (pathname.startsWith('/book/')) return // enviado com bookId pela página do livro
+    const m = /^\/book\/(\d+)(?:\/|$)/.exec(pathname)
+    const bookId = m ? Number(m[1]) : undefined
     const fire = () => {
       if (lastPageViewPath === pathname) return
-      if (track('PageView')) lastPageViewPath = pathname
+      if (track('PageView', { bookId })) lastPageViewPath = pathname
     }
     captureFromLocation()
     fire()
