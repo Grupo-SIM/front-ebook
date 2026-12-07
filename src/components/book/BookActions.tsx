@@ -17,6 +17,8 @@ import { downloadAllBookFiles } from '@/api/books/books-details'
 import { checkUserPurchase } from '@/api/books/check-purchase'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
 import { getProductAffiliateRef } from '@/lib/affiliate-product-ref'
+import OrderBumps from '@/components/book/OrderBumps'
+import { track, trackInitiateCheckout } from '@/lib/tracking/client'
 
 interface ExtendedBookActionsProps extends BookActionsProps {
   bookTitle?: string
@@ -47,6 +49,7 @@ export default function BookActions({
   const [authAction, setAuthAction] = useState<'purchase' | 'add-to-cart' | 'favorite' | 'download'>('purchase')
   const [isDownloading, setIsDownloading] = useState(false)
   const [downloadProgress, setDownloadProgress] = useState(0)
+  const [bumpIds, setBumpIds] = useState<number[]>([])
 
   // Dupla verificação: se price é 0/null/undefined, é gratuito
   const isActuallyFree = isFreeBook || price === 0 || price === null || price === undefined
@@ -162,6 +165,8 @@ export default function BookActions({
       return
     }
 
+    track('EbookBuyClick', { bookId })
+
     if (!isAuthenticated) {
       setAuthAction('purchase')
       setShowAuthModal(true)
@@ -170,7 +175,12 @@ export default function BookActions({
 
     try {
       // Cria o pedido direto do livro
-      const order = await createBookOrder({ bookId, quantity: 1, affiliateCode: getProductAffiliateRef(bookId) })
+      const order = await createBookOrder({
+        bookId,
+        quantity: 1,
+        affiliateCode: getProductAffiliateRef(bookId),
+        bumpBookIds: bumpIds.length ? bumpIds : undefined,
+      })
       // Busca o pedido pelo ID para pegar o checkoutUrl
       const orderData = await getOrderById(order.id)
       if (orderData.checkoutUrl) {
@@ -179,6 +189,8 @@ export default function BookActions({
           description: `Você será direcionado para finalizar a compra de "${bookTitle || 'Livro'}".`,
           variant: "default",
         })
+        // Checkout hospedado: dispara InitiateCheckout só aqui (pedido criado, URL prestes a abrir).
+        trackInitiateCheckout(orderData.orderNumber ?? order.orderNumber, bookId)
         // Para iPhone, usar location.href em vez de window.open
         if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
           window.location.href = orderData.checkoutUrl
@@ -344,6 +356,14 @@ export default function BookActions({
                 Download disponível imediatamente
               </p>
             </div>
+          )}
+
+          {!isActuallyFree && (
+            <OrderBumps
+              bookId={bookId}
+              basePrice={currentPrice}
+              onChange={(ids) => setBumpIds(ids)}
+            />
           )}
 
           <div className="space-y-3">

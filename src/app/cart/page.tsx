@@ -11,6 +11,7 @@ import { getCartItems } from '@/api/cart/get-cart'
 import { removeFromCart } from '@/api/cart/remove-from-cart'
 import { createSimpleOrder } from '@/api/orders/create-order'
 import { getProductAffiliateRef } from '@/lib/affiliate-product-ref'
+import { track, trackInitiateCheckout } from '@/lib/tracking/client'
 
 export default function CartPage() {
   const [items, setItems] = useState<CheckoutItem[]>([])
@@ -91,6 +92,7 @@ export default function CartPage() {
     }
 
     console.log('🔥 Item selecionado:', selectedItem)
+    track('EbookBuyClick', { bookId: selectedItem.bookId })
     try {
       console.log('🔥 Criando pedido...')
       // Usar o endpoint simplificado conforme a nova API
@@ -107,6 +109,8 @@ export default function CartPage() {
       // A resposta da API já contém o checkoutUrl
       if (order.checkoutUrl) {
         console.log('🔥 Abrindo checkout URL - iPhone compatibility mode:', order.checkoutUrl)
+        // Checkout hospedado: InitiateCheckout só após o pedido criado, logo antes de abrir (dedupe por orderNumber)
+        trackInitiateCheckout(order.orderNumber, selectedItem.bookId)
         // Para iPhone, usar location.href em vez de window.open
         if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
           window.location.href = order.checkoutUrl

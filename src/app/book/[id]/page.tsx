@@ -26,6 +26,7 @@ import { setProductAffiliateRef, getProductAffiliateRef } from '@/lib/affiliate-
 import { createBookOrder } from '@/api/orders/create-order'
 import { getOrderById } from '@/api/orders/get-order-by-id'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
+import { useBookTracking } from '@/components/tracking/useBookTracking'
 
 interface BookPageProps {
   params: Promise<{ id: string }>
@@ -47,6 +48,8 @@ export default function BookPage({ params }: BookPageProps) {
   }, [bookId])
 
   const [book, setBook] = useState<BookDetail | null>(null)
+  // ViewContent: uma vez por livro por sessão, só com o livro carregado
+  useBookTracking(book?.id)
   const [isFavorite, setIsFavorite] = useState(false)
   const [isInCart, setIsInCart] = useState(false)
   const [cartItemId, setCartItemId] = useState<number | null>(null)
@@ -212,8 +215,8 @@ export default function BookPage({ params }: BookPageProps) {
       const opened = window.open(checkoutUrl, '_blank')
       console.log('🌐 Window opened?:', !!opened)
     } else {
-      console.log('🏠 Redirecionando para checkout interno - checkoutUrl não encontrado ou vazio')
-      router.push(`/checkout/payment?item=${bookId}&quantity=1`)
+      // A compra de livros pagos é feita por BookActions (cria o pedido e abre o checkout hospedado).
+      console.warn('checkoutUrl não encontrada para o livro', bookId)
     }
   }
 
