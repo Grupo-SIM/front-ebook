@@ -181,8 +181,8 @@ export default function BookActions({
         affiliateCode: getProductAffiliateRef(bookId),
         bumpBookIds: bumpIds.length ? bumpIds : undefined,
       })
-      // Busca o pedido pelo ID para pegar o checkoutUrl
-      const orderData = await getOrderById(order.id)
+      // Livro vendido pela SimIntPay: o checkoutUrl já volta na criação (o pedido local só chega pelo aviso de venda).
+      const orderData = order.checkoutUrl ? order : await getOrderById(order.id)
       if (orderData.checkoutUrl) {
         toast({
           title: "Redirecionando para pagamento! 💳",
