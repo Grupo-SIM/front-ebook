@@ -17,7 +17,6 @@ import { downloadAllBookFiles } from '@/api/books/books-details'
 import { checkUserPurchase } from '@/api/books/check-purchase'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
 import { getProductAffiliateRef } from '@/lib/affiliate-product-ref'
-import OrderBumps from '@/components/book/OrderBumps'
 import { track, trackInitiateCheckout } from '@/lib/tracking/client'
 
 interface ExtendedBookActionsProps extends BookActionsProps {
@@ -49,7 +48,6 @@ export default function BookActions({
   const [authAction, setAuthAction] = useState<'purchase' | 'add-to-cart' | 'favorite' | 'download'>('purchase')
   const [isDownloading, setIsDownloading] = useState(false)
   const [downloadProgress, setDownloadProgress] = useState(0)
-  const [bumpIds, setBumpIds] = useState<number[]>([])
 
   // Dupla verificação: se price é 0/null/undefined, é gratuito
   const isActuallyFree = isFreeBook || price === 0 || price === null || price === undefined
@@ -179,7 +177,6 @@ export default function BookActions({
         bookId,
         quantity: 1,
         affiliateCode: getProductAffiliateRef(bookId),
-        bumpBookIds: bumpIds.length ? bumpIds : undefined,
       })
       // Livro vendido pela SimIntPay: o checkoutUrl já volta na criação (o pedido local só chega pelo aviso de venda).
       const orderData = order.checkoutUrl ? order : await getOrderById(order.id)
@@ -358,14 +355,6 @@ export default function BookActions({
             </div>
           )}
 
-          {!isActuallyFree && (
-            <OrderBumps
-              bookId={bookId}
-              basePrice={currentPrice}
-              onChange={(ids) => setBumpIds(ids)}
-            />
-          )}
-
           <div className="space-y-3">
             {hasPurchased && (
               <p className="flex items-center justify-center gap-1.5 text-sm font-medium text-green-600 dark:text-green-400">
@@ -420,19 +409,6 @@ export default function BookActions({
               >
                 <BookOpen className="h-5 w-5 mr-2" />
                 Ler online
-              </Button>
-            )}
-
-            {/* Botão do carrinho - só para livros pagos ainda não comprados */}
-            {!isActuallyFree && !hasPurchased && (
-              <Button
-                variant={isInCart && !cartLoading && !cartSuccess ? "default" : "outline"}
-                onClick={handleToggleCart}
-                disabled={cartLoading}
-                className={`w-full h-12 cursor-pointer transition-colors duration-200 ${getCartButtonStyle()}`}
-                size="lg"
-              >
-                {getCartButtonContent()}
               </Button>
             )}
 

@@ -188,7 +188,7 @@ export async function createSimpleOrder(data: SimpleOrderDTO): Promise<OrderResp
   }
 }
 
-export async function createBookOrder(data: { bookId: number; quantity: number; affiliateCode?: string; bumpBookIds?: number[] }): Promise<OrderResponseDTO> {
+export async function createBookOrder(data: { bookId: number; quantity: number; affiliateCode?: string }): Promise<OrderResponseDTO> {
   try {
     const token = localStorage.getItem('token');
     if (!token) {
