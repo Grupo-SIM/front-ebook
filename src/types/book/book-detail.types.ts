@@ -16,7 +16,6 @@ export interface BookDetail {
   createdAt: string
   updatedAt: string
   favoritesCount: number
-  cartCount: number
   isFree?: boolean
   checkoutUrl?: string
   readingAge?: string
@@ -40,7 +39,6 @@ export interface BookDetailsProps {
   book: BookDetail
   isFavorite: boolean
   onToggleFavorite: (bookId: number) => void
-  onAddToCart: (bookId: number) => void
   onPurchase: (bookId: number) => void
   isFreeBook?: boolean
 }
@@ -65,9 +63,6 @@ export interface BookActionsProps {
   originalPrice: number | null
   isFavorite: boolean
   isFreeBook?: boolean 
-  isInCart?: boolean
   onToggleFavorite: (bookId: number) => void
-  onAddToCart: (bookId: number) => void
-  onRemoveFromCart?: (bookId: number) => void
   onPurchase: (bookId: number) => void
 }

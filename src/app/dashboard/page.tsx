@@ -19,7 +19,6 @@ import { getFavorites } from '@/api/favorites/get-favorites'
 import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { useAuth } from '@/app/contexts/AuthContext'
-import { useCart } from '@/app/contexts/CartContext'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
 
 function DashboardContent() {
@@ -36,12 +35,11 @@ function DashboardContent() {
 
   // Estados para o modal de autenticação
   const [showAuthModal, setShowAuthModal] = useState(false)
-  const [authAction, setAuthAction] = useState<'favorite' | 'add-to-cart' | 'purchase'>('favorite')
+  const [authAction, setAuthAction] = useState<'favorite' | 'purchase'>('favorite')
   const [selectedBookTitle, setSelectedBookTitle] = useState<string>('')
 
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { cartState, addToCart, updateCartQuantity, removeFromCart, clearCart } = useCart()
 
   // Ler parâmetro de busca da URL
   useEffect(() => {
@@ -188,28 +186,6 @@ function DashboardContent() {
         description: "Não foi possível atualizar os favoritos. Tente novamente.",
         variant: "destructive",
       })
-    }
-  }
-
-  const handleAddToCart = async (bookId: number) => {
-    if (!isAuthenticated) {
-      const book = books.find(b => b.id === bookId)
-      setSelectedBookTitle(book?.title || '')
-      setAuthAction('add-to-cart')
-      setShowAuthModal(true)
-      return
-    }
-
-    const success = await addToCart({ bookId, quantity: 1 })
-    if (success) {
-      const book = books.find(b => b.id === bookId)
-      if (book) {
-        toast({
-          title: "Adicionado ao carrinho! 🛒",
-          description: `"${book.title}" foi adicionado ao seu carrinho.`,
-          variant: "default",
-        })
-      }
     }
   }
 
@@ -386,7 +362,6 @@ function DashboardContent() {
                 topSellerIds={topSellerIds}
                 onBookClick={handleBookClick}
                 onToggleFavorite={toggleFavorite}
-                onAddToCart={handleAddToCart}
               />
               <BooksPagination
                 page={safePage}

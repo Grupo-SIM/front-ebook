@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Heart, ShoppingCart, CreditCard, Check, X, Download, BookOpen } from 'lucide-react'
+import { Heart, CreditCard, Check, Download, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
@@ -12,7 +12,7 @@ import type { BookActionsProps } from '@/types/book/book-detail.types'
 import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { createBookOrder } from '@/api/orders/create-order'
-import { getOrderById } from '@/api/orders/get-order-by-id'
+import { orderWithCheckout } from '@/lib/order-checkout'
 import { downloadAllBookFiles } from '@/api/books/books-details'
 import { checkUserPurchase } from '@/api/books/check-purchase'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
@@ -29,23 +29,17 @@ export default function BookActions({
   price,
   originalPrice,
   isFavorite,
-  isInCart = false,
   isFreeBook = false,
   onToggleFavorite,
-  onAddToCart,
-  onRemoveFromCart,
   onPurchase,
   bookTitle,
   videoUrl
 }: ExtendedBookActionsProps) {
   const { isAuthenticated } = useAuth()
   const { toast } = useSimpleToast()
-  const [cartLoading, setCartLoading] = useState(false)
-  const [cartSuccess, setCartSuccess] = useState(false)
-  const [cartAction, setCartAction] = useState<'added' | 'removed'>('added')
   const [favoriteLoading, setFavoriteLoading] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
-  const [authAction, setAuthAction] = useState<'purchase' | 'add-to-cart' | 'favorite' | 'download'>('purchase')
+  const [authAction, setAuthAction] = useState<'purchase' | 'favorite' | 'download'>('purchase')
   const [isDownloading, setIsDownloading] = useState(false)
   const [downloadProgress, setDownloadProgress] = useState(0)
 
@@ -76,47 +70,6 @@ export default function BookActions({
   const discount = hasDiscount
     ? Math.round(((strikePrice! - currentPrice) / strikePrice!) * 100)
     : 0
-
-  const handleToggleCart = () => {
-    // Para livros gratuitos, não adicionar ao carrinho
-    if (isActuallyFree) return
-
-    // Verificar autenticação apenas para livros pagos
-    if (!isAuthenticated) {
-      setAuthAction('add-to-cart')
-      setShowAuthModal(true)
-      return
-    }
-
-    setCartLoading(true)
-
-    setTimeout(() => {
-      if (isInCart) {
-        onRemoveFromCart?.(bookId)
-        setCartAction('removed')
-        toast({
-          title: "Removido do carrinho! 🗑️",
-          description: `"${bookTitle || 'Livro'}" foi removido do seu carrinho.`,
-          variant: "default",
-        })
-      } else {
-        onAddToCart(bookId)
-        setCartAction('added')
-        toast({
-          title: "Adicionado ao carrinho! 🛒",
-          description: `"${bookTitle || 'Livro'}" foi adicionado ao seu carrinho.`,
-          variant: "default",
-        })
-      }
-
-      setCartLoading(false)
-      setCartSuccess(true)
-
-      setTimeout(() => {
-        setCartSuccess(false)
-      }, 2000)
-    }, 500)
-  }
 
   const handleToggleFavorite = async () => {
     // Verificar autenticação para favoritos
@@ -178,8 +131,7 @@ export default function BookActions({
         quantity: 1,
         affiliateCode: getProductAffiliateRef(bookId),
       })
-      // Livro vendido pela SimIntPay: o checkoutUrl já volta na criação (o pedido local só chega pelo aviso de venda).
-      const orderData = order.checkoutUrl ? order : await getOrderById(order.id)
+      const orderData = await orderWithCheckout(order)
       if (orderData.checkoutUrl) {
         toast({
           title: "Redirecionando para pagamento! 💳",
@@ -255,52 +207,6 @@ export default function BookActions({
       setIsDownloading(false)
       setDownloadProgress(0)
     }
-  }
-
-  // ... resto do código igual
-  const getCartButtonContent = () => {
-    if (cartLoading) {
-      return (
-        <>
-          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current mr-2" />
-          {isInCart ? 'Removendo...' : 'Adicionando...'}
-        </>
-      )
-    }
-
-    if (cartSuccess) {
-      return (
-        <>
-          {cartAction === 'removed' ? (
-            <X className="h-5 w-5 mr-2" />
-          ) : (
-            <Check className="h-5 w-5 mr-2" />
-          )}
-          {cartAction === 'removed' ? 'Removido!' : 'Adicionado!'}
-        </>
-      )
-    }
-
-    return (
-      <>
-        <ShoppingCart className="h-5 w-5 mr-2" />
-        {isInCart ? 'Remover do Carrinho' : 'Adicionar ao Carrinho'}
-      </>
-    )
-  }
-
-  const getCartButtonStyle = () => {
-    if (cartSuccess) {
-      return cartAction === 'removed'
-        ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-400'
-        : 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400'
-    }
-
-    if (isInCart) {
-      return 'bg-primary/10 border-primary text-primary hover:bg-primary/20'
-    }
-
-    return ''
   }
 
   return (

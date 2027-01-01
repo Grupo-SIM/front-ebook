@@ -4,8 +4,7 @@ import type { FavoritesGridProps } from '@/types/favorites'
 export default function FavoritesGrid({
   items,
   onBookClick,
-  onRemoveFavorite,
-  onAddToCart
+  onRemoveFavorite
 }: FavoritesGridProps) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -15,7 +14,6 @@ export default function FavoritesGrid({
           item={item}
           onBookClick={onBookClick}
           onRemoveFavorite={onRemoveFavorite}
-          onAddToCart={onAddToCart}
         />
       ))}
     </div>

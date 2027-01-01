@@ -28,8 +28,6 @@ export default function AuthRequiredModal({
 
   const getActionText = () => {
     switch (action) {
-      case "add-to-cart":
-        return "adicionar ao carrinho"
       case "favorite":
         return "favoritar"
       case "download":
@@ -42,8 +40,6 @@ export default function AuthRequiredModal({
 
   const getIcon = () => {
     switch (action) {
-      case "add-to-cart":
-        return <ShoppingCart className="h-12 w-12 text-primary mx-auto mb-4" />
       case "favorite":
         return <User className="h-12 w-12 text-primary mx-auto mb-4" />
       case "download":

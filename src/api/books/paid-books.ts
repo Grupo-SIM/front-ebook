@@ -29,9 +29,7 @@ export interface BookResponseDTO {
   createdAt: Date;
   updatedAt: Date;
   favoritesCount: number;
-  cartCount: number;
   isFavorite?: boolean;
-  cartQuantity?: number;
   type?: 'SINGLE' | 'COMBO';
   comboBooks?: Array<{ id: number; title: string; author: string; cover: string; price: number }>;
 }

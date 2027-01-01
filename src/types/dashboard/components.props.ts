@@ -29,7 +29,6 @@ export interface BooksGridProps {
   topSellerIds?: Set<number>
   onBookClick: (bookId: number) => void
   onToggleFavorite: (bookId: number, event: React.MouseEvent) => void
-  onAddToCart: (bookId: number) => void
 }
 
 export interface EmptyStateProps {

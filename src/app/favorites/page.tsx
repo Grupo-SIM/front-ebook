@@ -10,11 +10,9 @@ import FavoritesGrid from '@/components/favorites/FavoritesGrid'
 import type { FavoritePageItem } from '@/types/favorites'
 import { getFavorites, type FavoriteQueryDTO } from '@/api/favorites/get-favorites'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
-import { useCart } from '@/app/contexts/CartContext'
 
 export default function FavoritesPage() {
   const router = useRouter()
-  const { addToCart } = useCart()
   const [favorites, setFavorites] = useState<FavoritePageItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -65,25 +63,6 @@ export default function FavoritesPage() {
     } catch (err: any) {
       console.error('Erro ao remover dos favoritos:', err)
       setError('Erro ao remover dos favoritos')
-    }
-  }
-
-  const handleAddToCart = async (bookId: number) => {
-    try {
-      // Verificar se é livro gratuito
-      const book = favorites.find(fav => fav.book.id === bookId)?.book
-      if (book && (book.price === 0 || book.price === null)) {
-        console.log('Livro gratuito - não adicionar ao carrinho')
-        return
-      }
-
-      const success = await addToCart({ bookId, quantity: 1 })
-      if (!success) {
-        setError('Erro ao adicionar ao carrinho')
-      }
-    } catch (err: any) {
-      console.error('Erro ao adicionar ao carrinho:', err)
-      setError('Erro ao adicionar ao carrinho')
     }
   }
 
@@ -178,7 +157,6 @@ export default function FavoritesPage() {
             items={filteredItems}
             onBookClick={(bookId) => router.push(`/book/${bookId}`)}
             onRemoveFavorite={handleRemoveFromFavorites}
-            onAddToCart={handleAddToCart}
           />
         </div>
 

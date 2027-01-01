@@ -14,9 +14,7 @@ export interface PurchasedBookDTO {
   createdAt: string
   updatedAt: string
   favoritesCount: number
-  cartCount: number
   isFavorite?: boolean
-  cartQuantity?: number
   type?: 'SINGLE' | 'COMBO'
 }
 

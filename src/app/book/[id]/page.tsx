@@ -14,17 +14,14 @@ import type { BookDetail } from '@/types/book/book-detail.types'
 import type { Comment } from '@/types/book/comments.types'
 import { getBookComments } from '@/api/books/book-comments'
 import { getFavorites } from '@/api/favorites/get-favorites'
-import { getCartItems } from '@/api/cart/get-cart'
-import { removeFromCart } from '@/api/cart/remove-from-cart'
 import { addToFavorites } from '@/api/favorites/add-favorite'
 import { removeFromFavorites } from '@/api/favorites/remove-favorite'
 import { getBookDetail } from '@/api/books/books-details'
 import { useAuth } from '@/app/contexts/AuthContext'
 import { downloadAllBookFiles } from '@/api/books/books-details'
-import { useCart } from '@/app/contexts/CartContext'
 import { setProductAffiliateRef, getProductAffiliateRef } from '@/lib/affiliate-product-ref'
 import { createBookOrder } from '@/api/orders/create-order'
-import { getOrderById } from '@/api/orders/get-order-by-id'
+import { orderWithCheckout } from '@/lib/order-checkout'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
 import { useBookTracking } from '@/components/tracking/useBookTracking'
 
@@ -36,7 +33,6 @@ export default function BookPage({ params }: BookPageProps) {
   const resolvedParams = use(params)
   const bookId = resolvedParams.id
   const { isAuthenticated, isLoading: authLoading, user } = useAuth()
-  const { addToCart, removeFromCart: removeFromCartHook } = useCart()
 
   // Captura ?refp=CODE (link de afiliado por-produto) e associa ao livro desta página
   useEffect(() => {
@@ -51,14 +47,12 @@ export default function BookPage({ params }: BookPageProps) {
   // ViewContent: uma vez por livro por sessão, só com o livro carregado
   useBookTracking(book?.id)
   const [isFavorite, setIsFavorite] = useState(false)
-  const [isInCart, setIsInCart] = useState(false)
-  const [cartItemId, setCartItemId] = useState<number | null>(null)
   const [comments, setComments] = useState<Comment[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
   // Estados para o modal de autenticação
   const [showAuthModal, setShowAuthModal] = useState(false)
-  const [authAction, setAuthAction] = useState<'favorite' | 'add-to-cart' | 'purchase'>('favorite')
+  const [authAction, setAuthAction] = useState<'favorite' | 'purchase'>('favorite')
 
   const router = useRouter()
   const { toast } = useSimpleToast()
@@ -89,27 +83,9 @@ export default function BookPage({ params }: BookPageProps) {
             console.error('Erro ao carregar favoritos:', error)
             setIsFavorite(false)
           }
-
-          // Para livros pagos, verificar carrinho APENAS se logado
-          if (bookData.price > 0 && !bookData.isFree) {
-            try {
-              const cartItems = await getCartItems()
-              const cartItem = cartItems.find((item: { bookId: number }) => item.bookId === bookData.id)
-              setIsInCart(!!cartItem)
-              if (cartItem) {
-                setCartItemId(cartItem.id)
-              }
-            } catch (error) {
-              console.error('Erro ao carregar carrinho:', error)
-              setIsInCart(false)
-              setCartItemId(null)
-            }
-          }
         } else {
           // Se não logado, resetar estados
           setIsFavorite(false)
-          setIsInCart(false)
-          setCartItemId(null)
         }
       } catch (error) {
         console.error('Erro ao carregar dados do livro:', error)
@@ -138,49 +114,6 @@ export default function BookPage({ params }: BookPageProps) {
       }
     } catch (error) {
       console.error('Erro ao atualizar favorito:', error)
-    }
-  }
-
-  const handleAddToCart = async (bookId: number) => {
-    if (isFreeBook) {
-      // Para livros gratuitos, não adicionar ao carrinho
-      console.log('Livro gratuito - não adicionar ao carrinho')
-      return
-    }
-
-    if (!isAuthenticated) {
-      setAuthAction('add-to-cart')
-      setShowAuthModal(true)
-      return
-    }
-
-    try {
-      const success = await addToCart({ bookId, quantity: 1 })
-      if (success) {
-        setIsInCart(true)
-        // Recarregar dados do carrinho para obter o cartItemId
-        const cartItems = await getCartItems()
-        const cartItem = cartItems.find((item: { bookId: number }) => item.bookId === bookId)
-        if (cartItem) {
-          setCartItemId(cartItem.id)
-        }
-      }
-    } catch (error) {
-      console.error('Erro ao adicionar ao carrinho:', error)
-    }
-  }
-
-  const handleRemoveFromCart = async (bookId: number) => {
-    if (!isAuthenticated) return
-
-    try {
-      if (cartItemId) {
-        await removeFromCartHook(cartItemId)
-        setIsInCart(false)
-        setCartItemId(null)
-      }
-    } catch (error) {
-      console.error('Erro ao remover do carrinho:', error)
     }
   }
 
@@ -230,7 +163,7 @@ export default function BookPage({ params }: BookPageProps) {
 
     try {
       const order = await createBookOrder({ bookId: comboId, quantity: 1, affiliateCode: getProductAffiliateRef(comboId) })
-      const orderData = await getOrderById(order.id)
+      const orderData = await orderWithCheckout(order)
       if (!orderData.checkoutUrl) throw new Error('checkoutUrl não encontrada no pedido')
       toast({
         title: 'Redirecionando para pagamento! 💳',
@@ -360,11 +293,8 @@ export default function BookPage({ params }: BookPageProps) {
               price={book.price}
               originalPrice={book.originalPrice}
               isFavorite={isFavorite}
-              isInCart={isInCart}
               isFreeBook={isFreeBook}
               onToggleFavorite={handleToggleFavorite}
-              onAddToCart={handleAddToCart}
-              onRemoveFromCart={handleRemoveFromCart}
               onPurchase={handlePurchase}
               bookTitle={book.title}
               videoUrl={book.videoUrl}

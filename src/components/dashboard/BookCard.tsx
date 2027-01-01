@@ -1,23 +1,18 @@
 import { useState } from 'react'
-import { Star, Heart, ShoppingCart, Flame, Layers } from 'lucide-react'
+import { Star, Heart, Flame, Layers } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { getCategoryStyle } from '@/types/dashboard/categories.types'
 import type { BookCardProps } from '@/types/dashboard'
 
-interface ExtendedBookCardProps extends BookCardProps {
-  onAddToCart: (bookId: number) => void
-}
-
 export default function BookCard({
   book,
   isFavorite,
   isTopSeller,
   onBookClick,
-  onToggleFavorite,
-  onAddToCart
-}: ExtendedBookCardProps) {
+  onToggleFavorite
+}: BookCardProps) {
   const categoryStyle = getCategoryStyle(book.category)
   const [favoriteLoading, setFavoriteLoading] = useState(false)
 
@@ -45,13 +40,6 @@ export default function BookCard({
       console.error('Erro ao atualizar favorito:', error)
     } finally {
       setFavoriteLoading(false)
-    }
-  }
-
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (!isFreeBook) {
-      onAddToCart(book.id) // Função do pai já tem verificação de auth
     }
   }
 
@@ -132,19 +120,6 @@ export default function BookCard({
                 <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${isFavorite ? 'fill-current' : ''}`} />
               )}
             </Button>
-
-            {/* Botão do carrinho - só para livros pagos */}
-            {!isFreeBook && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 sm:h-8 sm:w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
-                onClick={handleAddToCart}
-                title="Adicionar ao carrinho"
-              >
-                <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4" />
-              </Button>
-            )}
           </div>
         </div>
 
@@ -222,18 +197,6 @@ export default function BookCard({
                   <Heart className={`h-3 w-3 ${isFavorite ? 'fill-current' : ''}`} />
                 )}
               </Button>
-
-              {/* Botão do carrinho mobile - só para livros pagos */}
-              {!isFreeBook && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 text-gray-600 hover:text-primary"
-                  onClick={handleAddToCart}
-                >
-                  <ShoppingCart className="h-3 w-3" />
-                </Button>
-              )}
             </div>
           </div>
         </div>

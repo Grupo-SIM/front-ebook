@@ -15,7 +15,6 @@ export interface FavoriteCardProps {
   item: FavoritePageItem
   onBookClick: (bookId: number) => void
   onRemoveFavorite: (bookId: number) => void
-  onAddToCart: (bookId: number) => void
 }
 
 export interface FavoritesHeaderProps {
@@ -33,5 +32,4 @@ export interface FavoritesGridProps {
   items: FavoritePageItem[]
   onBookClick: (bookId: number) => void
   onRemoveFavorite: (bookId: number) => void
-  onAddToCart: (bookId: number) => void
 }

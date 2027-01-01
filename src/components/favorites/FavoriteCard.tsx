@@ -1,4 +1,4 @@
-import { Star, Heart, ShoppingCart } from 'lucide-react'
+import { Star, Heart } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
@@ -19,8 +19,7 @@ const formatDate = (date: Date) => {
 export default function FavoriteCard({
   item,
   onBookClick,
-  onRemoveFavorite,
-  onAddToCart
+  onRemoveFavorite
 }: FavoriteCardProps) {
   const categoryStyle = getCategoryStyle(item.book.category)
 
@@ -57,19 +56,6 @@ export default function FavoriteCard({
               title="Remover dos favoritos"
             >
               <Heart className="h-4 w-4 fill-current" />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 cursor-pointer bg-white/90 hover:bg-white text-gray-600 hover:text-primary"
-              onClick={(e) => {
-                e.stopPropagation()
-                onAddToCart(item.book.id)
-              }}
-              title="Adicionar ao carrinho"
-            >
-              <ShoppingCart className="h-4 w-4" />
             </Button>
           </div>
         </div>

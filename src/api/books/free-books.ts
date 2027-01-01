@@ -28,9 +28,7 @@ export interface BookResponseDTO {
   createdAt: Date;
   updatedAt: Date;
   favoritesCount: number;
-  cartCount: number;
   isFavorite?: boolean;
-  cartQuantity?: number;
 }
 
 export interface PaginatedBookResponseDTO {

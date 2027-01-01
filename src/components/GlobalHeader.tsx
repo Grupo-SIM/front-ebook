@@ -12,13 +12,11 @@ import {
 } from '@/components/ui/DropdownMenu'
 import { Button } from '@/components/ui/Button'
 import FavoritesPopover from '@/components/favorites/FavoritesPopover'
-import CartPopover from '@/components/cart/CartPopover'
 import NotificationsPopover from '@/components/notifications/NotificationsPopover'
 import { useRouter, usePathname } from 'next/navigation'
 import { useAuth } from '@/app/contexts/AuthContext'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getUserProfile } from '@/api/settings/get-profile'
-import { useCart } from '@/app/contexts/CartContext'
 import { useFavorites } from '@/app/hooks/useFavorites'
 import PurchaseEmailModal from '@/components/PurchaseEmailModal'
 import { useSimpleToast } from '@/components/ui/SimpleToast'
@@ -38,7 +36,6 @@ export default function GlobalHeader() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const router = useRouter()
     const pathname = usePathname()
-    const { cartState, removeFromCart, clearCart } = useCart()
     const { favorites, favoriteIds, removeFavorite, loadFavorites } = useFavorites()
     const { toast } = useSimpleToast()
     const [notifications, setNotifications] = useState<Notification[]>([])
@@ -299,20 +296,6 @@ export default function GlobalHeader() {
                                 onAuthRequired={() => router.push('/auth/login')}
                             />
                         )}
-
-                        <CartPopover
-                            cartItems={cartState.items}
-                            onBookClick={(bookId) => router.push(`/book/${bookId}`)}
-                            onRemoveItem={(cartItemId) => {
-                                console.log('🔥 Removendo item do carrinho:', cartItemId)
-                                removeFromCart(cartItemId)
-                            }}
-                            onClearCart={() => {
-                                console.log('🔥 Limpando carrinho...')
-                                clearCart()
-                            }}
-                            onAuthRequired={() => router.push('/auth/login')}
-                        />
 
                         {isAuthenticated ? (
                             <DropdownMenu>

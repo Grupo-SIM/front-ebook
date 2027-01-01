@@ -20,26 +20,15 @@ function writeMap(map: ProductRefMap) {
   document.cookie = `${PRODUCT_AFFILIATE_COOKIE}=${value}; path=/; max-age=${PRODUCT_AFFILIATE_COOKIE_MAX_AGE}; SameSite=Lax`
 }
 
-// Associa o code de afiliado-por-produto (?refp=CODE) a um livro específico
+// Associa o código do afiliado (?refp=CODE) a este livro. Maiúsculas e minúsculas fazem parte do código.
 export function setProductAffiliateRef(bookId: number, code: string) {
   const map = readMap()
-  map[String(bookId)] = code.trim().toUpperCase()
+  map[String(bookId)] = code.trim()
   writeMap(map)
-  console.log('[affiliate-product-ref] set', { bookId, code: map[String(bookId)], map })
 }
 
 export function getProductAffiliateRef(bookId: number): string | undefined {
   const map = readMap()
   const code = map[String(bookId)]
-  console.log('[affiliate-product-ref] get', { bookId, code, map })
   return code
-}
-
-export function getAllProductAffiliateRefs(): Record<number, string> {
-  const map = readMap()
-  const result: Record<number, string> = {}
-  for (const [bookId, code] of Object.entries(map)) {
-    result[Number(bookId)] = code
-  }
-  return result
 }
