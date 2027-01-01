@@ -1,11 +1,11 @@
-// middleware.ts
+// proxy.ts
 import { NextResponse, type NextRequest } from 'next/server'
 import { captureAttribution, mergeAttribution, parseAttribution, serializeAttribution } from '@/lib/tracking/attribution'
 import { ATTRIBUTION_COOKIE, ATTRIBUTION_MAX_AGE } from '@/lib/tracking/constants'
 import { consentFromCookieHeader } from '@/lib/tracking/consent'
 
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Rotas que requerem autenticação obrigatória
